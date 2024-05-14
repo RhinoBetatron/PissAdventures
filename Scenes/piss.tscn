@@ -1,0 +1,66 @@
+[gd_scene load_steps=7 format=3 uid="uid://b8bqm1ya8syu3"]
+
+[ext_resource type="Script" path="res://Scripts/Piss.gd" id="1_v2qtd"]
+[ext_resource type="Texture2D" uid="uid://dgaitiamy56j6" path="res://Assets/piss.png" id="2_8sb86"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_grf8y"]
+radius = 2.23607
+
+[sub_resource type="Animation" id="Animation_ydvmy"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_qm2wg"]
+resource_name = "fly"
+length = 0.8
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.4, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 2, 1, 2, 3]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_6qup5"]
+_data = {
+"RESET": SubResource("Animation_ydvmy"),
+"fly": SubResource("Animation_qm2wg")
+}
+
+[node name="Piss" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
+script = ExtResource("1_v2qtd")
+sprite = NodePath("Sprite2D")
+area = NodePath("Area2D")
+speed = 200
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("CircleShape2D_grf8y")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_8sb86")
+hframes = 2
+vframes = 2
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_6qup5")
+}
