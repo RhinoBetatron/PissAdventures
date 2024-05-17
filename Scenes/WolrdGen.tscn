@@ -1,0 +1,95 @@
+[gd_scene load_steps=13 format=3 uid="uid://cixf8offyewpi"]
+
+[ext_resource type="Script" path="res://Addons/Gaea-main/addons/gaea/generators/2D/walker_generator/walker_generator.gd" id="1_vd0nq"]
+[ext_resource type="Script" path="res://Addons/Gaea-main/addons/gaea/renderers/2D/tilemap_gaea_renderer.gd" id="2_3vccj"]
+[ext_resource type="Script" path="res://Addons/Gaea-main/addons/gaea/generators/2D/walker_generator/walker_generator_settings.gd" id="2_5s2se"]
+[ext_resource type="Script" path="res://Addons/Gaea-main/addons/gaea/modifiers/2D/fill.gd" id="2_84k62"]
+[ext_resource type="Script" path="res://Addons/Gaea-main/addons/gaea/tile_info/tilemap_tile_info.gd" id="3_r7n3a"]
+[ext_resource type="Texture2D" uid="uid://di2ovrmxi1rot" path="res://Assets/floor_wall_tiles.png" id="6_324oa"]
+
+[sub_resource type="Resource" id="Resource_ypfhe"]
+script = ExtResource("3_r7n3a")
+type = 1
+tilemap_layer = 0
+terrain_set = 0
+terrain = 1
+id = ""
+layer = 0
+
+[sub_resource type="Resource" id="Resource_ehdj4"]
+script = ExtResource("2_84k62")
+tile = SubResource("Resource_ypfhe")
+expand_left = 1
+expand_top = 1
+expand_right = 1
+expand_bottom = 1
+enabled = true
+affected_layers = Array[int]([0])
+filter_type = 0
+
+[sub_resource type="Resource" id="Resource_sso3q"]
+script = ExtResource("3_r7n3a")
+type = 1
+tilemap_layer = 0
+terrain_set = 0
+terrain = 0
+id = ""
+layer = 0
+
+[sub_resource type="Resource" id="Resource_fgp72"]
+resource_local_to_scene = true
+resource_name = "Settings"
+script = ExtResource("2_5s2se")
+tile = SubResource("Resource_sso3q")
+fullness_check = 0
+max_tiles = 450
+constrain_world_size = false
+max_walkers = 5
+new_dir_chance = 0.5
+new_walker_chance = 0.05
+destroy_walker_chance = 0.05
+room_chances = {
+Vector2i(2, 2): 0.5,
+Vector2i(3, 3): 0.1
+}
+modifiers = Array[Resource("res://Addons/Gaea-main/addons/gaea/modifiers/2D/modifier_2d.gd")]([SubResource("Resource_ehdj4")])
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_m4055"]
+texture = ExtResource("6_324oa")
+0:0/0 = 0
+0:0/0/terrain_set = 0
+0:0/0/terrain = 1
+0:0/0/physics_layer_0/linear_velocity = Vector2(0, 0)
+0:0/0/physics_layer_0/angular_velocity = 0.0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:1/0 = 0
+0:1/0/terrain_set = 0
+0:1/0/terrain = 0
+0:1/0/physics_layer_0/linear_velocity = Vector2(0, 0)
+0:1/0/physics_layer_0/angular_velocity = 0.0
+
+[sub_resource type="TileSet" id="TileSet_ceehb"]
+physics_layer_0/collision_layer = 1
+terrain_set_0/mode = 0
+terrain_set_0/terrain_0/name = "Terrain 0"
+terrain_set_0/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
+terrain_set_0/terrain_1/name = "Terrain 1"
+terrain_set_0/terrain_1/color = Color(0.5, 0.4375, 0.25, 1)
+sources/0 = SubResource("TileSetAtlasSource_m4055")
+
+[node name="Node2D" type="Node2D"]
+
+[node name="WalkerGenerator" type="Node" parent="."]
+script = ExtResource("1_vd0nq")
+settings = SubResource("Resource_fgp72")
+tile_size = Vector2i(8, 8)
+
+[node name="TilemapGaeaRenderer" type="Node" parent="." node_paths=PackedStringArray("tile_map", "generator")]
+script = ExtResource("2_3vccj")
+tile_map = NodePath("../TileMap")
+generator = NodePath("../WalkerGenerator")
+
+[node name="TileMap" type="TileMap" parent="."]
+position = Vector2(1, 0)
+tile_set = SubResource("TileSet_ceehb")
+format = 2
