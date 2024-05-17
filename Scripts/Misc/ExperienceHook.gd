@@ -1,0 +1,51 @@
+class_name ExperienceHook extends Node
+
+@export var lerp_weight: float = 4.0
+
+signal lvl_up
+
+## lerped XP value
+var exp: int = 0:
+	set(value):
+		if exp == value: return
+		exp = value
+		check_for_level_up()
+## intermediate float XP value
+var f_exp: float = 0.0
+## instant XP value
+var real_exp: int = 0
+## XP needed for level up
+@onready var lvl_up_exp: int = get_lvl_up_exp_increment(0)
+var base_lvl_up_exp_increment: int = 100
+var lvl_factor: int = 20
+var lvl: int = 0
+
+func _process(delta: float) -> void:
+	f_exp = lerp(f_exp, float(real_exp), lerp_weight * delta)
+	exp = roundi(f_exp)
+
+func level_up() -> void:
+	lvl += 1
+	lvl_up.emit()
+	lvl_up_exp += get_lvl_up_exp_increment(lvl)
+
+func gain_exp(amount: int) -> void:
+	real_exp += amount
+
+func check_for_level_up() -> void:
+	if exp >= lvl_up_exp:
+		level_up()
+
+func get_normalized_exp() -> float:
+	var local_exp: int = exp
+	if lvl > 0:
+		local_exp %= (lvl_up_exp - get_lvl_up_exp_increment(lvl - 1))
+	var local_lvl_up_exp: int = get_lvl_up_exp_increment(lvl)
+
+	return float(local_exp) / float(local_lvl_up_exp)
+
+func get_lvl_up_exp_increment(n: int) -> int:
+	return base_lvl_up_exp_increment + (lvl_factor * n)
+
+func _on_spawner_enemy_spawned(enemy: Enemy) -> void:
+	enemy._die.connect(gain_exp)

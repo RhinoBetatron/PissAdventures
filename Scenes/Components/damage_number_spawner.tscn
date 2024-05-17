@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://rx0y25brceyf"]
+
+[ext_resource type="Script" path="res://Scripts/Components/DamageNumberSpawner.gd" id="1_6x08u"]
+
+[node name="DamageNumberSpawner" type="Node"]
+script = ExtResource("1_6x08u")
