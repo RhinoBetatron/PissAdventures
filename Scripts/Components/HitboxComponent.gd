@@ -34,7 +34,6 @@ func set_invincible() -> void:
 
 func is_crit(attack: Attack) -> bool:
 	if attack.crit_chance > rng.randf():
-		print('crit')
 		return true
 	return false
 
