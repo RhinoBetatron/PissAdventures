@@ -9,7 +9,6 @@ var random: RandomNumberGenerator = RandomNumberGenerator.new()
 func spawn_upgrade(position: Vector2):
 	if upgrades:
 		if is_spawn():
-			print("spawn_upgrade")
 			var upgrade: CritUpgrade = upgrades[0].instantiate() as CritUpgrade
 			get_parent().add_sibling(upgrade)
 			upgrade.global_position = position

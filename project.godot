@@ -16,7 +16,8 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-Global="*res://Scripts/Misc/Global.gd"
+Global="*res://Scripts/Singleton/Global.gd"
+DamageNumbers="*res://Scripts/Singleton/DamageNumbers.gd"
 
 [display]
 

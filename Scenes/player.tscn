@@ -138,6 +138,7 @@ health_component = NodePath("../HealthComponent")
 collision_shape = NodePath("CollisionShape2D")
 i_frame_duration = 1.0
 has_i_frames = true
+has_damage_numbers = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxComponent"]
 position = Vector2(0, -5)

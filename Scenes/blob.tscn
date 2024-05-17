@@ -116,10 +116,11 @@ shape = SubResource("CircleShape2D_5fhyg")
 [node name="HealthComponent" parent="." instance=ExtResource("8_2webx")]
 MAX_HEALTH = 100
 
-[node name="HitboxComponent" parent="." node_paths=PackedStringArray("health_component") instance=ExtResource("7_jkbgr")]
+[node name="HitboxComponent" parent="." node_paths=PackedStringArray("health_component", "collision_shape") instance=ExtResource("7_jkbgr")]
 collision_layer = 4
 collision_mask = 7
 health_component = NodePath("../HealthComponent")
+collision_shape = NodePath("HitBox")
 
 [node name="HitBox" type="CollisionShape2D" parent="HitboxComponent"]
 position = Vector2(0, -3)
@@ -184,4 +185,3 @@ move_speed = 12.0
 
 [connection signal="_on_take_damage" from="HitboxComponent" to="DamageAnimationPlayer" method="play" binds= [&"take_damage"]]
 [connection signal="kill" from="HitboxComponent" to="." method="die"]
-[connection signal="on_take_damage" from="HitboxComponent" to="DamageNumberSpawner" method="spawn_damage_number"]

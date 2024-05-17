@@ -20,7 +20,6 @@ func spawn_basic_attack() -> void:
 	get_parent().add_sibling(attack)
 	attack.global_position = attack_starting_point
 	attack.set_crit_chance(stats.crit_chance)
-	print(stats.crit_chance)
 	await get_tree().create_timer(player.stats.base_attack_duration, false).timeout
 	is_on_cooldown = false
 

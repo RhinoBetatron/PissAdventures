@@ -4,8 +4,9 @@ class_name HitboxComponent extends Area2D
 @export var collision_shape: CollisionShape2D
 @export var i_frame_duration: float = 0.2
 @export var has_i_frames: bool = false
+@export var has_damage_numbers: bool = true
 
-signal on_take_damage(damage: int)
+signal on_take_damage(attack: Attack)
 signal _on_take_damage
 
 signal kill
@@ -18,12 +19,13 @@ func take_damage(attack: Attack) -> void:
 		return
 	if health_component:
 		if is_crit(attack):
-			var critical_damage = attack.damage * attack.crit_modifier
+			var critical_damage: int = attack.damage * attack.crit_modifier as int
 			health_component.damage(critical_damage)
-			check_if_dead(critical_damage)
+			DamageNumbers.display_damage_number(critical_damage, global_position, true)
 		else:
-			health_component.damage(attack.damage)
-			check_if_dead(attack.damage)
+			health_component.damage(attack.damage as int)
+			DamageNumbers.display_damage_number(attack.damage, global_position)
+		check_if_dead(attack)
 		if has_i_frames:
 			set_invincible()
 		
@@ -37,9 +39,6 @@ func is_crit(attack: Attack) -> bool:
 		return true
 	return false
 
-func check_if_dead(damage: int) -> void:
+func check_if_dead(attack: Attack) -> void:
 	if health_component.health <= 0:
 		kill.emit()
-	else: 
-		on_take_damage.emit(damage)
-		_on_take_damage.emit()
