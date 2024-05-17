@@ -73,7 +73,6 @@ zoom = Vector2(10, 10)
 position_smoothing_enabled = true
 
 [node name="Spawner" parent="." instance=ExtResource("3_eyidi")]
-visible = false
 spawn_cooldown = 2
 
 [node name="ExperienceHook" type="Node" parent="."]

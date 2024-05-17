@@ -27,6 +27,7 @@ func take_damage(attack: Attack) -> void:
 			health_component.damage(attack.damage as int)
 			if has_damage_numbers:
 				DamageNumbers.display_damage_number(attack.damage, global_position)
+		
 		check_if_dead(attack)
 		if has_i_frames:
 			set_invincible()
@@ -44,3 +45,4 @@ func is_crit(attack: Attack) -> bool:
 func check_if_dead(attack: Attack) -> void:
 	if health_component.health <= 0:
 		kill.emit()
+	_on_take_damage.emit()
