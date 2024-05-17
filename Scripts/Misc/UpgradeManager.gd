@@ -4,11 +4,15 @@ class_name UpgradeManager extends Node2D
 @export var spawn_stray: float
 @export var upgrades: Array[PackedScene]
 @export var stats: PlayerStats
+@export var player: Player
+@export var spawn_positions: SpawnPositions
+
+var is_spawn_enabled: bool = false
 
 var random: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func spawn_upgrade(_position: Vector2):
-	if upgrades:
+	if upgrades and is_spawn_enabled:
 		if is_spawn():
 			var upgrade = roll_upgrade()
 			get_parent().add_sibling(upgrade)
@@ -23,10 +27,12 @@ func spawn_upgrade(_position: Vector2):
 func is_spawn() -> bool:
 	return spawn_chance > random.randf()
 
-## TODO figure out where to spawn upgrades
 func _on_lvl_up() -> void:
-	spawn_upgrade(Vector2(30, 30)) # Replace with function body.
+	spawn_upgrade(spawn_positions.get_random_spawn_position() * 8)
 
 func roll_upgrade() -> Upgrade:
 	var upgrade_index = random.randi_range(0, upgrades.size() - 1)
-	return upgrades[1].instantiate() as Upgrade
+	return upgrades[upgrade_index].instantiate() as Upgrade
+
+func _on_spawn_positions_is_ready() -> void:
+	is_spawn_enabled = true
