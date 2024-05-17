@@ -7,4 +7,5 @@ func _ready() -> void:
 	health = MAX_HEALTH
 
 func damage(damage: int):
+	print('inflicted damage:' + str(damage))
 	health = health - damage

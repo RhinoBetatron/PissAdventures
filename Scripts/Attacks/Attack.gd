@@ -6,6 +6,8 @@ class_name Attack extends Node2D
 @export var damage: int
 @export var lifetime: float
 @export var cooldown: float
+@export var crit_chance: float
+@export var crit_modifier: float = 2.0
 var is_on_cooldown: bool
 
 func inflict(attack: Attack) -> void:
@@ -13,7 +15,7 @@ func inflict(attack: Attack) -> void:
 	for	 area in colliding_areas:
 		if area is HitboxComponent:
 			area.take_damage(attack)
-			if	attack is RangedAttack:
+			if attack is RangedAttack:
 				queue_free()
 
-	
+

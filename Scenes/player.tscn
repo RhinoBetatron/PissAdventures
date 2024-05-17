@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://bjyu17fg43aqe"]
+[gd_scene load_steps=17 format=3 uid="uid://bjyu17fg43aqe"]
 
 [ext_resource type="Script" path="res://Scripts/Entities/Player.gd" id="1_kayhu"]
 [ext_resource type="Texture2D" uid="uid://dsifqkw46eu84" path="res://Assets/wumpus.png" id="2_jxjw5"]
@@ -7,7 +7,6 @@
 [ext_resource type="Script" path="res://Scripts/Components/HitboxComponent.gd" id="5_ws00k"]
 [ext_resource type="Script" path="res://Scripts/Components/HealthComponent.gd" id="6_waxjp"]
 [ext_resource type="Script" path="res://Scripts/Components/MakeMaterialsUnique.gd" id="7_p1wus"]
-[ext_resource type="Script" path="res://Scripts/Attacks/PlayerAttackManager.gd" id="7_qp1q6"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_aowja"]
 radius = 5.0
@@ -154,11 +153,6 @@ hframes = 3
 modulate = Color(1, 1, 1, 0.270588)
 show_behind_parent = true
 texture = ExtResource("3_onn2r")
-
-[node name="PlayerAttackManager" type="Node2D" parent="." node_paths=PackedStringArray("player")]
-position = Vector2(0, -7)
-script = ExtResource("7_qp1q6")
-player = NodePath("..")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {

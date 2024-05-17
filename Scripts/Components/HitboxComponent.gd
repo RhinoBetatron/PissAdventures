@@ -11,13 +11,19 @@ signal _on_take_damage
 signal kill
 
 var invincible: bool = false
+var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func take_damage(attack: Attack) -> void:
 	if invincible:
 		return
 	if health_component:
-		health_component.damage(attack.damage)
-		check_if_dead(attack.damage)
+		if is_crit(attack):
+			var critical_damage = attack.damage * attack.crit_modifier
+			health_component.damage(critical_damage)
+			check_if_dead(critical_damage)
+		else:
+			health_component.damage(attack.damage)
+			check_if_dead(attack.damage)
 		if has_i_frames:
 			set_invincible()
 		
@@ -25,6 +31,12 @@ func set_invincible() -> void:
 	invincible = true
 	await get_tree().create_timer(i_frame_duration, false).timeout
 	invincible = false
+
+func is_crit(attack: Attack) -> bool:
+	if attack.crit_chance > rng.randf():
+		print('crit')
+		return true
+	return false
 
 func check_if_dead(damage: int) -> void:
 	if health_component.health <= 0:

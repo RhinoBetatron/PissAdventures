@@ -1,6 +1,6 @@
 class_name CritUpgrade extends Upgrade
 
-var modifier_crit_add: float = 5.0
+var modifier_crit_add: float = 0.05
 var stats: PlayerStats
 
 func _physics_process(delta: float) -> void:

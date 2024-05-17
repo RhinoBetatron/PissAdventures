@@ -1,6 +1,6 @@
 [gd_scene load_steps=7 format=3 uid="uid://c1utilfe2gd4x"]
 
-[ext_resource type="Script" path="res://Scripts/Attacks/NinjaStar.gd" id="1_nnmce"]
+[ext_resource type="Script" path="res://Scripts/Attacks/NinjaStarAttack.gd" id="1_jliw7"]
 [ext_resource type="Texture2D" uid="uid://qg4oago6ujly" path="res://Assets/ninja_star.png" id="2_6xfg5"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_qsquy"]
@@ -45,7 +45,7 @@ _data = {
 }
 
 [node name="NinjaStarAttack" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
-script = ExtResource("1_nnmce")
+script = ExtResource("1_jliw7")
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
 speed = 100

@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://bghlv31kslpqb"]
+[gd_scene load_steps=13 format=3 uid="uid://bghlv31kslpqb"]
 
 [ext_resource type="TileSet" uid="uid://bbclfjbynh53f" path="res://Resources/world.tres" id="1_nq82j"]
 [ext_resource type="PackedScene" uid="uid://bjyu17fg43aqe" path="res://Scenes/player.tscn" id="2_x3uxx"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://Scripts/Misc/ExperienceHook.gd" id="5_jxopv"]
 [ext_resource type="Script" path="res://Scripts/Misc/PlayerStats.gd" id="6_su6ds"]
 [ext_resource type="Script" path="res://Scripts/Misc/PlayerController.gd" id="7_hxy62"]
+[ext_resource type="Script" path="res://Scripts/Attacks/PlayerAttackManager.gd" id="7_owucb"]
 [ext_resource type="Script" path="res://Scripts/UpgradeSpawner.gd" id="8_wlp6u"]
 [ext_resource type="PackedScene" uid="uid://dq1hdcah2rmvh" path="res://Scenes/Upgrades/crit_upgrade.tscn" id="9_curo3"]
 
@@ -80,6 +81,13 @@ script = ExtResource("5_jxopv")
 
 [node name="PlayerStats" type="Node" parent="."]
 script = ExtResource("6_su6ds")
+base_crit_chance = 0.5
+
+[node name="PlayerAttackManager" type="Node2D" parent="." node_paths=PackedStringArray("player", "stats")]
+position = Vector2(0, -7)
+script = ExtResource("7_owucb")
+player = NodePath("../Player")
+stats = NodePath("../PlayerStats")
 
 [node name="PlayerController" type="Node" parent="."]
 script = ExtResource("7_hxy62")
