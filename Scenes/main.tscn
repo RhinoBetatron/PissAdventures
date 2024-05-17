@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://bghlv31kslpqb"]
+[gd_scene load_steps=15 format=3 uid="uid://bghlv31kslpqb"]
 
 [ext_resource type="TileSet" uid="uid://bbclfjbynh53f" path="res://Resources/world.tres" id="1_nq82j"]
 [ext_resource type="PackedScene" uid="uid://bjyu17fg43aqe" path="res://Scenes/player.tscn" id="2_x3uxx"]
@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://Scripts/Attacks/PlayerAttackManager.gd" id="7_owucb"]
 [ext_resource type="Script" path="res://Scripts/UpgradeSpawner.gd" id="8_wlp6u"]
 [ext_resource type="PackedScene" uid="uid://dq1hdcah2rmvh" path="res://Scenes/Upgrades/crit_upgrade.tscn" id="9_curo3"]
+[ext_resource type="PackedScene" uid="uid://crrwqi6echaer" path="res://Scenes/Upgrades/projectile_upgrade.tscn" id="11_n34bh"]
+[ext_resource type="PackedScene" uid="uid://3c6kv2oqje5x" path="res://Scenes/Upgrades/attack_duration_upgrade.tscn" id="12_4wylm"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rc72u"]
 bg_color = Color(0.231986, 0.661906, 0.767144, 0.219608)
@@ -73,7 +75,8 @@ zoom = Vector2(10, 10)
 position_smoothing_enabled = true
 
 [node name="Spawner" parent="." instance=ExtResource("3_eyidi")]
-spawn_cooldown = 2
+spawn_cooldown = 3
+spawn_stray = 30.0
 
 [node name="ExperienceHook" type="Node" parent="."]
 script = ExtResource("5_jxopv")
@@ -93,7 +96,7 @@ script = ExtResource("7_hxy62")
 
 [node name="UpgradeManager" type="Node2D" parent="." node_paths=PackedStringArray("stats")]
 script = ExtResource("8_wlp6u")
-upgrades = Array[PackedScene]([ExtResource("9_curo3")])
+upgrades = Array[PackedScene]([ExtResource("9_curo3"), ExtResource("11_n34bh"), ExtResource("12_4wylm")])
 stats = NodePath("../PlayerStats")
 
 [connection signal="enemy_spawned" from="Spawner" to="ExperienceHook" method="_on_spawner_enemy_spawned"]

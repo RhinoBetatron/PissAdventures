@@ -3,8 +3,6 @@ class_name PlayerHealthBar extends ProgressBar
 @onready var timer = $Timer
 @onready var damage_bar: ProgressBar = $DamageBar
 
-@export var is_player: bool
-
 var health = 0 : set = _set_health
 
 func _set_health(new_health):

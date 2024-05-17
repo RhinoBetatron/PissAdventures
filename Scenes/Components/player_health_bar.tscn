@@ -5,7 +5,7 @@
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2a2dt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uff5g"]
-bg_color = Color(0.307463, 0.605179, 0.975105, 1)
+bg_color = Color(0.751317, 0.82482, 2.40201e-06, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mufv8"]
 bg_color = Color(0.0980985, 0.0980985, 0.0980985, 1)

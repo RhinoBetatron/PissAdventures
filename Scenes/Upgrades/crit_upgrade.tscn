@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://dq1hdcah2rmvh"]
 
 [ext_resource type="Script" path="res://Scripts/Upgrades/CritUpgrade.gd" id="1_a36v6"]
-[ext_resource type="Texture2D" uid="uid://bh1uurk23heqr" path="res://Assets/crit_upgrade.png" id="2_gwr5r"]
+[ext_resource type="Texture2D" uid="uid://bh1uurk23heqr" path="res://Assets/upgrades/crit_upgrade.png" id="2_7b5n5"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tu8wx"]
 size = Vector2(8, 8)
@@ -11,10 +11,10 @@ script = ExtResource("1_a36v6")
 upgrade_area = NodePath("Area2D")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("2_gwr5r")
+texture = ExtResource("2_7b5n5")
 
 [node name="Area2D" type="Area2D" parent="."]
-collision_layer = 4
+collision_layer = 8
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]

@@ -25,6 +25,13 @@ window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="viewport"
 
+[file_customization]
+
+folder_colors={
+"res://Scripts/Attacks/": "yellow",
+"res://Scripts/Components/": "orange"
+}
+
 [input]
 
 move_up={

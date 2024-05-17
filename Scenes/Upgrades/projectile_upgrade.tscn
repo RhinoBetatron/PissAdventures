@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3 uid="uid://crrwqi6echaer"]
+
+[ext_resource type="Script" path="res://Scripts/Upgrades/ProjectileUpgrade.gd" id="1_18r5m"]
+[ext_resource type="Texture2D" uid="uid://cp3gktt4a0f7y" path="res://Assets/upgrades/projectile_upgrade.png" id="2_ptu0a"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6mj8i"]
+size = Vector2(8, 8)
+
+[node name="ProjectileUpgrade" type="Node2D" node_paths=PackedStringArray("upgrade_area")]
+script = ExtResource("1_18r5m")
+upgrade_area = NodePath("Area2D")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_ptu0a")
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("RectangleShape2D_6mj8i")
