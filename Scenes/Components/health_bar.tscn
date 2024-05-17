@@ -1,0 +1,44 @@
+[gd_scene load_steps=6 format=3 uid="uid://cp08cq3m6nlyi"]
+
+[ext_resource type="Script" path="res://Scripts/Components/health_bar.gd" id="1_bi2a5"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4k0n4"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0xbfu"]
+bg_color = Color(0.286547, 0.681451, 0.575472, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vyrv2"]
+bg_color = Color(0.0980985, 0.0980985, 0.0980985, 1)
+shadow_color = Color(0, 0, 0, 0.27451)
+shadow_offset = Vector2(1, 2.08165e-12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tuefn"]
+bg_color = Color(1, 1, 1, 1)
+
+[node name="HealthBar" type="ProgressBar"]
+z_index = 1
+offset_right = 140.0
+offset_bottom = 4.0
+theme_override_styles/background = SubResource("StyleBoxEmpty_4k0n4")
+theme_override_styles/fill = SubResource("StyleBoxFlat_0xbfu")
+show_percentage = false
+script = ExtResource("1_bi2a5")
+
+[node name="DamageBar" type="ProgressBar" parent="."]
+z_index = -1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_vyrv2")
+theme_override_styles/fill = SubResource("StyleBoxFlat_tuefn")
+value = 80.0
+show_percentage = false
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 0.217
+one_shot = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

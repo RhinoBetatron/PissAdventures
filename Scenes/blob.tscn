@@ -2,13 +2,13 @@
 
 [ext_resource type="Script" path="res://Scripts/Entities/Enemies/Blob.gd" id="1_ymgfe"]
 [ext_resource type="Texture2D" uid="uid://d1hekn8tgip3l" path="res://Assets/blob.png" id="2_8u1bv"]
+[ext_resource type="PackedScene" uid="uid://cp08cq3m6nlyi" path="res://Scenes/Components/health_bar.tscn" id="2_i1j6f"]
 [ext_resource type="Shader" path="res://Material/Shader/white_flash.gdshader" id="2_v18h6"]
 [ext_resource type="Texture2D" uid="uid://88l25j51iquh" path="res://Assets/shadow.png" id="3_ggfdc"]
 [ext_resource type="Script" path="res://Scripts/Attacks/AreaAttack.gd" id="5_tpf6c"]
 [ext_resource type="Script" path="res://Scripts/Components/MakeMaterialsUnique.gd" id="7_j8ltg"]
 [ext_resource type="PackedScene" uid="uid://bbjbuoggyd7a1" path="res://Scenes/Components/hitbox_component.tscn" id="7_jkbgr"]
 [ext_resource type="PackedScene" uid="uid://dpy4o5kushmyk" path="res://Scenes/Components/health_component.tscn" id="8_2webx"]
-[ext_resource type="PackedScene" uid="uid://rx0y25brceyf" path="res://Scenes/Components/damage_number_spawner.tscn" id="8_kej5l"]
 [ext_resource type="Script" path="res://Scripts/Components/States/StateMachine.gd" id="9_tm3in"]
 [ext_resource type="Script" path="res://Scripts/Components/States/EnemyIdle.gd" id="10_x775j"]
 [ext_resource type="Script" path="res://Scripts/Components/States/EnemyFollow.gd" id="11_csrxt"]
@@ -109,12 +109,19 @@ script = ExtResource("1_ymgfe")
 sprite = NodePath("Sprite2D")
 experience = 45
 
+[node name="HealthBar" parent="." instance=ExtResource("2_i1j6f")]
+offset_left = -6.0
+offset_top = -10.0
+offset_right = 6.0
+offset_bottom = -8.0
+
 [node name="Box" type="CollisionShape2D" parent="."]
 position = Vector2(0, -3)
 shape = SubResource("CircleShape2D_5fhyg")
 
-[node name="HealthComponent" parent="." instance=ExtResource("8_2webx")]
+[node name="HealthComponent" parent="." node_paths=PackedStringArray("health_bar") instance=ExtResource("8_2webx")]
 MAX_HEALTH = 100
+health_bar = NodePath("../HealthBar")
 
 [node name="HitboxComponent" parent="." node_paths=PackedStringArray("health_component", "collision_shape") instance=ExtResource("7_jkbgr")]
 collision_layer = 4
@@ -166,9 +173,6 @@ libraries = {
 [node name="MakeMaterialsUnique" type="Node" parent="." node_paths=PackedStringArray("items")]
 script = ExtResource("7_j8ltg")
 items = [NodePath("../Sprite2D")]
-
-[node name="DamageNumberSpawner" parent="." node_paths=PackedStringArray("target") instance=ExtResource("8_kej5l")]
-target = NodePath("..")
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("9_tm3in")

@@ -39,7 +39,7 @@ func check_for_level_up() -> void:
 func get_normalized_exp() -> float:
 	var local_exp: int = exp
 	if lvl > 0:
-		local_exp %= (lvl_up_exp - get_lvl_up_exp_increment(lvl - 1))
+		local_exp -= (lvl_up_exp - get_lvl_up_exp_increment(lvl))
 	var local_lvl_up_exp: int = get_lvl_up_exp_increment(lvl)
 
 	return float(local_exp) / float(local_lvl_up_exp)

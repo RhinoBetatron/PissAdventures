@@ -6,12 +6,12 @@ class_name UpgradeManager extends Node2D
 
 var random: RandomNumberGenerator = RandomNumberGenerator.new()
 
-func spawn_upgrade(position: Vector2):
+func spawn_upgrade(_position: Vector2):
 	if upgrades:
 		if is_spawn():
 			var upgrade: CritUpgrade = upgrades[0].instantiate() as CritUpgrade
 			get_parent().add_sibling(upgrade)
-			upgrade.global_position = position
+			upgrade.global_position = _position
 			upgrade.upgrade_pick_up.connect(stats.update_crit_chance)
 
 func is_spawn() -> bool:

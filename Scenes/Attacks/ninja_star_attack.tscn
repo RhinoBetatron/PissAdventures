@@ -49,7 +49,7 @@ script = ExtResource("1_jliw7")
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
 speed = 100
-damage = 40
+damage = 15
 lifetime = 2.0
 cooldown = 0.5
 

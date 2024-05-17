@@ -1,7 +1,8 @@
-[gd_scene load_steps=17 format=3 uid="uid://bjyu17fg43aqe"]
+[gd_scene load_steps=18 format=3 uid="uid://bjyu17fg43aqe"]
 
 [ext_resource type="Script" path="res://Scripts/Entities/Player.gd" id="1_kayhu"]
 [ext_resource type="Texture2D" uid="uid://dsifqkw46eu84" path="res://Assets/wumpus.png" id="2_jxjw5"]
+[ext_resource type="PackedScene" uid="uid://b8r2rrsda5o08" path="res://Scenes/Components/player_health_bar.tscn" id="2_ory55"]
 [ext_resource type="Shader" path="res://Material/Shader/white_flash.gdshader" id="2_rriop"]
 [ext_resource type="Texture2D" uid="uid://88l25j51iquh" path="res://Assets/shadow.png" id="3_onn2r"]
 [ext_resource type="Script" path="res://Scripts/Components/HitboxComponent.gd" id="5_ws00k"]
@@ -122,13 +123,20 @@ script = ExtResource("1_kayhu")
 sprite = NodePath("MainSprite")
 hitbox = NodePath("HitboxComponent")
 
+[node name="PlayerHealthBar" parent="." instance=ExtResource("2_ory55")]
+offset_left = -5.0
+offset_top = -16.0
+offset_right = 5.0
+offset_bottom = -14.0
+
 [node name="GroundBox" type="CollisionShape2D" parent="."]
 position = Vector2(0, -5)
 shape = SubResource("CircleShape2D_aowja")
 
-[node name="HealthComponent" type="Node2D" parent="."]
+[node name="HealthComponent" type="Node2D" parent="." node_paths=PackedStringArray("health_bar")]
 script = ExtResource("6_waxjp")
 MAX_HEALTH = 100
+health_bar = NodePath("../PlayerHealthBar")
 
 [node name="HitboxComponent" type="Area2D" parent="." node_paths=PackedStringArray("health_component", "collision_shape")]
 collision_layer = 2
