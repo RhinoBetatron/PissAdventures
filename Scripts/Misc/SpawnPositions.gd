@@ -16,5 +16,4 @@ func _on_walker_generator_generation_finished() -> void:
 
 func get_random_spawn_position() -> Vector2i:
 	var tile = rng.randi_range(0, spawnable_tiles.size() - 1)
-	print(tile, spawnable_tiles[tile])
 	return spawnable_tiles[tile]

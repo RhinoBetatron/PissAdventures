@@ -1,37 +1,39 @@
-[gd_scene load_steps=11 format=3 uid="uid://bs1niy5ndaxbv"]
+[gd_scene load_steps=23 format=3 uid="uid://bs1niy5ndaxbv"]
 
 [ext_resource type="Script" path="res://Scripts/Entities/Enemies/Raupi.gd" id="1_st2jg"]
+[ext_resource type="Shader" path="res://Material/Shader/white_flash.gdshader" id="2_bd074"]
 [ext_resource type="Texture2D" uid="uid://dgmlsckv1oggy" path="res://Assets/Enemies/raupi.png" id="2_x4eip"]
+[ext_resource type="Texture2D" uid="uid://88l25j51iquh" path="res://Assets/shadow.png" id="3_q3wgf"]
 [ext_resource type="PackedScene" uid="uid://cp08cq3m6nlyi" path="res://Scenes/Components/health_bar.tscn" id="3_v6gq2"]
-[ext_resource type="Script" path="res://Scripts/Components/HitboxComponent.gd" id="4_cacci"]
-[ext_resource type="Script" path="res://Scripts/Components/HealthComponent.gd" id="5_e3fk7"]
+[ext_resource type="PackedScene" uid="uid://dpy4o5kushmyk" path="res://Scenes/Components/health_component.tscn" id="6_j30hp"]
+[ext_resource type="Script" path="res://Scripts/Attacks/AreaAttack.gd" id="7_0b1jj"]
+[ext_resource type="PackedScene" uid="uid://bbjbuoggyd7a1" path="res://Scenes/Components/hitbox_component.tscn" id="7_j801l"]
+[ext_resource type="Script" path="res://Scripts/Components/MakeMaterialsUnique.gd" id="7_wb4uk"]
+[ext_resource type="Script" path="res://Scripts/Components/States/StateMachine.gd" id="8_1j44w"]
+[ext_resource type="Script" path="res://Scripts/Components/States/EnemyIdle.gd" id="9_e2ltf"]
+[ext_resource type="Script" path="res://Scripts/Components/States/EnemyFollow.gd" id="10_tft8a"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_iehao"]
+shader = ExtResource("2_bd074")
+shader_parameter/enabled = false
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_36t7v"]
 radius = 2.0
 height = 16.0
 
-[sub_resource type="Animation" id="Animation_w5v42"]
-resource_name = "move"
-loop_mode = 1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
-"update": 1,
-"values": [0, 1, 2, 3, 4]
-}
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6s06g"]
+radius = 2.0
+height = 16.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_656xt"]
+radius = 5.0
 
 [sub_resource type="Animation" id="Animation_4gpiy"]
 length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/path = NodePath("BodySprite:frame")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -41,47 +43,148 @@ tracks/0/keys = {
 "values": [0]
 }
 
+[sub_resource type="Animation" id="Animation_w5v42"]
+resource_name = "move"
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("BodySprite:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3, 4]
+}
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_m1anr"]
 _data = {
 "RESET": SubResource("Animation_4gpiy"),
 "move": SubResource("Animation_w5v42")
 }
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6s06g"]
-radius = 2.0
-height = 16.0
+[sub_resource type="Animation" id="Animation_t373c"]
+resource_name = "take_damage"
+length = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("BodySprite:material:shader_parameter/enabled")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="Animation" id="Animation_rvs73"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("BodySprite:material:shader_parameter/enabled")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_aouvq"]
+_data = {
+"RESET": SubResource("Animation_rvs73"),
+"take_damage": SubResource("Animation_t373c")
+}
 
 [node name="Raupi" type="CharacterBody2D" node_paths=PackedStringArray("sprite")]
 script = ExtResource("1_st2jg")
-sprite = NodePath("Sprite2D")
+sprite = NodePath("BodySprite")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-rotation = 1.5708
-shape = SubResource("CapsuleShape2D_36t7v")
-
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="BodySprite" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_iehao")
 position = Vector2(0, -4)
 texture = ExtResource("2_x4eip")
 hframes = 2
 vframes = 4
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_m1anr")
-}
+[node name="ShadowSprite" type="Sprite2D" parent="BodySprite"]
+modulate = Color(1, 1, 1, 0.270588)
+show_behind_parent = true
+position = Vector2(2.38419e-07, 4)
+scale = Vector2(2, 0.75)
+texture = ExtResource("3_q3wgf")
+
+[node name="Box" type="CollisionShape2D" parent="."]
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_36t7v")
 
 [node name="HealthBar" parent="." instance=ExtResource("3_v6gq2")]
 offset_left = -10.0
 offset_top = -10.0
 offset_right = 10.0
 offset_bottom = -8.0
+max_value = 250.0
 
-[node name="HitboxComponent" type="Area2D" parent="."]
-script = ExtResource("4_cacci")
+[node name="HealthComponent" parent="." node_paths=PackedStringArray("health_bar") instance=ExtResource("6_j30hp")]
+MAX_HEALTH = 250
+health_bar = NodePath("../HealthBar")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxComponent"]
-rotation = -4.71239
+[node name="HitboxComponent" parent="." node_paths=PackedStringArray("health_component", "collision_shape") instance=ExtResource("7_j801l")]
+health_component = NodePath("../HealthComponent")
+collision_shape = NodePath("Hitbox")
+
+[node name="Hitbox" type="CollisionShape2D" parent="HitboxComponent"]
+rotation = 1.5708
 shape = SubResource("CapsuleShape2D_6s06g")
 
-[node name="HealthComponent" type="Node2D" parent="."]
-script = ExtResource("5_e3fk7")
+[node name="AreaAttack" type="Node2D" parent="." node_paths=PackedStringArray("area")]
+script = ExtResource("7_0b1jj")
+area = NodePath("DamageArea")
+damage = 5
+lifetime = 1.0
+cooldown = 2.0
+
+[node name="DamageArea" type="Area2D" parent="AreaAttack"]
+collision_layer = 4
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaAttack/DamageArea"]
+position = Vector2(-6, -4)
+shape = SubResource("CircleShape2D_656xt")
+
+[node name="MovementAnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_m1anr")
+}
+autoplay = "move"
+
+[node name="DamageAnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_aouvq")
+}
+
+[node name="MakeMaterialsUnique" type="Node" parent="." node_paths=PackedStringArray("items")]
+script = ExtResource("7_wb4uk")
+items = [NodePath("../BodySprite")]
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("8_1j44w")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine" node_paths=PackedStringArray("enemy")]
+script = ExtResource("9_e2ltf")
+enemy = NodePath("../..")
+
+[node name="Follow" type="Node" parent="StateMachine" node_paths=PackedStringArray("enemy")]
+script = ExtResource("10_tft8a")
+enemy = NodePath("../..")
+move_speed = 12.0
+
+[connection signal="_on_take_damage" from="HitboxComponent" to="DamageAnimationPlayer" method="play" binds= [&"take_damage"]]
+[connection signal="kill" from="HitboxComponent" to="." method="die"]

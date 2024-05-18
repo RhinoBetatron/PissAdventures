@@ -13,6 +13,10 @@
 [ext_resource type="Script" path="res://Scripts/Components/States/EnemyIdle.gd" id="10_x775j"]
 [ext_resource type="Script" path="res://Scripts/Components/States/EnemyFollow.gd" id="11_csrxt"]
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_63cly"]
+shader = ExtResource("2_v18h6")
+shader_parameter/enabled = false
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_5fhyg"]
 radius = 4.0
 
@@ -22,16 +26,12 @@ radius = 4.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_lf3on"]
 radius = 5.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_63cly"]
-shader = ExtResource("2_v18h6")
-shader_parameter/enabled = false
-
 [sub_resource type="Animation" id="Animation_51xjq"]
 length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:scale")
+tracks/0/path = NodePath("BodySprite:scale")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -48,7 +48,7 @@ loop_mode = 1
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:scale")
+tracks/0/path = NodePath("BodySprite:scale")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -69,7 +69,7 @@ length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:material:shader_parameter/enabled")
+tracks/0/path = NodePath("BodySprite:material:shader_parameter/enabled")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -85,7 +85,7 @@ length = 0.2
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:material:shader_parameter/enabled")
+tracks/0/path = NodePath("BodySprite:material:shader_parameter/enabled")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -106,18 +106,29 @@ collision_layer = 4
 collision_mask = 7
 motion_mode = 1
 script = ExtResource("1_ymgfe")
-sprite = NodePath("Sprite2D")
+sprite = NodePath("BodySprite")
 experience = 45
+
+[node name="BodySprite" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_63cly")
+texture = ExtResource("2_8u1bv")
+offset = Vector2(2.08165e-12, -3)
+
+[node name="ShadowSprite" type="Sprite2D" parent="BodySprite"]
+modulate = Color(1, 1, 1, 0.270588)
+show_behind_parent = true
+texture = ExtResource("3_ggfdc")
+
+[node name="Box" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("CircleShape2D_5fhyg")
 
 [node name="HealthBar" parent="." instance=ExtResource("2_i1j6f")]
 offset_left = -6.0
 offset_top = -11.0
 offset_right = 6.0
 offset_bottom = -9.0
-
-[node name="Box" type="CollisionShape2D" parent="."]
-position = Vector2(0, -3)
-shape = SubResource("CircleShape2D_5fhyg")
+max_value = 150.0
 
 [node name="HealthComponent" parent="." node_paths=PackedStringArray("health_bar") instance=ExtResource("8_2webx")]
 MAX_HEALTH = 100
@@ -148,17 +159,7 @@ collision_mask = 2
 position = Vector2(0, -3)
 shape = SubResource("CircleShape2D_lf3on")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-material = SubResource("ShaderMaterial_63cly")
-texture = ExtResource("2_8u1bv")
-offset = Vector2(2.08165e-12, -3)
-
-[node name="Shadow" type="Sprite2D" parent="Sprite2D"]
-modulate = Color(1, 1, 1, 0.270588)
-show_behind_parent = true
-texture = ExtResource("3_ggfdc")
-
-[node name="WalkingAnimationPlayer" type="AnimationPlayer" parent="."]
+[node name="MovementAnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
 "": SubResource("AnimationLibrary_qc32k")
 }
@@ -172,7 +173,7 @@ libraries = {
 
 [node name="MakeMaterialsUnique" type="Node" parent="." node_paths=PackedStringArray("items")]
 script = ExtResource("7_j8ltg")
-items = [NodePath("../Sprite2D")]
+items = [NodePath("../BodySprite")]
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("9_tm3in")
