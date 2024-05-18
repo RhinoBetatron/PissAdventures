@@ -23,12 +23,16 @@ func spawn_basic_attack() -> void:
 
 func handle_attack_attributes(attack: PackedScene, attack_starting_point: Vector2, exit_angle: float) -> void:
 	for i in stats.projectile_count:
-		var instantiated_attack = attack.instantiate() as NinjaStarAttack
+		var instantiated_attack: NinjaStarAttack = attack.instantiate() as NinjaStarAttack
 		instantiated_attack.rotation = exit_angle
 		instantiated_attack.rotation += spread_angle * i
 		instantiated_attack.rotation -= (spread_angle * (stats.projectile_count - 1)) / 2
 		get_parent().add_sibling(instantiated_attack)
 		instantiated_attack.global_position = attack_starting_point
+		instantiated_attack.set_damage(stats.attack_damage)
+		instantiated_attack.set_crit_chance(stats.crit_chance)
+		instantiated_attack.set_crit_modifier(stats.crit_modifier)
+		
 
 func _input(event: InputEvent) -> void:
 	if	event.is_action_pressed("piss"):
