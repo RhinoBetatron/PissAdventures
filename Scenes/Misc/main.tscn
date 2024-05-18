@@ -1,19 +1,19 @@
 [gd_scene load_steps=17 format=3 uid="uid://bghlv31kslpqb"]
 
-[ext_resource type="PackedScene" uid="uid://bjyu17fg43aqe" path="res://Scenes/player.tscn" id="2_x3uxx"]
-[ext_resource type="PackedScene" uid="uid://dbmldml3d22k4" path="res://Scenes/level.tscn" id="3_3xoo4"]
-[ext_resource type="PackedScene" uid="uid://5pvd2vcsdbhw" path="res://Scenes/spawner.tscn" id="3_eyidi"]
-[ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="4_kpa8p"]
-[ext_resource type="Script" path="res://Scripts/Misc/ExperienceHook.gd" id="5_jxopv"]
-[ext_resource type="Script" path="res://Scripts/Misc/PlayerStats.gd" id="6_su6ds"]
-[ext_resource type="Script" path="res://Scripts/Misc/PlayerController.gd" id="7_hxy62"]
-[ext_resource type="Script" path="res://Scripts/Attacks/PlayerAttackManager.gd" id="7_owucb"]
-[ext_resource type="Script" path="res://Scripts/Misc/UpgradeManager.gd" id="8_wlp6u"]
-[ext_resource type="PackedScene" uid="uid://dq1hdcah2rmvh" path="res://Scenes/Upgrades/crit_upgrade.tscn" id="9_curo3"]
-[ext_resource type="PackedScene" uid="uid://crrwqi6echaer" path="res://Scenes/Upgrades/projectile_upgrade.tscn" id="11_n34bh"]
-[ext_resource type="PackedScene" uid="uid://3c6kv2oqje5x" path="res://Scenes/Upgrades/attack_duration_upgrade.tscn" id="12_4wylm"]
-[ext_resource type="Script" path="res://Scripts/Misc/SpawnPositions.gd" id="13_4eow4"]
-[ext_resource type="PackedScene" uid="uid://c24rnwm04o7vy" path="res://Scenes/Upgrades/attack_damage_upgrade.tscn" id="13_7k501"]
+[ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_06mxm"]
+[ext_resource type="PackedScene" uid="uid://dbmldml3d22k4" path="res://Scenes/Misc/level.tscn" id="2_klt3o"]
+[ext_resource type="PackedScene" uid="uid://bjyu17fg43aqe" path="res://Scenes/Entities/player.tscn" id="3_i8fxa"]
+[ext_resource type="PackedScene" uid="uid://5pvd2vcsdbhw" path="res://Scenes/Misc/spawner.tscn" id="4_ku55n"]
+[ext_resource type="Script" path="res://Scripts/Misc/ExperienceHook.gd" id="5_rgiab"]
+[ext_resource type="Script" path="res://Scripts/Misc/PlayerStats.gd" id="6_i33jf"]
+[ext_resource type="Script" path="res://Scripts/Attacks/PlayerAttackManager.gd" id="7_2qndf"]
+[ext_resource type="Script" path="res://Scripts/Misc/PlayerController.gd" id="8_p4ejo"]
+[ext_resource type="Script" path="res://Scripts/Misc/UpgradeManager.gd" id="9_k237l"]
+[ext_resource type="PackedScene" uid="uid://dq1hdcah2rmvh" path="res://Scenes/Upgrades/crit_upgrade.tscn" id="10_wbjp8"]
+[ext_resource type="PackedScene" uid="uid://crrwqi6echaer" path="res://Scenes/Upgrades/projectile_upgrade.tscn" id="11_letrn"]
+[ext_resource type="PackedScene" uid="uid://3c6kv2oqje5x" path="res://Scenes/Upgrades/attack_duration_upgrade.tscn" id="12_ejwap"]
+[ext_resource type="PackedScene" uid="uid://c24rnwm04o7vy" path="res://Scenes/Upgrades/attack_damage_upgrade.tscn" id="13_og2h1"]
+[ext_resource type="Script" path="res://Scripts/Misc/SpawnPositions.gd" id="14_7lhot"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rc72u"]
 bg_color = Color(0.231986, 0.661906, 0.767144, 0.219608)
@@ -44,7 +44,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("4_kpa8p")
+script = ExtResource("1_06mxm")
 experience_hook = NodePath("../../ExperienceHook")
 progress_bar = NodePath("ProgressBar")
 
@@ -61,9 +61,9 @@ step = 0.001
 value = 1.0
 show_percentage = false
 
-[node name="Level" parent="." instance=ExtResource("3_3xoo4")]
+[node name="Level" parent="." instance=ExtResource("2_klt3o")]
 
-[node name="Player" parent="." node_paths=PackedStringArray("stats", "controller") instance=ExtResource("2_x3uxx")]
+[node name="Player" parent="." node_paths=PackedStringArray("stats", "controller") instance=ExtResource("3_i8fxa")]
 collision_layer = 2
 collision_mask = 5
 stats = NodePath("../PlayerStats")
@@ -73,38 +73,38 @@ controller = NodePath("../PlayerController")
 zoom = Vector2(6, 6)
 position_smoothing_enabled = true
 
-[node name="EnemySpawner" parent="." node_paths=PackedStringArray("spawn_positions") instance=ExtResource("3_eyidi")]
+[node name="EnemySpawner" parent="." node_paths=PackedStringArray("spawn_positions") instance=ExtResource("4_ku55n")]
 spawn_cooldown = 3
 spawn_stray = 30.0
 spawn_positions = NodePath("../SpawnPositions")
 
 [node name="ExperienceHook" type="Node" parent="."]
-script = ExtResource("5_jxopv")
+script = ExtResource("5_rgiab")
 
 [node name="PlayerStats" type="Node" parent="."]
-script = ExtResource("6_su6ds")
+script = ExtResource("6_i33jf")
 base_crit_chance = 0.5
 
 [node name="PlayerAttackManager" type="Node2D" parent="." node_paths=PackedStringArray("player", "stats")]
 position = Vector2(0, -7)
-script = ExtResource("7_owucb")
+script = ExtResource("7_2qndf")
 player = NodePath("../Player")
 stats = NodePath("../PlayerStats")
 
 [node name="PlayerController" type="Node" parent="."]
-script = ExtResource("7_hxy62")
+script = ExtResource("8_p4ejo")
 
 [node name="UpgradeManager" type="Node2D" parent="." node_paths=PackedStringArray("stats", "player", "spawn_positions")]
-script = ExtResource("8_wlp6u")
+script = ExtResource("9_k237l")
 spawn_chance = null
 spawn_stray = null
-upgrades = Array[PackedScene]([ExtResource("9_curo3"), ExtResource("11_n34bh"), ExtResource("12_4wylm"), ExtResource("13_7k501")])
+upgrades = Array[PackedScene]([ExtResource("10_wbjp8"), ExtResource("11_letrn"), ExtResource("12_ejwap"), ExtResource("13_og2h1")])
 stats = NodePath("../PlayerStats")
 player = NodePath("../Player")
 spawn_positions = NodePath("../SpawnPositions")
 
 [node name="SpawnPositions" type="Node" parent="." node_paths=PackedStringArray("tile_map")]
-script = ExtResource("13_4eow4")
+script = ExtResource("14_7lhot")
 tile_map = NodePath("../Level/World")
 
 [connection signal="generation_finished" from="Level/WalkerGenerator" to="SpawnPositions" method="_on_walker_generator_generation_finished"]

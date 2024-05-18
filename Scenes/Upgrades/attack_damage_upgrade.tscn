@@ -1,13 +1,13 @@
 [gd_scene load_steps=4 format=3 uid="uid://c24rnwm04o7vy"]
 
-[ext_resource type="Script" path="res://Scripts/Upgrades/AttackDamageUpgrade.gd" id="1_v5jms"]
+[ext_resource type="Script" path="res://Scripts/Upgrades/AttackDamageUpgrade.gd" id="1_y6lu2"]
 [ext_resource type="Texture2D" uid="uid://d4dlf8r3smidr" path="res://Assets/upgrades/attack_damage_upgrade.png" id="2_hi8mf"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qtyk6"]
 size = Vector2(8, 8)
 
 [node name="AttackDamageUpgrade" type="Node2D" node_paths=PackedStringArray("upgrade_area")]
-script = ExtResource("1_v5jms")
+script = ExtResource("1_y6lu2")
 upgrade_area = NodePath("Area2D")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
