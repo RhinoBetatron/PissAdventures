@@ -1,8 +1,7 @@
-[gd_scene load_steps=23 format=3 uid="uid://bs1niy5ndaxbv"]
+[gd_scene load_steps=24 format=3 uid="uid://bs1niy5ndaxbv"]
 
 [ext_resource type="Script" path="res://Scripts/Entities/Enemies/Raupi.gd" id="1_st2jg"]
 [ext_resource type="Shader" path="res://Material/Shader/white_flash.gdshader" id="2_bd074"]
-[ext_resource type="Texture2D" uid="uid://dgmlsckv1oggy" path="res://Assets/Enemies/raupi.png" id="2_x4eip"]
 [ext_resource type="Texture2D" uid="uid://88l25j51iquh" path="res://Assets/shadow.png" id="3_q3wgf"]
 [ext_resource type="PackedScene" uid="uid://cp08cq3m6nlyi" path="res://Scenes/Components/health_bar.tscn" id="3_v6gq2"]
 [ext_resource type="PackedScene" uid="uid://dpy4o5kushmyk" path="res://Scenes/Components/health_component.tscn" id="6_j30hp"]
@@ -16,6 +15,9 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_iehao"]
 shader = ExtResource("2_bd074")
 shader_parameter/enabled = false
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_a57ub"]
+load_path = "res://.godot/imported/raupi.png-41c2e353b23da82a99de025a377f6815.ctex"
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_36t7v"]
 radius = 2.0
@@ -59,10 +61,27 @@ tracks/0/keys = {
 "values": [0, 1, 2, 3, 4]
 }
 
+[sub_resource type="Animation" id="Animation_e3q6p"]
+resource_name = "move_alternate"
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("BodySprite:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [6, 7]
+}
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_m1anr"]
 _data = {
 "RESET": SubResource("Animation_4gpiy"),
-"move": SubResource("Animation_w5v42")
+"move": SubResource("Animation_w5v42"),
+"move_alternate": SubResource("Animation_e3q6p")
 }
 
 [sub_resource type="Animation" id="Animation_t373c"]
@@ -109,7 +128,7 @@ sprite = NodePath("BodySprite")
 [node name="BodySprite" type="Sprite2D" parent="."]
 material = SubResource("ShaderMaterial_iehao")
 position = Vector2(0, -4)
-texture = ExtResource("2_x4eip")
+texture = SubResource("CompressedTexture2D_a57ub")
 hframes = 2
 vframes = 4
 
