@@ -23,6 +23,8 @@ func spawn_upgrade(_position: Vector2):
 				upgrade.upgrade_pick_up.connect(stats.update_projectile_count)
 			if upgrade is AttackDurationUpgrade:
 				upgrade.upgrade_pick_up.connect(stats.update_attack_duration)
+			if upgrade is AttackDamageUpgrade:
+				upgrade.upgrade_pick_up.connect(stats.update_attack_damage)
 
 func is_spawn() -> bool:
 	return spawn_chance > random.randf()

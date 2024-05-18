@@ -6,8 +6,7 @@ class_name Attack extends Node2D
 @export var damage: int
 @export var lifetime: float
 @export var cooldown: float
-@export var crit_chance: float
-@export var crit_modifier: float = 2.0
+
 var is_on_cooldown: bool
 
 func inflict(attack: Attack) -> void:

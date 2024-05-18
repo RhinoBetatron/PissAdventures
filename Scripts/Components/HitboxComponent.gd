@@ -13,20 +13,22 @@ signal kill
 
 var invincible: bool = false
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+@onready var stats: PlayerStats = Global.player_stats
 
 func take_damage(attack: Attack) -> void:
 	if invincible:
 		return
 	if health_component:
-		if is_crit(attack):
-			var critical_damage: int = attack.damage * attack.crit_modifier as int
+		if is_crit():
+			var critical_damage: int = int((attack.damage + stats.attack_damage) * stats.crit_modifier)
 			health_component.damage(critical_damage)
+			print("crit! " + str(critical_damage, " ", attack.damage, " ", stats.attack_damage, " ", stats.crit_modifier))
 			if has_damage_numbers:
 				DamageNumbers.display_damage_number(critical_damage, global_position, true)
 		else:
-			health_component.damage(attack.damage as int)
+			health_component.damage(int(attack.damage + stats.attack_damage))
 			if has_damage_numbers:
-				DamageNumbers.display_damage_number(attack.damage, global_position)
+				DamageNumbers.display_damage_number(attack.damage + stats.attack_damage, global_position)
 		
 		check_if_dead(attack)
 		if has_i_frames:
@@ -37,8 +39,8 @@ func set_invincible() -> void:
 	await get_tree().create_timer(i_frame_duration, false).timeout
 	invincible = false
 
-func is_crit(attack: Attack) -> bool:
-	if attack.crit_chance > rng.randf():
+func is_crit() -> bool:
+	if stats.crit_chance > rng.randf():
 		return true
 	return false
 

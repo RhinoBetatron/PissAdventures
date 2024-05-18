@@ -24,7 +24,6 @@ func spawn_basic_attack() -> void:
 func handle_attack_attributes(attack: PackedScene, attack_starting_point: Vector2, exit_angle: float) -> void:
 	for i in stats.projectile_count:
 		var instantiated_attack = attack.instantiate() as NinjaStarAttack
-		instantiated_attack.set_crit_chance(stats.crit_chance)
 		instantiated_attack.rotation = exit_angle
 		instantiated_attack.rotation += spread_angle * i
 		instantiated_attack.rotation -= (spread_angle * (stats.projectile_count - 1)) / 2

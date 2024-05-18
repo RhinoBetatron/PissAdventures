@@ -12,7 +12,7 @@ func _ready() -> void:
 	$BodyAnimator.play("walk")
 
 func _physics_process(delta: float) -> void:
-	handle_movement(delta)
+	handle_movement(delta)s
 	move_and_slide()	
 
 func handle_movement(delta: float) -> void:
