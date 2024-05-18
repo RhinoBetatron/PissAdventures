@@ -1,0 +1,87 @@
+[gd_scene load_steps=11 format=3 uid="uid://bs1niy5ndaxbv"]
+
+[ext_resource type="Script" path="res://Scripts/Entities/Enemies/Raupi.gd" id="1_st2jg"]
+[ext_resource type="Texture2D" uid="uid://dgmlsckv1oggy" path="res://Assets/Enemies/raupi.png" id="2_x4eip"]
+[ext_resource type="PackedScene" uid="uid://cp08cq3m6nlyi" path="res://Scenes/Components/health_bar.tscn" id="3_v6gq2"]
+[ext_resource type="Script" path="res://Scripts/Components/HitboxComponent.gd" id="4_cacci"]
+[ext_resource type="Script" path="res://Scripts/Components/HealthComponent.gd" id="5_e3fk7"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_36t7v"]
+radius = 2.0
+height = 16.0
+
+[sub_resource type="Animation" id="Animation_w5v42"]
+resource_name = "move"
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3, 4]
+}
+
+[sub_resource type="Animation" id="Animation_4gpiy"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_m1anr"]
+_data = {
+"RESET": SubResource("Animation_4gpiy"),
+"move": SubResource("Animation_w5v42")
+}
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6s06g"]
+radius = 2.0
+height = 16.0
+
+[node name="Raupi" type="CharacterBody2D" node_paths=PackedStringArray("sprite")]
+script = ExtResource("1_st2jg")
+sprite = NodePath("Sprite2D")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_36t7v")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -4)
+texture = ExtResource("2_x4eip")
+hframes = 2
+vframes = 4
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_m1anr")
+}
+
+[node name="HealthBar" parent="." instance=ExtResource("3_v6gq2")]
+offset_left = -10.0
+offset_top = -10.0
+offset_right = 10.0
+offset_bottom = -8.0
+
+[node name="HitboxComponent" type="Area2D" parent="."]
+script = ExtResource("4_cacci")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxComponent"]
+rotation = -4.71239
+shape = SubResource("CapsuleShape2D_6s06g")
+
+[node name="HealthComponent" type="Node2D" parent="."]
+script = ExtResource("5_e3fk7")

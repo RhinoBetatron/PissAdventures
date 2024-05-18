@@ -1,7 +1,7 @@
 [gd_scene load_steps=23 format=3 uid="uid://brd6m3lkg0hpw"]
 
 [ext_resource type="Script" path="res://Scripts/Entities/Enemies/Blob.gd" id="1_ymgfe"]
-[ext_resource type="Texture2D" uid="uid://d1hekn8tgip3l" path="res://Assets/blob.png" id="2_8u1bv"]
+[ext_resource type="Texture2D" uid="uid://d1hekn8tgip3l" path="res://Assets/Enemies/blob.png" id="2_8u1bv"]
 [ext_resource type="PackedScene" uid="uid://cp08cq3m6nlyi" path="res://Scenes/Components/health_bar.tscn" id="2_i1j6f"]
 [ext_resource type="Shader" path="res://Material/Shader/white_flash.gdshader" id="2_v18h6"]
 [ext_resource type="Texture2D" uid="uid://88l25j51iquh" path="res://Assets/shadow.png" id="3_ggfdc"]
@@ -111,9 +111,9 @@ experience = 45
 
 [node name="HealthBar" parent="." instance=ExtResource("2_i1j6f")]
 offset_left = -6.0
-offset_top = -10.0
+offset_top = -11.0
 offset_right = 6.0
-offset_bottom = -8.0
+offset_bottom = -9.0
 
 [node name="Box" type="CollisionShape2D" parent="."]
 position = Vector2(0, -3)
