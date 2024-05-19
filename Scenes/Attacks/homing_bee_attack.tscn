@@ -1,0 +1,87 @@
+[gd_scene load_steps=8 format=3 uid="uid://baqpsea42ek3"]
+
+[ext_resource type="Script" path="res://Scripts/Attacks/HomingBeeAttack.gd" id="1_iwb8g"]
+[ext_resource type="Texture2D" uid="uid://vgya32eesj0q" path="res://Assets/bee.png" id="2_1ty73"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_8h2rq"]
+radius = 2.0
+height = 6.0
+
+[sub_resource type="Animation" id="Animation_e75tp"]
+length = 0.001
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_431mp"]
+resource_name = "move"
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0001, 0.0002, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 0, 0, 1]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_6yh1t"]
+_data = {
+"RESET": SubResource("Animation_e75tp"),
+"move": SubResource("Animation_431mp")
+}
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_h25be"]
+radius = 42.0
+
+[node name="HomingBeeAttack" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
+script = ExtResource("1_iwb8g")
+sprite = NodePath("Sprite2D")
+area = NodePath("Area2D")
+speed = 70
+damage = 15
+lifetime = 20.0
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_8h2rq")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -1)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_1ty73")
+hframes = 2
+vframes = 2
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_6yh1t")
+}
+autoplay = "move"
+
+[node name="HomingArea" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 4
+
+[node name="HomingShape" type="CollisionShape2D" parent="HomingArea"]
+shape = SubResource("CircleShape2D_h25be")
+
+[connection signal="area_entered" from="HomingArea" to="." method="_on_homing_area_area_entered"]

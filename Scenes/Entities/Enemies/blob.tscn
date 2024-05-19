@@ -149,7 +149,6 @@ script = ExtResource("5_tpf6c")
 area = NodePath("DamageArea")
 damage = 5
 lifetime = 1.0
-cooldown = 2.0
 
 [node name="DamageArea" type="Area2D" parent="AreaAttack"]
 collision_layer = 4

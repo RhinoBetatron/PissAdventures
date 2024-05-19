@@ -1,11 +1,6 @@
 class_name Raupi extends Enemy
 
 var last_position: Vector2
-enum SpriteDirection {
-	LEFT,
-	RIGHT
-}
-var sprite_direction: int = SpriteDirection.LEFT
 
 func _ready() -> void:
 	last_position = global_position

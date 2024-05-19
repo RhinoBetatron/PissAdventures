@@ -5,11 +5,17 @@ class_name Attack extends Node2D
 @export var speed: int
 @export var damage: int
 @export var lifetime: float
-@export var cooldown: float
+
+enum SpriteDirection {
+	LEFT,
+	RIGHT,
+	UP,
+	DOWN
+}
+var sprite_direction: int = SpriteDirection.LEFT
 
 var crit_chance: float
 var crit_modifier: float
-var is_on_cooldown: bool
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 @onready var stats: PlayerStats = Global.player_stats
 
@@ -34,3 +40,28 @@ func is_crit() -> bool:
 	if crit_chance > rng.randf():
 		return true
 	return false
+
+func get_sprite_direction(direction: Vector2) -> int:
+	if direction.x > 0 and abs(direction.x) > abs(direction.y):
+		return SpriteDirection.LEFT
+	if direction.x < 0 and abs(direction.x) > abs(direction.y):
+		return SpriteDirection.RIGHT
+	if direction.y < 0 and abs(direction.y) > abs(direction.x):
+		return SpriteDirection.UP
+	if direction.y > 0 and abs(direction.y) > abs(direction.x):
+		return SpriteDirection.DOWN
+	return SpriteDirection.LEFT
+
+func apply_sprite_direction(sprite_direction: int) -> void:
+	if sprite_direction == SpriteDirection.LEFT:
+		sprite.flip_h = true
+		sprite.flip_v = true
+	if sprite_direction == SpriteDirection.RIGHT:
+		sprite.flip_h = true
+		sprite.flip_v = false
+	if sprite_direction == SpriteDirection.UP:
+		sprite.flip_h = true
+		sprite.flip_v = false
+	if sprite_direction == SpriteDirection.DOWN:
+		sprite.flip_h = false
+		sprite.flip_v = false
