@@ -1,6 +1,6 @@
 class_name PlayerAttackManager extends Node2D
 
-const basic_attack: PackedScene = preload("res://Scenes/Attacks/ninja_star_attack.tscn")
+const basic_attack: PackedScene = preload("res://Scenes/Attacks/homing_bee_attack.tscn")
 @export var player: Player
 @export var stats: PlayerStats
 
@@ -23,7 +23,7 @@ func spawn_basic_attack() -> void:
 
 func handle_attack_attributes(attack: PackedScene, attack_starting_point: Vector2, exit_angle: float) -> void:
 	for i in stats.projectile_count:
-		var instantiated_attack: NinjaStarAttack = attack.instantiate() as NinjaStarAttack
+		var instantiated_attack: HomingBeeAttack = attack.instantiate() as HomingBeeAttack
 		instantiated_attack.rotation = exit_angle
 		instantiated_attack.rotation += spread_angle * i
 		instantiated_attack.rotation -= (spread_angle * (stats.projectile_count - 1)) / 2
