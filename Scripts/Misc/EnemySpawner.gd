@@ -19,7 +19,6 @@ func spawn_enemy(enemy_scene: PackedScene) -> void:
 	var enemy = enemy_scene.instantiate() as Enemy
 	get_parent().add_sibling(enemy)
 	enemy.global_position = Vector2(spawn_positions.get_random_spawn_position_centered())
-	##enemy.global_position = Vector2(spawn_positions.get_random_spawn_position() * 8) + Vector2(8, 4)
 	enemy_spawned.emit(enemy)
 	await get_tree().create_timer(spawn_cooldown, false).timeout
 	is_spawn_cooldown = false
