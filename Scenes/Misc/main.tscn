@@ -108,7 +108,7 @@ spawn_positions = NodePath("../SpawnPositions")
 
 [node name="SpawnPositions" type="Node" parent="." node_paths=PackedStringArray("tile_map")]
 script = ExtResource("14_7lhot")
-tile_map = NodePath("../Level/World")
+tile_map = NodePath("../Level/New World")
 
 [connection signal="generation_finished" from="Level/WalkerGenerator" to="SpawnPositions" method="_on_walker_generator_generation_finished"]
 [connection signal="enemy_spawned" from="EnemySpawner" to="ExperienceHook" method="_on_spawner_enemy_spawned"]

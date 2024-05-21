@@ -1,6 +1,6 @@
 class_name HomingBeeAttack extends RangedAttack
 
-@export var homing_force: float = 50.0
+@export var homing_force: float = 100.0
 
 var last_position: Vector2
 var velocity: Vector2 = Vector2.ZERO
@@ -27,14 +27,13 @@ func _on_homing_area_area_entered(area: Area2D) -> void:
 	if area is HitboxComponent:
 		if area.get_parent() is Enemy:
 			var enemy: Enemy = area.get_parent() as Enemy
-			enemy._die.connect(get_new_target)
+			if !enemy.die_no_args.is_connected(get_new_target):
+				enemy.die_no_args.connect(get_new_target)
 			target_queue.append(area)
 			if target == null:
-				print('enemy attached')
 				target = target_queue.pop_front()
 	
 func home_on_target(delta: float) -> void:
-	print(target.global_position)
 	var desired = (target.global_position - position).normalized() * speed
 	var home = (desired - velocity).normalized() * homing_force
 	acceleration += home
@@ -44,4 +43,5 @@ func home_on_target(delta: float) -> void:
 	position += velocity * delta
 
 func get_new_target() -> void:
-	target = target_queue.pop_front()
+	if target_queue.size() >= 1:
+		target = target_queue.pop_front()
