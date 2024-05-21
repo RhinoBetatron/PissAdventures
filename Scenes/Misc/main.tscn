@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3 uid="uid://bghlv31kslpqb"]
+[gd_scene load_steps=20 format=3 uid="uid://bghlv31kslpqb"]
 
 [ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_06mxm"]
 [ext_resource type="PackedScene" uid="uid://dbmldml3d22k4" path="res://Scenes/Misc/level.tscn" id="2_klt3o"]
@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://3c6kv2oqje5x" path="res://Scenes/Upgrades/attack_duration_upgrade.tscn" id="12_ejwap"]
 [ext_resource type="PackedScene" uid="uid://c24rnwm04o7vy" path="res://Scenes/Upgrades/attack_damage_upgrade.tscn" id="13_og2h1"]
 [ext_resource type="Script" path="res://Scripts/Misc/SpawnPositions.gd" id="14_7lhot"]
+[ext_resource type="Script" path="res://Scripts/Misc/LevelGenerator.gd" id="17_tagpv"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rc72u"]
 bg_color = Color(0.231986, 0.661906, 0.767144, 0.219608)
@@ -109,6 +110,9 @@ spawn_positions = NodePath("../SpawnPositions")
 [node name="SpawnPositions" type="Node" parent="." node_paths=PackedStringArray("tile_map")]
 script = ExtResource("14_7lhot")
 tile_map = NodePath("../Level/New World")
+
+[node name="LevelGenerator" type="Node" parent="."]
+script = ExtResource("17_tagpv")
 
 [connection signal="generation_finished" from="Level/WalkerGenerator" to="SpawnPositions" method="_on_walker_generator_generation_finished"]
 [connection signal="enemy_spawned" from="EnemySpawner" to="ExperienceHook" method="_on_spawner_enemy_spawned"]
