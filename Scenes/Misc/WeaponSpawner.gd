@@ -1,0 +1,32 @@
+class_name WeaponSpawner extends Node
+
+var weapon_pickups: Array[PackedScene] = [preload("res://Scenes/Weapons/Pickups/bee_weapon_pickup.tscn") as PackedScene]
+
+@export var spawn_positions: SpawnPositions
+
+var is_spawn_enabled: bool = false
+var spawn_counter = 5
+var current_spawn_counter = 0
+
+signal pick_up(weapon_type: int)
+
+func _on_experience_hook_lvl_up() -> void:
+	spawn_weapon(spawn_positions.get_random_spawn_position_centered())
+
+func spawn_weapon(_position: Vector2) -> void:
+	var weapon = roll_weapon()
+	get_parent().add_sibling.call_deferred(weapon)
+	await weapon
+	weapon.global_position = _position
+	weapon.weapon_pick_up.connect(emit_pick_up)
+
+func _on_spawn_positions_is_ready() -> void:
+	is_spawn_enabled = true
+
+func roll_weapon() -> WeaponPickup:
+	var weapon_index = randi_range(0, weapon_pickups.size() - 1)
+	return weapon_pickups[weapon_index].instantiate() as WeaponPickup
+
+func emit_pick_up(weapon_type: int) -> void:
+	pick_up.emit(weapon_type)
+
