@@ -4,11 +4,13 @@ class_name Player extends CharacterBody2D
 @export var controller: PlayerController
 @export var sprite: Sprite2D
 @export var hitbox: HitboxComponent
+@export var spawn_positions: SpawnPositions
 
 var alive: bool = true
 
 func _ready() -> void:
 	Global.player = self
+	spawn_positions.is_ready.connect(move_player_to_spawnable_position)
 	$BodyAnimator.play("walk")
 
 func _physics_process(delta: float) -> void:
@@ -30,3 +32,6 @@ func flip_sprite(event: InputEvent) -> void:
 func die() -> void:
 	if alive:
 		alive = false
+		
+func move_player_to_spawnable_position() -> void:
+	global_position = spawn_positions.get_random_spawn_position_centered()

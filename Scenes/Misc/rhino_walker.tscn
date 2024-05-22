@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://d28u2jrgscnco"]
+
+[ext_resource type="Script" path="res://Scripts/Misc/RhinoWalker.gd" id="1_q1o8m"]
+
+[node name="RhinoWalker" type="Node"]
+script = ExtResource("1_q1o8m")

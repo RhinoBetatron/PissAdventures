@@ -30,7 +30,7 @@ func is_spawn() -> bool:
 	return spawn_chance > random.randf()
 
 func _on_lvl_up() -> void:
-	spawn_upgrade(spawn_positions.get_random_spawn_position() * 8)
+	spawn_upgrade(spawn_positions.get_random_spawn_position_centered())
 
 func roll_upgrade() -> Upgrade:
 	var upgrade_index = random.randi_range(0, upgrades.size() - 1)

@@ -19,6 +19,12 @@ var crit_modifier: float
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 @onready var stats: PlayerStats = Global.player_stats
 
+func _physics_process(delta: float) -> void:
+	var colliding_bodies = area.get_overlapping_bodies()
+	for body in colliding_bodies:
+		if body is TileMap:
+			queue_free()
+
 func inflict(attack: Attack) -> void:
 	var colliding_areas = area.get_overlapping_areas()
 	for	 area in colliding_areas:

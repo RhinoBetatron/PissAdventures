@@ -12,7 +12,9 @@ enum SpriteDirection {
 var sprite_direction: int = SpriteDirection.LEFT
 
 signal _die(experience: int)
+signal die_no_args()
 
 func die():
-	_die.emit(experience)	
+	_die.emit(experience)
+	die_no_args.emit()	
 	queue_free()
