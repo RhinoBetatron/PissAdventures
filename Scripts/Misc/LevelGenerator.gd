@@ -11,9 +11,10 @@ var walkers: Array[RhinoWalker]
 
 var world_coordinates: Array[Vector2i]
 var filling_coordinates: Array[Vector2i]
+var connected_wall_coordinates: Array[Vector2i]
+var single_wall_coordinates: Array[Vector2i]
 
 var walker_paths: Array[Vector2i]
-var walker_bounds: Rect2i
 
 signal done
 
@@ -22,12 +23,13 @@ func _ready() -> void:
 		walkers.append(RhinoWalker.new())
 	create_world_coordinates()
 	spawn_walkers()
-	create_walker_bounding_box()
-	place_floor()
 	subtract_floor_from_map()
-	add_filling_to_world()
+	post_processing()
+	set_tiles()
 	done.emit()
 	
+#region Coordinate Processing
+
 func create_world_coordinates() -> void:
 	var coordinate = Vector2i.ZERO
 	for x in world_size:
@@ -36,28 +38,10 @@ func create_world_coordinates() -> void:
 			world_coordinates.append(Vector2i(-x,y))
 			world_coordinates.append(Vector2i(x,-y))
 			world_coordinates.append(Vector2i(-x,-y))
-	
+
 func spawn_walkers() -> void:
 	for walker in walkers:
 		walker_paths.append_array(walker.walk(walker_distance, walker_start_position))
-
-func create_walker_bounding_box() -> void:
-	var min_bound: Vector2i = Vector2i.ZERO
-	var max_bound: Vector2i = Vector2i.ZERO
-	for coord in walker_paths:
-		if coord.x > max_bound.x:
-			max_bound.x = coord.x
-		if coord.x < min_bound.x:
-			min_bound.x = coord.x
-		if coord.y > max_bound.y:
-			max_bound.y = coord.y
-		if coord.y < min_bound.y:
-			min_bound.y = coord.y
-	walker_bounds = Rect2i(min_bound, max_bound)
-
-func place_floor() -> void:
-	for coords in walker_paths:
-		world.set_cell(0, coords, 1, Vector2i(3,3))
 
 func subtract_floor_from_map() -> void:
 	filling_coordinates = world_coordinates.filter(remove_floor_filter)
@@ -65,6 +49,68 @@ func subtract_floor_from_map() -> void:
 func remove_floor_filter(coordinate: Vector2i):
 	return !walker_paths.has(coordinate)
 
+func post_processing() -> void:
+	remove_islands()
+	fill_wall_coordinates()
+
+func remove_islands() -> void:
+	var buffer: Array[Vector2i]
+	for coords in filling_coordinates:
+		if walker_paths.has(coords + Vector2i.DOWN):
+			if walker_paths.has(coords + Vector2i.UP):
+				buffer.append(coords)
+	walker_paths.append_array(buffer)
+	for coords in buffer:
+		if filling_coordinates.has(coords):
+			filling_coordinates.erase(coords)
+
+func fill_wall_coordinates() -> void:
+	var buffer: Array[Vector2i]
+	var single_wall_buffer: Array[Vector2i]
+	
+	for coords in filling_coordinates:
+		if walker_paths.has(coords + Vector2i.DOWN):
+			buffer.append(coords)
+	for coords in buffer:
+		if !has_neighbours(buffer, coords):
+			single_wall_buffer.append(coords)
+	
+	connected_wall_coordinates.append_array(buffer)
+	single_wall_coordinates.append_array(single_wall_buffer)
+	
+	for coords in buffer:
+		if filling_coordinates.has(coords):
+			filling_coordinates.erase(coords)
+	for coords in single_wall_buffer:
+		if filling_coordinates.has(coords):
+			filling_coordinates.erase(coords)
+
+func has_neighbours(buffer: Array[Vector2i], coords: Vector2i):
+	if buffer.has(coords + Vector2i.LEFT) || buffer.has(coords + Vector2i.RIGHT):
+		return true
+	return false
+#endregion
+
+#region Setting Tiles
+
+func add_floor_to_world() -> void:
+	for coords in walker_paths:
+		world.set_cell(0, coords, 1, Vector2i(3,3))
+
 func add_filling_to_world() -> void:
 	world.set_cells_terrain_connect(0, filling_coordinates, 0, 0)
 
+func add_connected_walls_to_world() -> void:
+	world.set_cells_terrain_connect(0, connected_wall_coordinates, 0, 1)
+
+func add_single_walls_to_world() -> void:
+	for coords in single_wall_coordinates:
+		world.set_cell(0, coords, 1, Vector2i(0,4))
+
+func set_tiles() -> void:
+	add_floor_to_world()
+	add_filling_to_world()
+	add_connected_walls_to_world()
+	add_single_walls_to_world()
+
+#endregion

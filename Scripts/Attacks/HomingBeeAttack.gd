@@ -14,6 +14,7 @@ func _ready() -> void:
 	last_position = global_position
 
 func _physics_process(delta: float) -> void:
+	super(delta)
 	inflict(self)
 	if target == null:
 		move_projectile(delta)

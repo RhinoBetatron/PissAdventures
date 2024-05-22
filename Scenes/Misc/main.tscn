@@ -115,9 +115,9 @@ tile_map = NodePath("../World")
 [node name="LevelGenerator" type="Node" parent="." node_paths=PackedStringArray("world")]
 script = ExtResource("17_tagpv")
 walkers_amount = 3
-walker_distance = 150
+walker_distance = 50
 walker_start_position = Vector2i(5, 5)
-world_size = 100
+world_size = 200
 world = NodePath("../World")
 
 [connection signal="enemy_spawned" from="EnemySpawner" to="ExperienceHook" method="_on_spawner_enemy_spawned"]
