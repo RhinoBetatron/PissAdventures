@@ -16,8 +16,6 @@ var sprite_direction: int = SpriteDirection.LEFT
 
 var crit_chance: float
 var crit_modifier: float
-var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-@onready var stats: PlayerStats = Global.player_stats
 
 func _physics_process(delta: float) -> void:
 	var colliding_bodies = area.get_overlapping_bodies()
@@ -27,7 +25,7 @@ func _physics_process(delta: float) -> void:
 
 func inflict(attack: Attack) -> void:
 	var colliding_areas = area.get_overlapping_areas()
-	for	 area in colliding_areas:
+	for area in colliding_areas:
 		if area is HitboxComponent:
 			area.take_damage(attack)
 			if attack is RangedAttack:
@@ -43,7 +41,7 @@ func set_damage(_damage: float) -> void:
 	damage += _damage
 
 func is_crit() -> bool:
-	if crit_chance > rng.randf():
+	if crit_chance > randf():
 		return true
 	return false
 

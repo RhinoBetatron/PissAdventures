@@ -1,6 +1,7 @@
 class_name ExperienceHook extends Node
 
 @export var lerp_weight: float = 4.0
+@export var exp_modifier: float = 1.0
 
 signal lvl_up
 
@@ -30,7 +31,7 @@ func level_up() -> void:
 	lvl_up_exp += get_lvl_up_exp_increment(lvl)
 
 func gain_exp(amount: int) -> void:
-	real_exp += amount
+	real_exp += amount * exp_modifier
 
 func check_for_level_up() -> void:
 	if exp >= lvl_up_exp:

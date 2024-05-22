@@ -5,7 +5,7 @@ class_name PlayerStats extends Node
 @export var base_attack_damage: float = 10.0
 @export var base_crit_chance: float = 0.0
 @export var base_crit_modifier: float = 2.0
-@export var base_projectile_count: int = 1
+@export var base_projectile_count: int = 30
 @export var base_projectile_spread: float = 0.2
 
 var move_speed: float 

@@ -50,7 +50,6 @@ radius = 42.0
 
 [node name="HomingBeeAttack" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
 script = ExtResource("1_iwb8g")
-homing_force = null
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
 speed = 70

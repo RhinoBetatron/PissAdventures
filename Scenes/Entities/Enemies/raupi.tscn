@@ -124,6 +124,7 @@ _data = {
 [node name="Raupi" type="CharacterBody2D" node_paths=PackedStringArray("sprite")]
 script = ExtResource("1_st2jg")
 sprite = NodePath("BodySprite")
+experience = 120
 
 [node name="BodySprite" type="Sprite2D" parent="."]
 material = SubResource("ShaderMaterial_iehao")

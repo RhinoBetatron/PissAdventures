@@ -3,3 +3,7 @@ extends Node
 var player: Player
 var player_stats: PlayerStats
 
+enum WeaponType {
+	REVOLVER = 0,
+	BEE_GUN = 1
+}

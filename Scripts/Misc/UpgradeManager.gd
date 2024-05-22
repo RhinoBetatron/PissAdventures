@@ -9,8 +9,6 @@ class_name UpgradeManager extends Node2D
 
 var is_spawn_enabled: bool = false
 
-var random: RandomNumberGenerator = RandomNumberGenerator.new()
-
 func spawn_upgrade(_position: Vector2):
 	if upgrades and is_spawn_enabled:
 		if is_spawn():
@@ -27,13 +25,13 @@ func spawn_upgrade(_position: Vector2):
 				upgrade.upgrade_pick_up.connect(stats.update_attack_damage)
 
 func is_spawn() -> bool:
-	return spawn_chance > random.randf()
+	return spawn_chance > randf()
 
 func _on_lvl_up() -> void:
 	spawn_upgrade(spawn_positions.get_random_spawn_position_centered())
 
 func roll_upgrade() -> Upgrade:
-	var upgrade_index = random.randi_range(0, upgrades.size() - 1)
+	var upgrade_index = randi_range(0, upgrades.size() - 1)
 	return upgrades[upgrade_index].instantiate() as Upgrade
 
 func _on_spawn_positions_is_ready() -> void:

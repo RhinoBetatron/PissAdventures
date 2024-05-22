@@ -37,11 +37,13 @@ folder_colors={
 "res://Scenes/Entities/": "yellow",
 "res://Scenes/Misc/": "green",
 "res://Scenes/Upgrades/": "teal",
+"res://Scenes/Weapons/": "purple",
 "res://Scripts/Attacks/": "red",
 "res://Scripts/Components/": "orange",
 "res://Scripts/Entities/": "yellow",
 "res://Scripts/Misc/": "green",
-"res://Scripts/Upgrades/": "teal"
+"res://Scripts/Upgrades/": "teal",
+"res://Scripts/Weapons/": "purple"
 }
 
 [input]
@@ -78,6 +80,8 @@ piss={
 2d_physics/layer_2="Player"
 2d_physics/layer_3="Enemy"
 2d_physics/layer_4="Upgrades"
+2d_physics/layer_5="Weapons"
+2d_physics/layer_6="Attacks"
 
 [rendering]
 

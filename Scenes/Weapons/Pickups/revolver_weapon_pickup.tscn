@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://cbr3qatxj7ja5"]
+
+[ext_resource type="Script" path="res://Scripts/Weapons/Pickups/RevolverWeaponPickup.gd" id="1_uh6p5"]
+
+[node name="RevolverWeaponPickup" type="Node2D"]
+script = ExtResource("1_uh6p5")
