@@ -2,7 +2,7 @@ class_name LevelGenerator extends Node
 
 @export var walkers_amount: int = 1
 @export var walker_distance: int = 100
-@export var walker_start_position: Vector2i = Vector2i.ZERO
+@export var walker_spray: int = 0
 @export var world_size: int = 250
 
 @export var world: TileMap
@@ -41,6 +41,7 @@ func create_world_coordinates() -> void:
 
 func spawn_walkers() -> void:
 	for walker in walkers:
+		var walker_start_position: Vector2i = Vector2i(randi() % walker_spray, randi() % walker_spray)
 		walker_paths.append_array(walker.walk(walker_distance, walker_start_position))
 
 func subtract_floor_from_map() -> void:

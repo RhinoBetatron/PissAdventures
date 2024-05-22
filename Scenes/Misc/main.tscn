@@ -114,9 +114,9 @@ tile_map = NodePath("../World")
 
 [node name="LevelGenerator" type="Node" parent="." node_paths=PackedStringArray("world")]
 script = ExtResource("17_tagpv")
-walkers_amount = 3
-walker_distance = 50
-walker_start_position = Vector2i(5, 5)
+walkers_amount = 5
+walker_distance = 160
+walker_spray = 7
 world_size = 200
 world = NodePath("../World")
 
