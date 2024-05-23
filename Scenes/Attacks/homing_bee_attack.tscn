@@ -1,7 +1,7 @@
 [gd_scene load_steps=8 format=3 uid="uid://baqpsea42ek3"]
 
 [ext_resource type="Script" path="res://Scripts/Attacks/HomingBeeAttack.gd" id="1_iwb8g"]
-[ext_resource type="Texture2D" uid="uid://vgya32eesj0q" path="res://Assets/bee.png" id="2_1ty73"]
+[ext_resource type="Texture2D" uid="uid://vgya32eesj0q" path="res://Assets/Weapons/BeeWeapon/Bee.png" id="2_ie3tp"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_8h2rq"]
 radius = 2.0
@@ -67,7 +67,7 @@ shape = SubResource("CapsuleShape2D_8h2rq")
 [node name="Sprite2D" type="Sprite2D" parent="."]
 position = Vector2(0, -1)
 scale = Vector2(0.5, 0.5)
-texture = ExtResource("2_1ty73")
+texture = ExtResource("2_ie3tp")
 hframes = 2
 vframes = 2
 

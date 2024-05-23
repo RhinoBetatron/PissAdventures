@@ -68,3 +68,5 @@ func set_weapon(_weapon: Weapon) -> void:
 func set_cooldown(value: bool) -> void:
 	is_on_cooldown = value
 
+func _on_weapon_manager_is_picking_up(value: bool) -> void:
+	is_on_cooldown = value

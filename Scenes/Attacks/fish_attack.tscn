@@ -1,0 +1,77 @@
+[gd_scene load_steps=8 format=3 uid="uid://cx43f5v4gg3e3"]
+
+[ext_resource type="Script" path="res://Scripts/Attacks/FishAttack.gd" id="1_2vxqv"]
+[ext_resource type="Texture2D" uid="uid://bmj0mqp45dcjv" path="res://Assets/Weapons/FishWeapon/FishAttack.png" id="2_dp1ug"]
+[ext_resource type="PackedScene" uid="uid://0l0mcwywmhg2" path="res://Scenes/Attacks/fish_attack_aoe.tscn" id="3_wq88y"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_47yib"]
+radius = 4.0
+height = 14.0
+
+[sub_resource type="Animation" id="Animation_g5f8v"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_yjehp"]
+resource_name = "flap"
+length = 0.7
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_a8lo8"]
+_data = {
+"RESET": SubResource("Animation_g5f8v"),
+"flap": SubResource("Animation_yjehp")
+}
+
+[node name="FishAttack" type="Node2D" node_paths=PackedStringArray("animation_player", "sprite", "area")]
+script = ExtResource("1_2vxqv")
+flying_duration = 0.2
+animation_player = NodePath("AnimationPlayer")
+aoe_scene = ExtResource("3_wq88y")
+sprite = NodePath("Sprite2D")
+area = NodePath("Area2D")
+speed = 180
+damage = 5
+lifetime = 3.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_dp1ug")
+hframes = 4
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+position = Vector2(0, 1)
+rotation = -1.5708
+shape = SubResource("CapsuleShape2D_47yib")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_a8lo8")
+}
+speed_scale = 0.721

@@ -9,7 +9,6 @@ var target: Area2D = null
 var target_queue: Array[Area2D]
 
 func _ready() -> void:
-	super()
 	velocity = transform.x * speed
 	last_position = global_position
 

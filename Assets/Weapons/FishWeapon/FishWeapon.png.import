@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://koof7o27ibsl"
-path="res://.godot/imported/BeeWeapon.png-12f6e839e135b6672016933c63024a4c.ctex"
+uid="uid://dedr32hrl2b86"
+path="res://.godot/imported/FishWeapon.png-a0cbfaaafb94d73ce58a9f80e48481f1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Weapons/BeeWeapon.png"
-dest_files=["res://.godot/imported/BeeWeapon.png-12f6e839e135b6672016933c63024a4c.ctex"]
+source_file="res://Assets/Weapons/FishWeapon/FishWeapon.png"
+dest_files=["res://.godot/imported/FishWeapon.png-a0cbfaaafb94d73ce58a9f80e48481f1.ctex"]
 
 [params]
 

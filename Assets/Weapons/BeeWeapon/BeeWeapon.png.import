@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qg4oago6ujly"
-path="res://.godot/imported/ninja_star.png-601fd54f6aff92943b282fcffd493d9c.ctex"
+uid="uid://koof7o27ibsl"
+path="res://.godot/imported/BeeWeapon.png-d5dc932a092b5b2beec5de12491582f6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ninja_star.png"
-dest_files=["res://.godot/imported/ninja_star.png-601fd54f6aff92943b282fcffd493d9c.ctex"]
+source_file="res://Assets/Weapons/BeeWeapon/BeeWeapon.png"
+dest_files=["res://.godot/imported/BeeWeapon.png-d5dc932a092b5b2beec5de12491582f6.ctex"]
 
 [params]
 

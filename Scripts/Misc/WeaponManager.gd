@@ -1,20 +1,25 @@
 class_name WeaponManger extends Node
 
 var weapons: Dictionary = {
+	Global.WeaponType.REVOLVER: preload("res://Scenes/Weapons/RevolverWeapon/revolver_weapon.tscn") as PackedScene,
 	Global.WeaponType.BEE_GUN: preload("res://Scenes/Weapons/BeeWeapon/bee_weapon.tscn") as PackedScene,
-	Global.WeaponType.REVOLVER: preload("res://Scenes/Weapons/RevolverWeapon/revolver_weapon.tscn") as PackedScene
+	Global.WeaponType.FISH_GUN: preload("res://Scenes/Weapons/FishWeapon/fish_weapon.tscn") as PackedScene,
 	}
 
 @export var player: Player
 
+signal is_picking_up(value: bool)
+
 func _ready() -> void:
-	assign_weapon(Global.WeaponType.REVOLVER)
+	assign_weapon(Global.WeaponType.FISH_GUN)
 	
 func assign_weapon(weapon_type: int):
+	is_picking_up.emit(true)
 	var weapon: Weapon = weapons[weapon_type].instantiate() as Weapon
 	add_sibling.call_deferred(weapon)
 	await weapon.ready
 	player.set_weapon(weapon)
+	is_picking_up.emit(false)
 
 func _on_weapon_spawner_pick_up(weapon_type: int) -> void:
 	assign_weapon(weapon_type)
