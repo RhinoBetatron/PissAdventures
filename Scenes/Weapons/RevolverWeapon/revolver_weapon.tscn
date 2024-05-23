@@ -1,8 +1,8 @@
 [gd_scene load_steps=7 format=3 uid="uid://cx67kec616o1n"]
 
-[ext_resource type="Script" path="res://Scripts/Weapons/RevolverWeapon.gd" id="1_3q81y"]
+[ext_resource type="Script" path="res://Scripts/Weapons/RevolverWeapon/RevolverWeapon.gd" id="1_nil0b"]
 [ext_resource type="PackedScene" uid="uid://c1utilfe2gd4x" path="res://Scenes/Attacks/ninja_star_attack.tscn" id="2_10a5b"]
-[ext_resource type="Texture2D" uid="uid://dwx8ujos11r76" path="res://Assets/Weapons/Revolver.png" id="3_e1cuh"]
+[ext_resource type="Texture2D" uid="uid://dwx8ujos11r76" path="res://Assets/Weapons/RevolverWeapon/Revolver.png" id="3_pw085"]
 
 [sub_resource type="Animation" id="Animation_yr8jc"]
 resource_name = "attack"
@@ -40,15 +40,16 @@ _data = {
 "attack": SubResource("Animation_yr8jc")
 }
 
-[node name="RevolverWeapon" type="Node2D" node_paths=PackedStringArray("sprite", "attack_position")]
-script = ExtResource("1_3q81y")
+[node name="RevolverWeapon" type="Node2D" node_paths=PackedStringArray("sprite", "attack_position", "animation_player")]
+script = ExtResource("1_nil0b")
 attack_scene = ExtResource("2_10a5b")
 sprite = NodePath("Sprite2D")
 attack_position = NodePath("Marker2D")
+animation_player = NodePath("AttackAnimationPlayer")
 attack_duration_multiplier = 2.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("3_e1cuh")
+texture = ExtResource("3_pw085")
 hframes = 2
 
 [node name="Marker2D" type="Marker2D" parent="."]

@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3 uid="uid://b8bqm1ya8syu3"]
 
 [ext_resource type="Script" path="res://Scripts/Attacks/Piss.gd" id="1_gfelf"]
-[ext_resource type="Texture2D" uid="uid://dgaitiamy56j6" path="res://Assets/piss.png" id="2_8sb86"]
+[ext_resource type="Texture2D" uid="uid://dgaitiamy56j6" path="res://Assets/Attacks/piss.png" id="2_8sb86"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_grf8y"]
 radius = 2.23607

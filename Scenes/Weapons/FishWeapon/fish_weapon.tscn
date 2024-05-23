@@ -1,0 +1,63 @@
+[gd_scene load_steps=7 format=3 uid="uid://bfqs5ddatmi32"]
+
+[ext_resource type="Script" path="res://Scripts/Weapons/FishWeapon/FishWeapon.gd" id="1_7nmqd"]
+[ext_resource type="PackedScene" uid="uid://cx43f5v4gg3e3" path="res://Scenes/Attacks/fish_attack.tscn" id="2_7hchw"]
+[ext_resource type="Texture2D" uid="uid://dedr32hrl2b86" path="res://Assets/Weapons/FishWeapon/FishWeapon.png" id="2_mg6tg"]
+
+[sub_resource type="Animation" id="Animation_1awg3"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_aj85s"]
+resource_name = "attack"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [2, 1, 0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_rtisl"]
+_data = {
+"RESET": SubResource("Animation_1awg3"),
+"attack": SubResource("Animation_aj85s")
+}
+
+[node name="FishWeapon" type="Node2D" node_paths=PackedStringArray("sprite", "attack_position", "animation_player")]
+script = ExtResource("1_7nmqd")
+attack_scene = ExtResource("2_7hchw")
+sprite = NodePath("Sprite2D")
+attack_position = NodePath("Marker2D")
+animation_player = NodePath("AnimationPlayer")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -1)
+texture = ExtResource("2_mg6tg")
+hframes = 3
+
+[node name="Marker2D" type="Marker2D" parent="."]
+position = Vector2(6, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_rtisl")
+}
+speed_scale = 1.7

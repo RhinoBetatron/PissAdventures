@@ -1,8 +1,9 @@
 class_name WeaponSpawner extends Node
 
 var weapon_pickups: Array[PackedScene] = [
+	preload("res://Scenes/Weapons/RevolverWeapon/revolver_weapon_pickup.tscn") as PackedScene,
 	preload("res://Scenes/Weapons/BeeWeapon/bee_weapon_pickup.tscn") as PackedScene,
-	preload("res://Scenes/Weapons/RevolverWeapon/revolver_weapon_pickup.tscn") as PackedScene
+	preload("res://Scenes/Weapons/FishWeapon/fish_weapon_pickup.tscn") as PackedScene
 ]
 
 @export var spawn_positions: SpawnPositions

@@ -32,6 +32,9 @@ enabled=PackedStringArray("res://addons/gaea/plugin.cfg")
 [file_customization]
 
 folder_colors={
+"res://Assets/Attacks/": "red",
+"res://Assets/Enemies/": "yellow",
+"res://Assets/Weapons/": "purple",
 "res://Scenes/Attacks/": "red",
 "res://Scenes/Components/": "orange",
 "res://Scenes/Entities/": "yellow",

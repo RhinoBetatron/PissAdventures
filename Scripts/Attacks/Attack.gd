@@ -12,10 +12,14 @@ enum SpriteDirection {
 	UP,
 	DOWN
 }
-var sprite_direction: int = SpriteDirection.LEFT
+var sprite_direction: int = SpriteDirection.RIGHT
 
 var crit_chance: float
 var crit_modifier: float
+
+func _ready() -> void:
+	await get_tree().create_timer(lifetime).timeout
+	queue_free()
 
 func _physics_process(delta: float) -> void:
 	var colliding_bodies = area.get_overlapping_bodies()
@@ -26,10 +30,11 @@ func _physics_process(delta: float) -> void:
 func inflict(attack: Attack) -> void:
 	var colliding_areas = area.get_overlapping_areas()
 	for area in colliding_areas:
-		if area is HitboxComponent:
-			area.take_damage(attack)
-			if attack is RangedAttack:
-				queue_free()
+		if area:
+			if area is HitboxComponent:
+				area.take_damage(attack)
+				if attack is RangedAttack:
+						queue_free()
 
 func set_crit_chance(_crit_chance: float) -> void:
 	crit_chance = _crit_chance
@@ -51,21 +56,21 @@ func get_sprite_direction(direction: Vector2) -> int:
 	if direction.x < 0 and abs(direction.x) > abs(direction.y):
 		return SpriteDirection.RIGHT
 	if direction.y < 0 and abs(direction.y) > abs(direction.x):
-		return SpriteDirection.UP
-	if direction.y > 0 and abs(direction.y) > abs(direction.x):
 		return SpriteDirection.DOWN
+	if direction.y > 0 and abs(direction.y) > abs(direction.x):
+		return SpriteDirection.UP
 	return SpriteDirection.LEFT
 
 func apply_sprite_direction(sprite_direction: int) -> void:
-	if sprite_direction == SpriteDirection.LEFT:
-		sprite.flip_h = true
-		sprite.flip_v = true
 	if sprite_direction == SpriteDirection.RIGHT:
-		sprite.flip_h = true
+		sprite.flip_h = false
 		sprite.flip_v = false
+	if sprite_direction == SpriteDirection.LEFT:
+		sprite.flip_h = false
+		sprite.flip_v = true
 	if sprite_direction == SpriteDirection.UP:
-		sprite.flip_h = true
+		sprite.flip_h = false
 		sprite.flip_v = false
 	if sprite_direction == SpriteDirection.DOWN:
 		sprite.flip_h = false
-		sprite.flip_v = false
+		sprite.flip_v = true

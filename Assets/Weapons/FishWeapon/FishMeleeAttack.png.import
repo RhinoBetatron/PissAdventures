@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4aq7w07kwdgx"
-path="res://.godot/imported/basic_melee_attack.png-eb42b3d4f971a82e4fb439df7f1ee83b.ctex"
+uid="uid://dwn4ssmv04amc"
+path="res://.godot/imported/FishMeleeAttack.png-00517ce0252bd5c0052f568e07c8a830.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/basic_melee_attack.png"
-dest_files=["res://.godot/imported/basic_melee_attack.png-eb42b3d4f971a82e4fb439df7f1ee83b.ctex"]
+source_file="res://Assets/Weapons/FishWeapon/FishMeleeAttack.png"
+dest_files=["res://.godot/imported/FishMeleeAttack.png-00517ce0252bd5c0052f568e07c8a830.ctex"]
 
 [params]
 

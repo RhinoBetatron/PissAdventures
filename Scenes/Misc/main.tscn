@@ -128,6 +128,7 @@ world = NodePath("../World")
 script = ExtResource("19_c8l6v")
 spawn_positions = NodePath("../SpawnPositions")
 
+[connection signal="is_picking_up" from="Player/WeaponSlot/WeaponManager" to="Player" method="_on_weapon_manager_is_picking_up"]
 [connection signal="enemy_spawned" from="EnemySpawner" to="ExperienceHook" method="_on_spawner_enemy_spawned"]
 [connection signal="lvl_up" from="ExperienceHook" to="UpgradeManager" method="_on_lvl_up"]
 [connection signal="lvl_up" from="ExperienceHook" to="WeaponSpawner" method="_on_experience_hook_lvl_up"]

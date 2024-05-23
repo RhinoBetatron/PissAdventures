@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://vgya32eesj0q"
-path="res://.godot/imported/bee.png-6b64b34b1fb19e8b21473c485b5b9631.ctex"
+path="res://.godot/imported/Bee.png-e4ba274fe71e25c867bc9547f0597a36.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/bee.png"
-dest_files=["res://.godot/imported/bee.png-6b64b34b1fb19e8b21473c485b5b9631.ctex"]
+source_file="res://Assets/Weapons/BeeWeapon/Bee.png"
+dest_files=["res://.godot/imported/Bee.png-e4ba274fe71e25c867bc9547f0597a36.ctex"]
 
 [params]
 
