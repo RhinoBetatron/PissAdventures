@@ -39,6 +39,7 @@ func create_world_coordinates() -> void:
 			world_coordinates.append(Vector2i(x,-y))
 			world_coordinates.append(Vector2i(-x,-y))
 
+
 func spawn_walkers() -> void:
 	for walker in walkers:
 		var walker_start_position: Vector2i = Vector2i(randi() % walker_spray, randi() % walker_spray)

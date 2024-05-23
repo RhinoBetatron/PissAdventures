@@ -18,14 +18,14 @@ func take_damage(attack: Attack) -> void:
 		return
 	if health_component:
 		if attack.is_crit():
-			var critical_damage: int = int((attack.damage) * attack.crit_modifier)
+			var critical_damage: int = int((attack.damage * attack.damage_coefficient) * attack.crit_modifier)
 			health_component.damage(critical_damage)
 			if has_damage_numbers:
 				DamageNumbers.display_damage_number(critical_damage, global_position, true)
 		else:
-			health_component.damage(int(attack.damage))
+			health_component.damage(int(attack.damage * attack.damage_coefficient))
 			if has_damage_numbers:
-				DamageNumbers.display_damage_number(attack.damage, global_position)
+				DamageNumbers.display_damage_number(int(attack.damage * attack.damage_coefficient), global_position)
 		check_if_dead(attack)
 		if has_i_frames:
 			set_invincible()
