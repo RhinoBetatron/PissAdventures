@@ -4,10 +4,12 @@ class_name Weapon extends Node2D
 @export var sprite: Sprite2D
 @export var attack_position: Node2D
 
-var weapon_offset: Vector2 = Vector2.ZERO
+@export var attack_duration_multiplier: float = 1.0
+
+signal cooldown(value: bool)
 
 func _ready() -> void:
-	global_position = get_parent().global_position + weapon_offset
+	global_position = get_parent().global_position
 
 func _process(delta: float) -> void:
 	look_at(get_global_mouse_position())
@@ -20,6 +22,7 @@ func flip_weapon() -> void:
 		sprite.flip_v = false
 
 func spawn_attack(stats: PlayerStats) -> void:
+	cooldown.emit(true)
 	var mouse_position = get_global_mouse_position()
 	var attack_starting_point = Vector2(attack_position.global_position.x, attack_position.global_position.y)
 	var exit_angle = (mouse_position - attack_starting_point).angle()
@@ -33,4 +36,6 @@ func spawn_attack(stats: PlayerStats) -> void:
 		instantiated_attack.set_damage(stats.attack_damage)
 		instantiated_attack.set_crit_chance(stats.crit_chance)
 		instantiated_attack.set_crit_modifier(stats.crit_modifier)
+	await get_tree().create_timer(stats.base_attack_duration *  (1 / attack_duration_multiplier), false).timeout
+	cooldown.emit(false)
 

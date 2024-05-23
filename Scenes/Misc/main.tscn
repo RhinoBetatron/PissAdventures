@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3 uid="uid://bghlv31kslpqb"]
+[gd_scene load_steps=21 format=3 uid="uid://bghlv31kslpqb"]
 
 [ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_06mxm"]
 [ext_resource type="PackedScene" uid="uid://bjyu17fg43aqe" path="res://Scenes/Entities/player.tscn" id="3_i8fxa"]
@@ -7,7 +7,6 @@
 [ext_resource type="Script" path="res://Scripts/Misc/ExperienceHook.gd" id="5_rgiab"]
 [ext_resource type="PackedScene" uid="uid://bs1niy5ndaxbv" path="res://Scenes/Entities/Enemies/raupi.tscn" id="6_8na5p"]
 [ext_resource type="Script" path="res://Scripts/Misc/PlayerStats.gd" id="6_i33jf"]
-[ext_resource type="Script" path="res://Scripts/Attacks/PlayerAttackManager.gd" id="7_2qndf"]
 [ext_resource type="Script" path="res://Scripts/Misc/PlayerController.gd" id="8_p4ejo"]
 [ext_resource type="Script" path="res://Scripts/Misc/UpgradeManager.gd" id="9_k237l"]
 [ext_resource type="PackedScene" uid="uid://dq1hdcah2rmvh" path="res://Scenes/Upgrades/crit_upgrade.tscn" id="10_wbjp8"]
@@ -70,23 +69,18 @@ show_percentage = false
 tile_set = ExtResource("17_os67x")
 format = 2
 
-[node name="Player" parent="." node_paths=PackedStringArray("stats", "controller", "spawn_positions", "weapon_orbit") instance=ExtResource("3_i8fxa")]
+[node name="Player" parent="." node_paths=PackedStringArray("stats", "controller", "spawn_positions", "weapon_slot") instance=ExtResource("3_i8fxa")]
 collision_layer = 2
 collision_mask = 29
 stats = NodePath("../PlayerStats")
 controller = NodePath("../PlayerController")
 spawn_positions = NodePath("../SpawnPositions")
-weapon_orbit = NodePath("Orbit")
+weapon_slot = NodePath("WeaponSlot")
 
-[node name="PlayerAttackManager" type="Node2D" parent="Player" node_paths=PackedStringArray("player")]
-position = Vector2(0, -7)
-script = ExtResource("7_2qndf")
-player = NodePath("..")
-
-[node name="Orbit" type="Node2D" parent="Player"]
+[node name="WeaponSlot" type="Node2D" parent="Player"]
 position = Vector2(0, -7)
 
-[node name="WeaponManager" type="Node" parent="Player/Orbit" node_paths=PackedStringArray("player")]
+[node name="WeaponManager" type="Node" parent="Player/WeaponSlot" node_paths=PackedStringArray("player")]
 script = ExtResource("19_yxvd5")
 player = NodePath("../..")
 
@@ -141,4 +135,4 @@ spawn_positions = NodePath("../SpawnPositions")
 [connection signal="is_ready" from="SpawnPositions" to="UpgradeManager" method="_on_spawn_positions_is_ready"]
 [connection signal="is_ready" from="SpawnPositions" to="WeaponSpawner" method="_on_spawn_positions_is_ready"]
 [connection signal="done" from="LevelGenerator" to="SpawnPositions" method="_on_level_generator_done"]
-[connection signal="pick_up" from="WeaponSpawner" to="Player/Orbit/WeaponManager" method="_on_weapon_spawner_pick_up"]
+[connection signal="pick_up" from="WeaponSpawner" to="Player/WeaponSlot/WeaponManager" method="_on_weapon_spawner_pick_up"]

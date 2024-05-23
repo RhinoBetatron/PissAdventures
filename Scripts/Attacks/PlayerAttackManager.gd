@@ -8,7 +8,6 @@ var is_on_cooldown: bool = false
 func spawn_attack() -> void:
 	is_on_cooldown = true
 	player.attack()
-	await get_tree().create_timer(player.stats.base_attack_duration, false).timeout
 	is_on_cooldown = false
 
 func _input(event: InputEvent) -> void:
@@ -20,5 +19,3 @@ func _input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if	(is_attacking and !is_on_cooldown):
 		spawn_attack()
-	pass
-

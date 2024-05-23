@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3 uid="uid://cbr3qatxj7ja5"]
+
+[ext_resource type="Script" path="res://Scripts/Weapons/Pickups/RevolverWeaponPickup.gd" id="1_uh6p5"]
+[ext_resource type="Texture2D" uid="uid://dwx8ujos11r76" path="res://Assets/Weapons/Revolver.png" id="2_47aga"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ljje0"]
+radius = 6.0
+height = 12.0
+
+[node name="RevolverWeaponPickup" type="Node2D" node_paths=PackedStringArray("weapon_area")]
+rotation = -0.785398
+script = ExtResource("1_uh6p5")
+weapon_area = NodePath("Area2D")
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("CapsuleShape2D_ljje0")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_47aga")
+hframes = 2
