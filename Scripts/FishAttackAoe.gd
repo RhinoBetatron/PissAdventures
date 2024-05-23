@@ -1,6 +1,6 @@
 class_name FishAttackAoe extends Attack
 
-var scale_factor: float = 1.06
+var scale_factor: float = 1.06 + (speed / 100)
 var tick_time: float = 0.2
 var timer: Timer
 

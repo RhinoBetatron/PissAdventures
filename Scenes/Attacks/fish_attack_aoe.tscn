@@ -10,7 +10,7 @@ script = ExtResource("1_gtyny")
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
 speed = 2
-damage = 5
+damage = 3
 lifetime = 0.5
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
