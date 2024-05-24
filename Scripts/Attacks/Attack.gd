@@ -4,6 +4,7 @@ class_name Attack extends Node2D
 @export var area: Area2D
 @export var speed: int
 @export var damage: int
+@export var damage_coefficient: float = 1.0
 @export var lifetime: float
 
 enum SpriteDirection {

@@ -7,4 +7,5 @@ enum WeaponType {
 	REVOLVER = 0,
 	BEE_GUN = 1,
 	FISH_GUN = 2,
+	PENCIL_GUN = 3
 }
