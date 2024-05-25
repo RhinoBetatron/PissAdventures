@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3 uid="uid://b8b0odx2aq2si"]
+
+[ext_resource type="Script" path="res://Scripts/Entities/EnemyPlaceholder.gd" id="1_ltwic"]
+[ext_resource type="Texture2D" uid="uid://muliela0w7yd" path="res://Assets/EnemyPlaceholder.png" id="1_u2wjs"]
+
+[node name="EnemyPlaceholder" type="Node2D"]
+script = ExtResource("1_ltwic")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_u2wjs")
