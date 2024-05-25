@@ -22,4 +22,3 @@ func set_sprite_direction(direction: Vector2) -> void:
 		if sprite_direction != SpriteDirection.RIGHT:
 			sprite_direction = SpriteDirection.RIGHT
 			sprite.flip_h = false
-			

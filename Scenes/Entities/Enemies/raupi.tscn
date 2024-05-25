@@ -20,15 +20,15 @@ shader_parameter/enabled = false
 load_path = "res://.godot/imported/raupi.png-41c2e353b23da82a99de025a377f6815.ctex"
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_36t7v"]
-radius = 2.0
-height = 16.0
+radius = 5.0
+height = 10.0
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6s06g"]
-radius = 2.0
-height = 16.0
+radius = 3.0
+height = 20.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_656xt"]
-radius = 5.0
+radius = 8.0
 
 [sub_resource type="Animation" id="Animation_4gpiy"]
 length = 0.001
@@ -122,6 +122,7 @@ _data = {
 }
 
 [node name="Raupi" type="CharacterBody2D" node_paths=PackedStringArray("sprite")]
+z_index = 1
 script = ExtResource("1_st2jg")
 sprite = NodePath("BodySprite")
 experience = 120
@@ -158,11 +159,12 @@ health_bar = NodePath("../HealthBar")
 
 [node name="HitboxComponent" parent="." node_paths=PackedStringArray("health_component", "collision_shape") instance=ExtResource("7_j801l")]
 collision_layer = 4
-collision_mask = 7
+collision_mask = 32
 health_component = NodePath("../HealthComponent")
 collision_shape = NodePath("Hitbox")
 
 [node name="Hitbox" type="CollisionShape2D" parent="HitboxComponent"]
+position = Vector2(0, -2)
 rotation = 1.5708
 shape = SubResource("CapsuleShape2D_6s06g")
 
@@ -170,10 +172,10 @@ shape = SubResource("CapsuleShape2D_6s06g")
 script = ExtResource("7_0b1jj")
 area = NodePath("DamageArea")
 damage = 5
-lifetime = 1.0
+lifetime = -1.0
 
 [node name="DamageArea" type="Area2D" parent="AreaAttack"]
-collision_layer = 4
+collision_layer = 32
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AreaAttack/DamageArea"]

@@ -19,8 +19,9 @@ var crit_chance: float
 var crit_modifier: float
 
 func _ready() -> void:
-	await get_tree().create_timer(lifetime).timeout
-	queue_free()
+	if lifetime != -1.0:
+		await get_tree().create_timer(lifetime).timeout
+		queue_free()
 
 func _physics_process(delta: float) -> void:
 	var colliding_bodies = area.get_overlapping_bodies()

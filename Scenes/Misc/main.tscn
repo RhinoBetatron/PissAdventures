@@ -67,11 +67,11 @@ value = 1.0
 show_percentage = false
 
 [node name="World" type="TileMap" parent="."]
+z_index = -1
 tile_set = ExtResource("17_os67x")
 format = 2
 
 [node name="Player" parent="." node_paths=PackedStringArray("stats", "controller", "spawn_positions", "weapon_slot") instance=ExtResource("3_i8fxa")]
-collision_layer = 2
 collision_mask = 29
 stats = NodePath("../PlayerStats")
 controller = NodePath("../PlayerController")

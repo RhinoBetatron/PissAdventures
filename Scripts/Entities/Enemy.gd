@@ -3,6 +3,7 @@ class_name Enemy extends CharacterBody2D
 @export var sprite: Sprite2D
 @export var experience: int
 @export var score: int
+var is_last_enemy_in_wave: bool
 
 enum SpriteDirection {
 	LEFT,
