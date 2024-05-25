@@ -7,8 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://dpy4o5kushmyk" path="res://Scenes/Components/health_component.tscn" id="6_j30hp"]
 [ext_resource type="Script" path="res://Scripts/Attacks/AreaAttack.gd" id="7_0b1jj"]
 [ext_resource type="PackedScene" uid="uid://bbjbuoggyd7a1" path="res://Scenes/Components/hitbox_component.tscn" id="7_j801l"]
-[ext_resource type="Script" path="res://Scripts/Components/MakeMaterialsUnique.gd" id="7_wb4uk"]
 [ext_resource type="Script" path="res://Scripts/Components/States/StateMachine.gd" id="8_1j44w"]
+[ext_resource type="PackedScene" uid="uid://ciq6wni2goygm" path="res://Scenes/Components/make_materials_unique.tscn" id="8_7hmbc"]
 [ext_resource type="Script" path="res://Scripts/Components/States/EnemyIdle.gd" id="9_e2ltf"]
 [ext_resource type="Script" path="res://Scripts/Components/States/EnemyFollow.gd" id="10_tft8a"]
 
@@ -123,6 +123,7 @@ _data = {
 
 [node name="Raupi" type="CharacterBody2D" node_paths=PackedStringArray("sprite")]
 z_index = 1
+collision_layer = 4
 script = ExtResource("1_st2jg")
 sprite = NodePath("BodySprite")
 experience = 120
@@ -193,8 +194,7 @@ libraries = {
 "": SubResource("AnimationLibrary_aouvq")
 }
 
-[node name="MakeMaterialsUnique" type="Node" parent="." node_paths=PackedStringArray("items")]
-script = ExtResource("7_wb4uk")
+[node name="MakeMaterialsUnique" parent="." node_paths=PackedStringArray("items") instance=ExtResource("8_7hmbc")]
 items = [NodePath("../BodySprite")]
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]

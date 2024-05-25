@@ -44,4 +44,6 @@ func home_on_target(delta: float) -> void:
 
 func get_new_target() -> void:
 	if target_queue.size() >= 1:
-		target = target_queue.pop_front()
+		var new_target = target_queue.pop_front()
+		if is_instance_valid(new_target):
+			target = new_target

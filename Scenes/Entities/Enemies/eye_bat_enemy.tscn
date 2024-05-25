@@ -1,0 +1,188 @@
+[gd_scene load_steps=22 format=3 uid="uid://depdmtggw0oq7"]
+
+[ext_resource type="Script" path="res://Scripts/Entities/Enemies/eye_bat_enemy.gd" id="1_a2ohh"]
+[ext_resource type="PackedScene" uid="uid://cp08cq3m6nlyi" path="res://Scenes/Components/health_bar.tscn" id="2_h1vjy"]
+[ext_resource type="PackedScene" uid="uid://b2r2xsjyqtm8n" path="res://Scenes/Attacks/EnemyAttacks/enemy_projectile_attack.tscn" id="2_w47bv"]
+[ext_resource type="PackedScene" uid="uid://dpy4o5kushmyk" path="res://Scenes/Components/health_component.tscn" id="3_g7im3"]
+[ext_resource type="Shader" path="res://Material/Shader/white_flash.gdshader" id="4_53lc6"]
+[ext_resource type="Texture2D" uid="uid://88l25j51iquh" path="res://Assets/shadow.png" id="4_xhxm2"]
+[ext_resource type="Texture2D" uid="uid://w4bclui3dc2f" path="res://Assets/eye-bat.png" id="5_pick1"]
+[ext_resource type="PackedScene" uid="uid://bbjbuoggyd7a1" path="res://Scenes/Components/hitbox_component.tscn" id="5_q8g5d"]
+[ext_resource type="PackedScene" uid="uid://ciq6wni2goygm" path="res://Scenes/Components/make_materials_unique.tscn" id="7_lhw7i"]
+[ext_resource type="Script" path="res://Scripts/Components/States/StateMachine.gd" id="9_b221v"]
+[ext_resource type="Script" path="res://Scripts/Components/States/EnemyIdle.gd" id="10_cutt4"]
+[ext_resource type="Script" path="res://Scripts/Components/States/EnemyFollow.gd" id="11_m8l4b"]
+[ext_resource type="Script" path="res://Scripts/Components/States/EnemyAttack.gd" id="12_8fvm2"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hagvj"]
+shader = ExtResource("4_53lc6")
+shader_parameter/enabled = false
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bt24g"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_4owsm"]
+radius = 9.21954
+
+[sub_resource type="Animation" id="Animation_ucnco"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("BodySprite:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("BodySprite:material:shader_parameter/enabled")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_q882p"]
+resource_name = "idle"
+length = 0.9
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("BodySprite:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [3, 4, 5, 6, 7, 8, 9, 10, 11]
+}
+
+[sub_resource type="Animation" id="Animation_d1iav"]
+resource_name = "move"
+length = 1.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("BodySprite:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 1]
+}
+
+[sub_resource type="Animation" id="Animation_j6mmh"]
+resource_name = "take_damage"
+length = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("BodySprite:material:shader_parameter/enabled")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_45xwi"]
+_data = {
+"RESET": SubResource("Animation_ucnco"),
+"idle": SubResource("Animation_q882p"),
+"move": SubResource("Animation_d1iav"),
+"take_damage": SubResource("Animation_j6mmh")
+}
+
+[node name="EyeBatEnemy" type="CharacterBody2D" node_paths=PackedStringArray("sprite")]
+z_index = 1
+collision_layer = 4
+script = ExtResource("1_a2ohh")
+sprite = NodePath("BodySprite")
+experience = 80
+score = 9
+attack_scene = ExtResource("2_w47bv")
+
+[node name="BodySprite" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_hagvj")
+position = Vector2(0, -10)
+texture = ExtResource("5_pick1")
+hframes = 12
+frame = 1
+
+[node name="ShadowSprite" type="Sprite2D" parent="BodySprite"]
+self_modulate = Color(1, 1, 1, 0.270588)
+position = Vector2(0, 11)
+scale = Vector2(2, 1)
+texture = ExtResource("4_xhxm2")
+
+[node name="WorldCollisionBox" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_bt24g")
+
+[node name="HealthBar" parent="." instance=ExtResource("2_h1vjy")]
+offset_left = -10.0
+offset_top = -21.0
+offset_right = 10.0
+offset_bottom = -18.0
+max_value = 120.0
+
+[node name="HealthComponent" parent="." node_paths=PackedStringArray("health_bar") instance=ExtResource("3_g7im3")]
+MAX_HEALTH = 120
+health_bar = NodePath("../HealthBar")
+
+[node name="HitboxComponent" parent="." node_paths=PackedStringArray("health_component", "collision_shape") instance=ExtResource("5_q8g5d")]
+collision_layer = 4
+collision_mask = 32
+health_component = NodePath("../HealthComponent")
+collision_shape = NodePath("DamageBox")
+
+[node name="DamageBox" type="CollisionShape2D" parent="HitboxComponent"]
+position = Vector2(0, -11)
+shape = SubResource("CircleShape2D_4owsm")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_45xwi")
+}
+
+[node name="MakeMaterialsUnique" parent="." node_paths=PackedStringArray("items") instance=ExtResource("7_lhw7i")]
+items = [NodePath("../BodySprite")]
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("9_b221v")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine" node_paths=PackedStringArray("enemy")]
+script = ExtResource("10_cutt4")
+enemy = NodePath("../..")
+
+[node name="Follow" type="Node" parent="StateMachine" node_paths=PackedStringArray("enemy")]
+script = ExtResource("11_m8l4b")
+enemy = NodePath("../..")
+move_speed = 50.0
+deactivation_distance = 90.0
+has_attack_state = true
+
+[node name="Attack" type="Node" parent="StateMachine" node_paths=PackedStringArray("enemy")]
+script = ExtResource("12_8fvm2")
+enemy = NodePath("../..")
+
+[connection signal="_on_take_damage" from="HitboxComponent" to="AnimationPlayer" method="play" binds= [&"take_damage"]]
+[connection signal="kill" from="HitboxComponent" to="." method="die"]
+[connection signal="enter_state" from="StateMachine/Idle" to="AnimationPlayer" method="play" binds= [&"idle"]]
+[connection signal="enter_state" from="StateMachine/Follow" to="AnimationPlayer" method="play" binds= [&"move"]]
+[connection signal="attack" from="StateMachine/Attack" to="." method="spawn_attack"]

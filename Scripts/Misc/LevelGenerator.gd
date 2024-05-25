@@ -39,7 +39,6 @@ func create_world_coordinates() -> void:
 			world_coordinates.append(Vector2i(x,-y))
 			world_coordinates.append(Vector2i(-x,-y))
 
-
 func spawn_walkers() -> void:
 	for walker in walkers:
 		var walker_start_position: Vector2i = Vector2i(randi() % walker_spray, randi() % walker_spray)
@@ -54,6 +53,7 @@ func remove_floor_filter(coordinate: Vector2i):
 func post_processing() -> void:
 	remove_islands()
 	fill_wall_coordinates()
+	set_minimum_floor_path()
 
 func remove_islands() -> void:
 	var buffer: Array[Vector2i]
@@ -86,6 +86,16 @@ func fill_wall_coordinates() -> void:
 	for coords in single_wall_buffer:
 		if filling_coordinates.has(coords):
 			filling_coordinates.erase(coords)
+
+func set_minimum_floor_path() -> void:
+	for floor in walker_paths:
+		var tile_above: Vector2i = floor + Vector2i.UP
+		if filling_coordinates.has(tile_above) || connected_wall_coordinates.has(tile_above) || single_wall_coordinates.has(tile_above):
+			var tile_below: Vector2i = floor + Vector2i.DOWN
+			if filling_coordinates.has(tile_below):
+				filling_coordinates.erase(tile_below)
+				walker_paths.append(tile_below)
+				
 
 func has_neighbours(buffer: Array[Vector2i], coords: Vector2i):
 	if buffer.has(coords + Vector2i.LEFT) || buffer.has(coords + Vector2i.RIGHT):

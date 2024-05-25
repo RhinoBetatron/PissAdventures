@@ -1,6 +1,7 @@
 class_name State extends Node
 
 signal transitioned
+signal enter_state
 
 func enter():
 	pass

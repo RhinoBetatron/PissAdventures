@@ -47,6 +47,7 @@ _data = {
 }
 
 [node name="FishAttack" type="Node2D" node_paths=PackedStringArray("animation_player", "sprite", "area")]
+z_index = 1
 script = ExtResource("1_2vxqv")
 flying_duration = 0.2
 animation_player = NodePath("AnimationPlayer")
@@ -62,6 +63,7 @@ texture = ExtResource("2_dp1ug")
 hframes = 4
 
 [node name="Area2D" type="Area2D" parent="."]
+z_index = 1
 collision_layer = 32
 collision_mask = 5
 

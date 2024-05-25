@@ -6,9 +6,10 @@
 [ext_resource type="Shader" path="res://Material/Shader/white_flash.gdshader" id="2_v18h6"]
 [ext_resource type="Texture2D" uid="uid://88l25j51iquh" path="res://Assets/shadow.png" id="3_ggfdc"]
 [ext_resource type="Script" path="res://Scripts/Attacks/AreaAttack.gd" id="5_tpf6c"]
-[ext_resource type="Script" path="res://Scripts/Components/MakeMaterialsUnique.gd" id="7_j8ltg"]
 [ext_resource type="PackedScene" uid="uid://bbjbuoggyd7a1" path="res://Scenes/Components/hitbox_component.tscn" id="7_jkbgr"]
 [ext_resource type="PackedScene" uid="uid://dpy4o5kushmyk" path="res://Scenes/Components/health_component.tscn" id="8_2webx"]
+[ext_resource type="PackedScene" uid="uid://ciq6wni2goygm" path="res://Scenes/Components/make_materials_unique.tscn" id="9_43mfu"]
+[ext_resource type="Animation" uid="uid://q40vtf7fof4d" path="res://Resources/Animations/take_damage.res" id="9_s8vmi"]
 [ext_resource type="Script" path="res://Scripts/Components/States/StateMachine.gd" id="9_tm3in"]
 [ext_resource type="Script" path="res://Scripts/Components/States/EnemyIdle.gd" id="10_x775j"]
 [ext_resource type="Script" path="res://Scripts/Components/States/EnemyFollow.gd" id="11_csrxt"]
@@ -79,32 +80,15 @@ tracks/0/keys = {
 "values": [false]
 }
 
-[sub_resource type="Animation" id="Animation_wlu67"]
-resource_name = "take_damage"
-length = 0.2
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("BodySprite:material:shader_parameter/enabled")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.2),
-"transitions": PackedFloat32Array(1, 1),
-"update": 1,
-"values": [true, false]
-}
-
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_sghbw"]
 _data = {
 "RESET": SubResource("Animation_oie3j"),
-"take_damage": SubResource("Animation_wlu67")
+"take_damage": ExtResource("9_s8vmi")
 }
 
 [node name="Blob" type="CharacterBody2D" node_paths=PackedStringArray("sprite")]
 z_index = 1
 collision_layer = 4
-collision_mask = 5
 motion_mode = 1
 script = ExtResource("1_ymgfe")
 sprite = NodePath("BodySprite")
@@ -172,8 +156,7 @@ libraries = {
 "": SubResource("AnimationLibrary_sghbw")
 }
 
-[node name="MakeMaterialsUnique" type="Node" parent="." node_paths=PackedStringArray("items")]
-script = ExtResource("7_j8ltg")
+[node name="MakeMaterialsUnique" parent="." node_paths=PackedStringArray("items") instance=ExtResource("9_43mfu")]
 items = [NodePath("../BodySprite")]
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]

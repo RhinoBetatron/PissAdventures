@@ -49,6 +49,7 @@ _data = {
 radius = 42.0
 
 [node name="HomingBeeAttack" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
+z_index = 1
 script = ExtResource("1_iwb8g")
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
@@ -57,6 +58,7 @@ damage = 15
 lifetime = 20.0
 
 [node name="Area2D" type="Area2D" parent="."]
+z_index = 1
 collision_layer = 2
 collision_mask = 5
 

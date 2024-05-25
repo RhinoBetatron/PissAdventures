@@ -1,8 +1,9 @@
-class_name EnemyIdle extends State
+class_name IdleState extends State
 
 @export var enemy: Enemy
 @export var move_speed: = 10
-@export var activation_distance: float = 40.00
+@export var follow_activation_distance: float = 80.00
+@export var attack_activation_distance: float = 40.00
 
 @onready var target: Node2D = Global.player as Node2D
 
@@ -14,6 +15,7 @@ func randomize_wander():
 	wander_time = randf_range(1,3)
 	
 func enter():
+	enter_state.emit()
 	randomize_wander()
 	
 func update(delta: float):
@@ -28,5 +30,5 @@ func physics_update(delta: float):
 	
 	var direction = target.global_position - enemy.global_position
 	
-	if	direction.length() < activation_distance:
+	if	direction.length() < follow_activation_distance:
 		transitioned.emit(self, 'follow')

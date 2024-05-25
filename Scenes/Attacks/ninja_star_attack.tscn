@@ -45,6 +45,7 @@ _data = {
 }
 
 [node name="NinjaStarAttack" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
+z_index = 1
 script = ExtResource("1_jliw7")
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
@@ -53,6 +54,7 @@ damage = 15
 lifetime = 1.5
 
 [node name="Area2D" type="Area2D" parent="."]
+z_index = 1
 collision_layer = 32
 collision_mask = 5
 

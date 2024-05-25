@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3 uid="uid://bghlv31kslpqb"]
+[gd_scene load_steps=23 format=3 uid="uid://bghlv31kslpqb"]
 
 [ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_06mxm"]
 [ext_resource type="PackedScene" uid="uid://bjyu17fg43aqe" path="res://Scenes/Entities/player.tscn" id="3_i8fxa"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://Scripts/Misc/ExperienceHook.gd" id="5_rgiab"]
 [ext_resource type="PackedScene" uid="uid://bs1niy5ndaxbv" path="res://Scenes/Entities/Enemies/raupi.tscn" id="6_8na5p"]
 [ext_resource type="Script" path="res://Scripts/Misc/PlayerStats.gd" id="6_i33jf"]
+[ext_resource type="PackedScene" uid="uid://depdmtggw0oq7" path="res://Scenes/Entities/Enemies/eye_bat_enemy.tscn" id="8_1r7r5"]
 [ext_resource type="Script" path="res://Scripts/Misc/PlayerController.gd" id="8_p4ejo"]
 [ext_resource type="PackedScene" uid="uid://b8b0odx2aq2si" path="res://Scenes/Entities/enemy_placeholder.tscn" id="8_uyxux"]
 [ext_resource type="Script" path="res://Scripts/Misc/UpgradeManager.gd" id="9_k237l"]
@@ -92,7 +93,7 @@ position_smoothing_enabled = true
 [node name="EnemySpawner" parent="." node_paths=PackedStringArray("spawn_positions") instance=ExtResource("4_ku55n")]
 spawn_cooldown = 3
 spawn_stray = 30.0
-enemies = Array[PackedScene]([ExtResource("5_fwlyt"), ExtResource("6_8na5p")])
+enemies = Array[PackedScene]([ExtResource("5_fwlyt"), ExtResource("6_8na5p"), ExtResource("8_1r7r5")])
 enemy_placeholder = ExtResource("8_uyxux")
 spawn_positions = NodePath("../SpawnPositions")
 

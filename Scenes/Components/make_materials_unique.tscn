@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3 uid="uid://ciq6wni2goygm"]
+
+[ext_resource type="Script" path="res://Scripts/Components/MakeMaterialsUnique.gd" id="1_nx7vo"]
+
+[node name="MakeMaterialsUnique" type="Node" node_paths=PackedStringArray("items")]
+script = ExtResource("1_nx7vo")
+items = [NodePath("")]
