@@ -85,7 +85,6 @@ func create_placeholders() -> void:
 func spawn_placeholders() -> void:
 	for placeholder in enemy_wave_placeholders:
 		get_parent().add_sibling(placeholder)
-		## TODO check if this is correct
 		placeholder.global_position = placeholder.position
 #endregion
 

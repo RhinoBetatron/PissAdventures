@@ -122,7 +122,7 @@ tile_map = NodePath("../World")
 script = ExtResource("17_tagpv")
 walkers_amount = 3
 walker_distance = 120
-walker_spray = 7
+walker_spray = 5
 world_size = 200
 world = NodePath("../World")
 
