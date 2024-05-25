@@ -12,10 +12,15 @@ var is_attacking: bool = false
 var is_on_cooldown: bool = false
 var alive: bool = true
 
+var is_moving: bool = false
+var right: bool
+var left: bool
+var up: bool
+var down: bool
+
 func _ready() -> void:
 	Global.player = self
 	spawn_positions.is_ready.connect(move_player_to_spawnable_position)
-	$BodyAnimator.play("walk")
 
 func _physics_process(delta: float) -> void:
 	handle_movement(delta)
@@ -23,6 +28,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 func _process(delta: float) -> void:
+	play_movement_animation()
 	if	(is_attacking and !is_on_cooldown):
 		attack()
 
@@ -32,6 +38,7 @@ func handle_movement(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	check_attack_input(event)
 	flip_sprite(event)
+	check_for_movement(event)
 
 func flip_sprite(event: InputEvent) -> void:
 	if event.is_action_pressed("move_left"):
@@ -39,6 +46,31 @@ func flip_sprite(event: InputEvent) -> void:
 	if event.is_action_pressed("move_right"):
 		sprite.flip_h = false
 
+func check_for_movement(event: InputEvent) -> void:
+	if event.is_action_pressed("move_left"):
+		left = true
+	if event.is_action_pressed("move_right"):
+		right = true
+	if event.is_action_pressed("move_up"):
+		up = true
+	if event.is_action_pressed("move_down"):
+		down = true
+	if event.is_action_released("move_left"):
+		left = false
+	if event.is_action_released("move_right"):
+		right = false
+	if event.is_action_released("move_up"):
+		up = false
+	if event.is_action_released("move_down"):
+		down = false
+	is_moving = left || right || up || down
+
+func play_movement_animation() -> void:
+	if is_moving:
+		$BodyAnimator.play("walk")
+	else:
+		$BodyAnimator.stop()
+	
 func check_attack_input(event: InputEvent) -> void:
 	if	event.is_action_pressed("piss"):
 		is_attacking = true

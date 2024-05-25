@@ -2,6 +2,7 @@ class_name Enemy extends CharacterBody2D
 
 @export var sprite: Sprite2D
 @export var experience: int
+@export var score: int
 
 enum SpriteDirection {
 	LEFT,

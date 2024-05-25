@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3 uid="uid://bghlv31kslpqb"]
+[gd_scene load_steps=22 format=3 uid="uid://bghlv31kslpqb"]
 
 [ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_06mxm"]
 [ext_resource type="PackedScene" uid="uid://bjyu17fg43aqe" path="res://Scenes/Entities/player.tscn" id="3_i8fxa"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://bs1niy5ndaxbv" path="res://Scenes/Entities/Enemies/raupi.tscn" id="6_8na5p"]
 [ext_resource type="Script" path="res://Scripts/Misc/PlayerStats.gd" id="6_i33jf"]
 [ext_resource type="Script" path="res://Scripts/Misc/PlayerController.gd" id="8_p4ejo"]
+[ext_resource type="PackedScene" uid="uid://b8b0odx2aq2si" path="res://Scenes/Entities/enemy_placeholder.tscn" id="8_uyxux"]
 [ext_resource type="Script" path="res://Scripts/Misc/UpgradeManager.gd" id="9_k237l"]
 [ext_resource type="PackedScene" uid="uid://dq1hdcah2rmvh" path="res://Scenes/Upgrades/crit_upgrade.tscn" id="10_wbjp8"]
 [ext_resource type="PackedScene" uid="uid://crrwqi6echaer" path="res://Scenes/Upgrades/projectile_upgrade.tscn" id="11_letrn"]
@@ -92,6 +93,7 @@ position_smoothing_enabled = true
 spawn_cooldown = 3
 spawn_stray = 30.0
 enemies = Array[PackedScene]([ExtResource("5_fwlyt"), ExtResource("6_8na5p")])
+enemy_placeholder = ExtResource("8_uyxux")
 spawn_positions = NodePath("../SpawnPositions")
 
 [node name="ExperienceHook" type="Node" parent="."]
@@ -118,8 +120,8 @@ tile_map = NodePath("../World")
 
 [node name="LevelGenerator" type="Node" parent="." node_paths=PackedStringArray("world")]
 script = ExtResource("17_tagpv")
-walkers_amount = 5
-walker_distance = 160
+walkers_amount = 3
+walker_distance = 120
 walker_spray = 7
 world_size = 200
 world = NodePath("../World")

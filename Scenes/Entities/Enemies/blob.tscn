@@ -108,6 +108,7 @@ motion_mode = 1
 script = ExtResource("1_ymgfe")
 sprite = NodePath("BodySprite")
 experience = 45
+score = 5
 
 [node name="BodySprite" type="Sprite2D" parent="."]
 material = SubResource("ShaderMaterial_63cly")
