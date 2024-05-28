@@ -115,6 +115,8 @@ offset_top = -11.0
 offset_right = 6.0
 offset_bottom = -9.0
 max_value = 150.0
+bar_height = 2.0
+bar_length = 10.0
 
 [node name="HealthComponent" parent="." node_paths=PackedStringArray("health_bar") instance=ExtResource("8_2webx")]
 MAX_HEALTH = 100

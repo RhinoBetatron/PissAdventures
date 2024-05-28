@@ -2,9 +2,9 @@ class_name FollowState extends State
 
 @export var enemy: Enemy
 @export var move_speed: float = 1.0
-@export var deactivation_distance: float = 50.0
+@export var deactivation_distance: float = 120.0
 @export var has_attack_state: bool = false
-@export var attack_activation_distance: float = 40.0
+@export var attack_activation_distance: float = 80.0
 
 @onready var target: Node2D = Global.player as Node2D
 
@@ -13,11 +13,12 @@ func enter() -> void:
 
 func physics_update(delta: float):
 	var direction = target.global_position - enemy.global_position
+	enemy.velocity = direction.normalized() * (move_speed)
 	if direction.length() > deactivation_distance:
 		transitioned.emit(self, 'idle')
 	if has_attack_state:
 		if direction.length() < attack_activation_distance:
 			transitioned.emit(self, 'attack')
-	else:
-		enemy.velocity = direction.normalized() * (move_speed)
-	
+
+func exit() -> void:
+	enemy.velocity = Vector2.ZERO

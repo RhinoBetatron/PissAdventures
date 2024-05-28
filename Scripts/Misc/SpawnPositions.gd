@@ -20,4 +20,3 @@ func get_random_spawn_position() -> Vector2i:
 
 func get_random_spawn_position_centered() -> Vector2:
 	return get_random_spawn_position() as Vector2 * 16 + Vector2(8.0,8.0)
-

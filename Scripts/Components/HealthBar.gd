@@ -3,7 +3,14 @@ class_name HealthBar extends ProgressBar
 @onready var timer = $Timer
 @onready var damage_bar: ProgressBar = $DamageBar
 
+@export var bar_height: float
+@export var bar_length: float
+
 var health = 0 : set = _set_health
+
+func _ready() -> void:
+	size.x = bar_length
+	size.y = bar_height
 
 func _set_health(new_health):
 	var prev_health = health
