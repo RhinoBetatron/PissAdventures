@@ -1,6 +1,6 @@
 class_name EyeBatEnemy extends Enemy
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	move_and_slide()
 
 func spawn_attack() -> void:

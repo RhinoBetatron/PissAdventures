@@ -6,10 +6,10 @@ class_name ExperienceHook extends Node
 signal lvl_up
 
 ## lerped XP value
-var exp: int = 0:
+var experience: int = 0:
 	set(value):
-		if exp == value: return
-		exp = value
+		if experience == value: return
+		experience = value
 		check_for_level_up()
 ## intermediate float XP value
 var f_exp: float = 0.0
@@ -23,7 +23,7 @@ var lvl: int = 0
 
 func _process(delta: float) -> void:
 	f_exp = lerp(f_exp, float(real_exp), lerp_weight * delta)
-	exp = roundi(f_exp)
+	experience = roundi(f_exp)
 
 func level_up() -> void:
 	lvl += 1
@@ -31,14 +31,14 @@ func level_up() -> void:
 	lvl_up_exp += get_lvl_up_exp_increment(lvl)
 
 func gain_exp(amount: int) -> void:
-	real_exp += amount * exp_modifier
+	real_exp += int(amount * exp_modifier)
 
 func check_for_level_up() -> void:
-	if exp >= lvl_up_exp:
+	if experience >= lvl_up_exp:
 		level_up()
 
 func get_normalized_exp() -> float:
-	var local_exp: int = exp
+	var local_exp: int = experience
 	if lvl > 0:
 		local_exp -= (lvl_up_exp - get_lvl_up_exp_increment(lvl))
 	var local_lvl_up_exp: int = get_lvl_up_exp_increment(lvl)

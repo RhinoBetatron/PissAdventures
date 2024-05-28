@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" path="res://Scripts/Entities/Enemies/Raupi.gd" id="1_st2jg"]
 [ext_resource type="Shader" path="res://Material/Shader/white_flash.gdshader" id="2_bd074"]
-[ext_resource type="Texture2D" uid="uid://88l25j51iquh" path="res://Assets/shadow.png" id="3_q3wgf"]
+[ext_resource type="Texture2D" uid="uid://s180chh6pcat" path="res://Assets/Entities/Enemies/raupi.png" id="3_g8070"]
 [ext_resource type="PackedScene" uid="uid://cp08cq3m6nlyi" path="res://Scenes/Components/health_bar.tscn" id="3_v6gq2"]
+[ext_resource type="Texture2D" uid="uid://bonvywadgwjyt" path="res://Assets/Entities/shadow.png" id="4_1v23h"]
 [ext_resource type="PackedScene" uid="uid://dpy4o5kushmyk" path="res://Scenes/Components/health_component.tscn" id="6_j30hp"]
 [ext_resource type="Script" path="res://Scripts/Attacks/AreaAttack.gd" id="7_0b1jj"]
 [ext_resource type="PackedScene" uid="uid://bbjbuoggyd7a1" path="res://Scenes/Components/hitbox_component.tscn" id="7_j801l"]
@@ -15,9 +16,6 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_iehao"]
 shader = ExtResource("2_bd074")
 shader_parameter/enabled = false
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_a57ub"]
-load_path = "res://.godot/imported/raupi.png-41c2e353b23da82a99de025a377f6815.ctex"
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_36t7v"]
 radius = 5.0
@@ -132,7 +130,7 @@ score = 7
 [node name="BodySprite" type="Sprite2D" parent="."]
 material = SubResource("ShaderMaterial_iehao")
 position = Vector2(0, -4)
-texture = SubResource("CompressedTexture2D_a57ub")
+texture = ExtResource("3_g8070")
 hframes = 2
 vframes = 4
 
@@ -141,7 +139,7 @@ modulate = Color(1, 1, 1, 0.270588)
 show_behind_parent = true
 position = Vector2(2.38419e-07, 4)
 scale = Vector2(2, 0.75)
-texture = ExtResource("3_q3wgf")
+texture = ExtResource("4_1v23h")
 
 [node name="Box" type="CollisionShape2D" parent="."]
 rotation = 1.5708

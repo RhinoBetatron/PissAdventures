@@ -13,7 +13,7 @@ signal attack
 func enter() -> void:
 	enter_state.emit()
 
-func physics_update(delta: float):
+func physics_update(_delta: float):
 	var direction = target.global_position - enemy.global_position
 	if direction.length() > attack_activation_distance:
 		transitioned.emit(self, 'follow')

@@ -4,7 +4,8 @@ var weapons: Dictionary = {
 	Global.WeaponType.REVOLVER: preload("res://Scenes/Weapons/RevolverWeapon/revolver_weapon.tscn") as PackedScene,
 	Global.WeaponType.BEE_GUN: preload("res://Scenes/Weapons/BeeWeapon/bee_weapon.tscn") as PackedScene,
 	Global.WeaponType.FISH_GUN: preload("res://Scenes/Weapons/FishWeapon/fish_weapon.tscn") as PackedScene,
-	Global.WeaponType.PENCIL_GUN: preload("res://Scenes/Weapons/PencilWeapon/pencil_weapon.tscn") as PackedScene
+	Global.WeaponType.PENCIL_GUN: preload("res://Scenes/Weapons/PencilWeapon/pencil_weapon.tscn") as PackedScene,
+	Global.WeaponType.CACTUS_GUN: preload("res://Scenes/Weapons/CactusWeapon/cactus_weapon.tscn") as PackedScene
 	}
 
 @export var player: Player
@@ -12,7 +13,7 @@ var weapons: Dictionary = {
 signal is_picking_up(value: bool)
 
 func _ready() -> void:
-	assign_weapon(Global.WeaponType.PENCIL_GUN)
+	assign_weapon(Global.WeaponType.CACTUS_GUN)
 	
 func assign_weapon(weapon_type: int):
 	is_picking_up.emit(true)

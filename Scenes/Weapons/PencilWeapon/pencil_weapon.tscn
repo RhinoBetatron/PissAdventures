@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/Weapons/PencilWeapon/PencilWeapon.gd" id="1_u64rd"]
 [ext_resource type="PackedScene" uid="uid://cn0akit2lipdc" path="res://Scenes/Attacks/pencil_attack.tscn" id="2_pieub"]
-[ext_resource type="Texture2D" uid="uid://c401jd3psew5e" path="res://Assets/Weapons/PencilWeapon/PencilWeapon.png" id="2_ytogw"]
+[ext_resource type="Texture2D" uid="uid://ddg3mpw815uo8" path="res://Assets/Weapons/PencilWeapon/PencilWeapon.png" id="2_ytogw"]
 
 [sub_resource type="Animation" id="Animation_ot28x"]
 length = 0.001
@@ -49,7 +49,7 @@ attack_scene = ExtResource("2_pieub")
 sprite = NodePath("Sprite2D")
 attack_position = NodePath("Marker2D")
 animation_player = NodePath("AnimationPlayer")
-attack_duration_multiplier = 180.0
+attack_speed = 50.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 position = Vector2(5, 0)

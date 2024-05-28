@@ -31,7 +31,6 @@ func _ready() -> void:
 #region Coordinate Processing
 
 func create_world_coordinates() -> void:
-	var coordinate = Vector2i.ZERO
 	for x in world_size:
 		for y in world_size:
 			world_coordinates.append(Vector2i(x,y))

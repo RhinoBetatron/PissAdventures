@@ -4,17 +4,24 @@ class_name Weapon extends Node2D
 @export var sprite: Sprite2D
 @export var attack_position: Node2D
 @export var animation_player: AnimationPlayer
+@export var is_continuous_animation: bool = false
 
-@export var attack_duration_multiplier: float = 1.0
+@export var attack_speed: float = 1.0
+var is_attacking: bool
 
 signal cooldown(value: bool)
 
 func _ready() -> void:
 	global_position = get_parent().global_position
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	look_at(get_global_mouse_position())
 	flip_weapon()
+	if is_continuous_animation:
+		if is_attacking:
+			animation_player.play("attack")
+		else:
+			animation_player.stop()
 
 func flip_weapon() -> void:
 	if global_position.x > get_global_mouse_position().x:
@@ -23,7 +30,8 @@ func flip_weapon() -> void:
 		sprite.flip_v = false
 
 func spawn_attack(stats: PlayerStats) -> void:
-	animate_attack()
+	if !is_continuous_animation:
+		animate_attack()
 	cooldown.emit(true)
 	var mouse_position = get_global_mouse_position()
 	var attack_starting_point = Vector2(attack_position.global_position.x, attack_position.global_position.y)
@@ -38,8 +46,14 @@ func spawn_attack(stats: PlayerStats) -> void:
 		instantiated_attack.set_damage(stats.attack_damage)
 		instantiated_attack.set_crit_chance(stats.crit_chance)
 		instantiated_attack.set_crit_modifier(stats.crit_modifier)
-	await get_tree().create_timer(stats.base_attack_duration *  (1 / attack_duration_multiplier), false).timeout
+	await get_tree().create_timer(stats.base_attack_duration *  (1 / attack_speed), false).timeout
 	cooldown.emit(false)
+
+func _input(event: InputEvent) -> void:
+	if	event.is_action_pressed("piss"):
+		is_attacking = true
+	if	event.is_action_released("piss"):
+		is_attacking = false
 
 func animate_attack() -> void:
 	if animation_player.is_playing():

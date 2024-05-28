@@ -1,3 +1,67 @@
-[gd_scene format=3 uid="uid://c7ammki30j6v5"]
+[gd_scene load_steps=7 format=3 uid="uid://c7ammki30j6v5"]
 
-[node name="CactusWeapon" type="Node2D"]
+[ext_resource type="Script" path="res://Scripts/Weapons/CactusWeapon/CactusWeapon.gd" id="1_dewb0"]
+[ext_resource type="PackedScene" uid="uid://bxxvonewbh2i4" path="res://Scenes/Attacks/cactus_attack.tscn" id="2_jumks"]
+[ext_resource type="Texture2D" uid="uid://yclx2l01qqpd" path="res://Assets/Weapons/CactusGun/CactusGun.png" id="3_dboog"]
+
+[sub_resource type="Animation" id="Animation_qorfu"]
+resource_name = "attack"
+length = 2.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 0.933033),
+"update": 1,
+"values": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+}
+
+[sub_resource type="Animation" id="Animation_c8frd"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_vovpt"]
+_data = {
+"RESET": SubResource("Animation_c8frd"),
+"attack": SubResource("Animation_qorfu")
+}
+
+[node name="CactusWeapon" type="Node2D" node_paths=PackedStringArray("sprite", "attack_position", "animation_player")]
+position = Vector2(5, -1)
+scale = Vector2(1.2, 1.2)
+script = ExtResource("1_dewb0")
+attack_scene = ExtResource("2_jumks")
+sprite = NodePath("Sprite2D")
+attack_position = NodePath("Marker2D")
+animation_player = NodePath("AttackAnimationPlayer")
+is_continuous_animation = true
+attack_speed = 2.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -1)
+texture = ExtResource("3_dboog")
+hframes = 10
+
+[node name="Marker2D" type="Marker2D" parent="."]
+position = Vector2(9, 0)
+
+[node name="AttackAnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_vovpt")
+}

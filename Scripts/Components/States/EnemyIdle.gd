@@ -26,7 +26,7 @@ func update(delta: float):
 	else:
 		randomize_wander()
 
-func physics_update(delta: float):
+func physics_update(_delta: float):
 	if enemy:
 		enemy.velocity = move_direction * move_speed
 	var direction = target.global_position - enemy.global_position

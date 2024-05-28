@@ -23,7 +23,7 @@ func _ready() -> void:
 		await get_tree().create_timer(lifetime).timeout
 		queue_free()
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	var colliding_bodies = area.get_overlapping_bodies()
 	for body in colliding_bodies:
 		if body is TileMap:
@@ -31,10 +31,10 @@ func _physics_process(delta: float) -> void:
 
 func inflict(attack: Attack) -> void:
 	var colliding_areas = area.get_overlapping_areas()
-	for area in colliding_areas:
-		if area:
-			if area is HitboxComponent:
-				area.take_damage(attack)
+	for colliding_area in colliding_areas:
+		if colliding_area:
+			if colliding_area is HitboxComponent:
+				colliding_area.take_damage(attack)
 				if attack is RangedAttack:
 						queue_free()
 
@@ -45,7 +45,7 @@ func set_crit_modifier(_crit_modifier: float) -> void:
 	crit_modifier = _crit_modifier
 
 func set_damage(_damage: float) -> void:
-	damage += _damage
+	damage += int(_damage)
 
 func is_crit() -> bool:
 	if crit_chance > randf():
@@ -63,16 +63,16 @@ func get_sprite_direction(direction: Vector2) -> int:
 		return SpriteDirection.UP
 	return SpriteDirection.LEFT
 
-func apply_sprite_direction(sprite_direction: int) -> void:
-	if sprite_direction == SpriteDirection.RIGHT:
+func apply_sprite_direction(direction: int) -> void:
+	if direction == SpriteDirection.RIGHT:
 		sprite.flip_h = false
 		sprite.flip_v = false
-	if sprite_direction == SpriteDirection.LEFT:
+	if direction == SpriteDirection.LEFT:
 		sprite.flip_h = false
 		sprite.flip_v = true
-	if sprite_direction == SpriteDirection.UP:
+	if direction == SpriteDirection.UP:
 		sprite.flip_h = false
 		sprite.flip_v = false
-	if sprite_direction == SpriteDirection.DOWN:
+	if direction == SpriteDirection.DOWN:
 		sprite.flip_h = false
 		sprite.flip_v = true

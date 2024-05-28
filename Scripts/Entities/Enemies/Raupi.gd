@@ -5,12 +5,12 @@ var last_position: Vector2
 func _ready() -> void:
 	last_position = global_position
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	var direction:Vector2 = Vector2(last_position - global_position)
 	set_sprite_direction(direction)
 	last_position = global_position
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	move_and_slide()
 
 func set_sprite_direction(direction: Vector2) -> void:

@@ -4,7 +4,8 @@ var weapon_pickups: Array[PackedScene] = [
 	preload("res://Scenes/Weapons/RevolverWeapon/revolver_weapon_pickup.tscn") as PackedScene,
 	preload("res://Scenes/Weapons/BeeWeapon/bee_weapon_pickup.tscn") as PackedScene,
 	preload("res://Scenes/Weapons/FishWeapon/fish_weapon_pickup.tscn") as PackedScene,
-	preload("res://Scenes/Weapons/PencilWeapon/pencil_weapon_pickup.tscn") as PackedScene
+	preload("res://Scenes/Weapons/PencilWeapon/pencil_weapon_pickup.tscn") as PackedScene,
+	preload("res://Scenes/Weapons/CactusWeapon/cactus_weapon_pickup.tscn") as PackedScene
 ]
 
 @export var spawn_positions: SpawnPositions
@@ -21,7 +22,6 @@ func _on_experience_hook_lvl_up() -> void:
 func spawn_weapon(_position: Vector2) -> void:
 	var weapon = roll_weapon()
 	get_parent().add_sibling.call_deferred(weapon)
-	await weapon
 	weapon.global_position = _position
 	weapon.weapon_pick_up.connect(emit_pick_up)
 
