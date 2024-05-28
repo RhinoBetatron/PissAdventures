@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dubaja8ff1yc0"
-path="res://.godot/imported/raupi.png-af71f4d5f84a048202c5e8f5af8127fb.ctex"
+uid="uid://bh7kyodhu32de"
+path="res://.godot/imported/EnemyPlaceholder.png-f4bc0f22101abee52ce96148a93032f4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Enemies/raupi.png"
-dest_files=["res://.godot/imported/raupi.png-af71f4d5f84a048202c5e8f5af8127fb.ctex"]
+source_file="res://Assets/Entities/Enemies/EnemyPlaceholder.png"
+dest_files=["res://.godot/imported/EnemyPlaceholder.png-f4bc0f22101abee52ce96148a93032f4.ctex"]
 
 [params]
 

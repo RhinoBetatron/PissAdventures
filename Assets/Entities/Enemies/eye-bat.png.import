@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dik46iuotpsqs"
-path="res://.godot/imported/Itch Cover.png-b7fb73c0bedf238d4a6aa9b33cdf2e49.ctex"
+uid="uid://bw0sr12ye82id"
+path="res://.godot/imported/eye-bat.png-e0e639cc285163fcfea79f3302758413.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/tinypixel/Itch Cover.png"
-dest_files=["res://.godot/imported/Itch Cover.png-b7fb73c0bedf238d4a6aa9b33cdf2e49.ctex"]
+source_file="res://Assets/Entities/Enemies/eye-bat.png"
+dest_files=["res://.godot/imported/eye-bat.png-e0e639cc285163fcfea79f3302758413.ctex"]
 
 [params]
 

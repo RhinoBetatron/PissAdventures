@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cafq6kuqxswxj"
-path="res://.godot/imported/Portal.png-deddfbed2087a716f98f047f199c96ba.ctex"
+uid="uid://biei8vil1yap2"
+path="res://.godot/imported/CactusAttack.png-d93ebde25735d9b35b15a96ac0da968d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Portal.png"
-dest_files=["res://.godot/imported/Portal.png-deddfbed2087a716f98f047f199c96ba.ctex"]
+source_file="res://Assets/Weapons/CactusGun/CactusAttack.png"
+dest_files=["res://.godot/imported/CactusAttack.png-d93ebde25735d9b35b15a96ac0da968d.ctex"]
 
 [params]
 

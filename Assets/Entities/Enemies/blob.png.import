@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://muliela0w7yd"
-path="res://.godot/imported/EnemyPlaceholder.png-e5f7a7d79f0cda05265e167cc6a599f8.ctex"
+uid="uid://dsjmhmkhhr1pg"
+path="res://.godot/imported/blob.png-d2ffe2e3aba9fccbc8d9728ed229076d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/EnemyPlaceholder.png"
-dest_files=["res://.godot/imported/EnemyPlaceholder.png-e5f7a7d79f0cda05265e167cc6a599f8.ctex"]
+source_file="res://Assets/Entities/Enemies/blob.png"
+dest_files=["res://.godot/imported/blob.png-d2ffe2e3aba9fccbc8d9728ed229076d.ctex"]
 
 [params]
 

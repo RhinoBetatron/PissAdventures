@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dsifqkw46eu84"
-path="res://.godot/imported/wumpus.png-9a221ee4b08eb98af3aa4a88c75f0c1c.ctex"
+uid="uid://rehjjyfxo7j6"
+path="res://.godot/imported/CactusGun.png-af669f29a37f88e2fe725b66fc3eb6b7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/wumpus.png"
-dest_files=["res://.godot/imported/wumpus.png-9a221ee4b08eb98af3aa4a88c75f0c1c.ctex"]
+source_file="res://Assets/Weapons/CactusGun/CactusGun.png"
+dest_files=["res://.godot/imported/CactusGun.png-af669f29a37f88e2fe725b66fc3eb6b7.ctex"]
 
 [params]
 
