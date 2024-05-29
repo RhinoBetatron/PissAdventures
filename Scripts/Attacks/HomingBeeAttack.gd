@@ -14,7 +14,6 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	inflict(self)
 	if target == null:
 		move_projectile(delta)
 	else:

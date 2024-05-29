@@ -10,9 +10,6 @@ z_index = 1
 script = ExtResource("1_ni4g8")
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
-damage = 5
-damage_coefficient = 0.2
-lifetime = 0.8
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 z_index = 1

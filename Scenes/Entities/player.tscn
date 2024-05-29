@@ -3,10 +3,10 @@
 [ext_resource type="Script" path="res://Scripts/Entities/Player.gd" id="1_kayhu"]
 [ext_resource type="PackedScene" uid="uid://b8r2rrsda5o08" path="res://Scenes/Components/player_health_bar.tscn" id="2_ory55"]
 [ext_resource type="Shader" path="res://Material/Shader/white_flash.gdshader" id="2_rriop"]
-[ext_resource type="Texture2D" uid="uid://88l25j51iquh" path="res://Assets/shadow.png" id="3_onn2r"]
+[ext_resource type="PackedScene" uid="uid://dpy4o5kushmyk" path="res://Scenes/Components/health_component.tscn" id="3_84881"]
+[ext_resource type="Texture2D" uid="uid://bonvywadgwjyt" path="res://Assets/Entities/shadow.png" id="3_onn2r"]
 [ext_resource type="PackedScene" uid="uid://bbjbuoggyd7a1" path="res://Scenes/Components/hitbox_component.tscn" id="4_k75en"]
-[ext_resource type="Texture2D" uid="uid://dykno4krkrinu" path="res://Assets/Player/Player.png" id="6_hjebt"]
-[ext_resource type="Script" path="res://Scripts/Components/HealthComponent.gd" id="6_waxjp"]
+[ext_resource type="Texture2D" uid="uid://dykno4krkrinu" path="res://Assets/Entities/Player/Player.png" id="6_hjebt"]
 [ext_resource type="Script" path="res://Scripts/Components/MakeMaterialsUnique.gd" id="7_p1wus"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_aowja"]
@@ -111,8 +111,7 @@ offset_bottom = -17.0
 position = Vector2(0, -2)
 shape = SubResource("CircleShape2D_aowja")
 
-[node name="HealthComponent" type="Node2D" parent="." node_paths=PackedStringArray("health_bar")]
-script = ExtResource("6_waxjp")
+[node name="HealthComponent" parent="." node_paths=PackedStringArray("health_bar") instance=ExtResource("3_84881")]
 MAX_HEALTH = 100
 health_bar = NodePath("../PlayerHealthBar")
 

@@ -9,12 +9,10 @@ func _ready() -> void:
 	timer = Timer.new()
 	get_parent().add_child(timer)
 	timer.start(tick_time)
-	timer.timeout.connect(tick_attack)
+	#timer.timeout.connect(tick_attack)
 
 func _physics_process(_delta: float) -> void:
 	area.scale = area.scale * Vector2(scale_factor, scale_factor)
 	sprite.scale = sprite.scale * Vector2(scale_factor, scale_factor)
 	sprite.self_modulate.a = sprite.self_modulate.a - (tick_time / 8)
 	
-func tick_attack() -> void:
-	inflict(self)

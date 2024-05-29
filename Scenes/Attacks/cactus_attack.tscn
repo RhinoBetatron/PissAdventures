@@ -16,6 +16,7 @@ speed = 200
 damage = 1
 damage_coefficient = 0.8
 lifetime = 4.0
+pierce_count = 1
 
 [node name="Area2D" type="Area2D" parent="."]
 z_index = 1

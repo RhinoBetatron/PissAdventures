@@ -11,7 +11,6 @@ var is_aoe_current: bool = false
 var child_damage_coefficient: float = 5.0
 
 func _physics_process(delta: float) -> void:
-	inflict(self)
 	lock_position()
 	check_wall_collision()
 	if !is_static:

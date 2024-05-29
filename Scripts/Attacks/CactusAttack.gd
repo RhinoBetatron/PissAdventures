@@ -5,8 +5,11 @@ var cactus_damage: int = 50
 var is_cactus: bool = false
 var random: RandomNumberGenerator = RandomNumberGenerator.new()
 var last_position: Vector2
-
+ 
 func _ready() -> void:
+	pierce_count = 1
+	super()
+	attack_type = Global.AttackType.CACTUS_ATTACK
 	last_position = global_position
 	roll_for_cactus()
 	if is_cactus:
@@ -15,7 +18,6 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	inflict(self)
 	move_projectile(delta)
 	sprite_direction = get_sprite_direction(last_position - global_position)
 	apply_sprite_direction(sprite_direction)
