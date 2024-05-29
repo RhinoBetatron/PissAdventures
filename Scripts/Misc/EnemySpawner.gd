@@ -11,9 +11,9 @@ var is_spawn_enabled: bool = false
 
 var initial_wave: bool = true
 var wave_score: int = 100
-var enemy_wave: Array[Enemy]
-var enemy_wave_positions: Array[Vector2]
+
 var enemy_wave_placeholders: Array[EnemyPlaceholder]
+var enemy_wave: Dictionary
 
 signal enemy_spawned(enemy: Enemy)
 
@@ -50,38 +50,28 @@ func clean_wave() -> void:
 	if freed_objects.size() == enemy_wave.size():
 		enemy_wave.clear()
 		enemy_wave_placeholders.clear()
-		enemy_wave_positions.clear()
 	
 func wave_is_over() -> bool:
 	if enemy_wave.size() == 0:
 		return true
 	return false
 
-func spawn_enemy_after_placeholder(position: Vector2, enemy_index: int) -> void:
-	var enemy: Enemy = enemy_wave[enemy_index]
-	get_parent().add_sibling(enemy)
-	enemy.global_position = enemy_wave_positions[enemy_index]
-	enemy_spawned.emit(enemy)
-
 func create_enemy_wave() -> void:
 	var current_wave_score = 0
 	while current_wave_score < wave_score:
 		var enemy: Enemy = enemies.pick_random().instantiate() as Enemy
-		enemy_wave.append(enemy)
-		enemy_wave_positions.append(spawn_positions.get_random_spawn_position_centered())
+		enemy_wave[enemy] = spawn_positions.get_random_spawn_position_centered()
 		current_wave_score += enemy.score
 	wave_score += 20
 
 func create_placeholders() -> void:
-	var index: int = 0
 	for enemy in enemy_wave:
 		var placeholder: EnemyPlaceholder = enemy_placeholder.instantiate() as EnemyPlaceholder
-		placeholder.expired.connect(spawn_enemy_after_placeholder)
-		placeholder.index = index
-		placeholder.position = enemy_wave_positions[index]
+		placeholder.enemy = enemy
+		placeholder.position = enemy_wave[enemy]
+		placeholder.enemy_spawned.connect(_bubble_spawn_signal)
 		enemy_wave_placeholders.append(placeholder)
-		index += 1
-
+		
 func spawn_placeholders() -> void:
 	for placeholder in enemy_wave_placeholders:
 		get_parent().add_sibling(placeholder)
@@ -90,3 +80,6 @@ func spawn_placeholders() -> void:
 
 func _on_spawn_positions_is_ready() -> void:
 	is_spawn_enabled = true
+	
+func _bubble_spawn_signal(enemy: Enemy) -> void:
+	enemy_spawned.emit(enemy)

@@ -1,11 +1,16 @@
 class_name EnemyPlaceholder extends Node2D
 
 var lifetime: float = 3.0
-var index: int
+var enemy: Enemy
 
-signal expired(position: Vector2, index: int)
+signal enemy_spawned(enemy: Enemy)
 
 func _ready() -> void:
 	await get_tree().create_timer(lifetime).timeout
-	expired.emit(position, index)
+	spawn_enemy()
 	queue_free()
+
+func spawn_enemy():
+	add_sibling(enemy)
+	enemy.global_position = global_position
+	enemy_spawned.emit(enemy)
