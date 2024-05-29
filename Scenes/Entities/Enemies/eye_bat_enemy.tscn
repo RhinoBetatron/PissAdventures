@@ -1,6 +1,6 @@
 [gd_scene load_steps=24 format=3 uid="uid://depdmtggw0oq7"]
 
-[ext_resource type="Script" path="res://Scripts/Entities/Enemies/eye_bat_enemy.gd" id="1_a2ohh"]
+[ext_resource type="Script" path="res://Scripts/Entities/Enemies/EyeBatEnemy.gd" id="1_a2ohh"]
 [ext_resource type="PackedScene" uid="uid://cp08cq3m6nlyi" path="res://Scenes/Components/health_bar.tscn" id="2_h1vjy"]
 [ext_resource type="PackedScene" uid="uid://b2r2xsjyqtm8n" path="res://Scenes/Attacks/EnemyAttacks/enemy_projectile_attack.tscn" id="2_w47bv"]
 [ext_resource type="PackedScene" uid="uid://dpy4o5kushmyk" path="res://Scenes/Components/health_component.tscn" id="3_g7im3"]

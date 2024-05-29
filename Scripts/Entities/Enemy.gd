@@ -21,7 +21,7 @@ var sprite_direction: int = SpriteDirection.LEFT
 signal _die(experience: int)
 signal die_no_args()
 
-func spawn_attack() -> void:
+func spawn_attack(spawn_offset: Vector2 = Vector2.ZERO) -> void:
 	is_attack_on_cooldown = true
 	var target_position: Vector2 = Global.player.global_position
 	var attack_starting_point = Vector2(global_position.x, global_position.y)
@@ -29,7 +29,7 @@ func spawn_attack() -> void:
 	var instantiated_attack: Attack = attack_scene.instantiate() as Attack
 	instantiated_attack.rotation = exit_angle
 	add_child(instantiated_attack)
-	instantiated_attack.global_position = attack_starting_point
+	instantiated_attack.global_position = attack_starting_point + spawn_offset
 	await get_tree().create_timer(attack_cooldown).timeout
 	is_attack_on_cooldown = false
 

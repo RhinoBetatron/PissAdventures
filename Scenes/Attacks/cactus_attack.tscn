@@ -7,6 +7,7 @@
 size = Vector2(4, 1)
 
 [node name="CactusAttack" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
+z_index = 1
 position = Vector2(1, 2.08165e-12)
 script = ExtResource("1_64n8n")
 sprite = NodePath("Sprite2D")
