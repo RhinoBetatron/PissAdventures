@@ -3,7 +3,6 @@ class_name CactusWeapon extends Weapon
 var attack_speed_multiplier: float = 1.1
 var base_attack_speed: float
 var target_attack_speed: float = 20.0
-	
 
 func _ready() -> void:
 	base_attack_speed = attack_speed
