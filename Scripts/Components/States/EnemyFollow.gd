@@ -11,7 +11,7 @@ class_name FollowState extends State
 func enter() -> void:
 	enter_state.emit()
 
-func physics_update(delta: float):
+func physics_update(_delta: float):
 	var direction = target.global_position - enemy.global_position
 	enemy.velocity = direction.normalized() * (move_speed)
 	if direction.length() > deactivation_distance:

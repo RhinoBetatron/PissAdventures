@@ -5,8 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://b2r2xsjyqtm8n" path="res://Scenes/Attacks/EnemyAttacks/enemy_projectile_attack.tscn" id="2_w47bv"]
 [ext_resource type="PackedScene" uid="uid://dpy4o5kushmyk" path="res://Scenes/Components/health_component.tscn" id="3_g7im3"]
 [ext_resource type="Shader" path="res://Material/Shader/white_flash.gdshader" id="4_53lc6"]
-[ext_resource type="Texture2D" uid="uid://88l25j51iquh" path="res://Assets/shadow.png" id="4_xhxm2"]
-[ext_resource type="Texture2D" uid="uid://w4bclui3dc2f" path="res://Assets/eye-bat.png" id="5_pick1"]
+[ext_resource type="Texture2D" uid="uid://bw0sr12ye82id" path="res://Assets/Entities/Enemies/eye-bat.png" id="4_jyqvy"]
+[ext_resource type="Texture2D" uid="uid://bonvywadgwjyt" path="res://Assets/Entities/shadow.png" id="5_m06wc"]
 [ext_resource type="PackedScene" uid="uid://bbjbuoggyd7a1" path="res://Scenes/Components/hitbox_component.tscn" id="5_q8g5d"]
 [ext_resource type="PackedScene" uid="uid://ciq6wni2goygm" path="res://Scenes/Components/make_materials_unique.tscn" id="7_lhw7i"]
 [ext_resource type="Script" path="res://Scripts/Components/States/StateMachine.gd" id="9_b221v"]
@@ -81,6 +81,21 @@ _data = {
 "move": SubResource("Animation_d1iav")
 }
 
+[sub_resource type="Animation" id="Animation_liq1h"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("BodySprite:material:shader_parameter/enabled")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
 [sub_resource type="Animation" id="Animation_mn4lg"]
 resource_name = "take_damage"
 length = 0.2
@@ -97,21 +112,6 @@ tracks/0/keys = {
 "values": [true, false]
 }
 
-[sub_resource type="Animation" id="Animation_liq1h"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("BodySprite:material:shader_parameter/enabled")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [false]
-}
-
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_cmku4"]
 _data = {
 "RESET": SubResource("Animation_liq1h"),
@@ -126,12 +126,11 @@ sprite = NodePath("BodySprite")
 experience = 80
 score = 9
 attack_scene = ExtResource("2_w47bv")
-attack_cooldown = null
 
 [node name="BodySprite" type="Sprite2D" parent="."]
 material = SubResource("ShaderMaterial_hagvj")
 position = Vector2(0, -10)
-texture = ExtResource("5_pick1")
+texture = ExtResource("4_jyqvy")
 hframes = 12
 frame = 1
 
@@ -139,7 +138,7 @@ frame = 1
 self_modulate = Color(1, 1, 1, 0.270588)
 position = Vector2(0, 11)
 scale = Vector2(2, 1)
-texture = ExtResource("4_xhxm2")
+texture = ExtResource("5_m06wc")
 
 [node name="WorldCollisionBox" type="CollisionShape2D" parent="."]
 rotation = -1.5708

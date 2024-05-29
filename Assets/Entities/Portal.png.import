@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://covh7xn3y5psj"
-path="res://.godot/imported/eye-bat-projectile.png-f84f1c4ecb783bc532ab3c683fcf26f3.ctex"
+uid="uid://n8fhders61om"
+path="res://.godot/imported/Portal.png-f2de38a57e3924185dca76041c7100f0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/eye-bat-projectile.png"
-dest_files=["res://.godot/imported/eye-bat-projectile.png-f84f1c4ecb783bc532ab3c683fcf26f3.ctex"]
+source_file="res://Assets/Entities/Portal.png"
+dest_files=["res://.godot/imported/Portal.png-f2de38a57e3924185dca76041c7100f0.ctex"]
 
 [params]
 

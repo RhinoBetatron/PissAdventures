@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3 uid="uid://dvljro3rrth85"]
+
+[ext_resource type="Script" path="res://Scripts/Weapons/CactusWeapon/CactusWeaponPickup.gd" id="1_b33dd"]
+[ext_resource type="Texture2D" uid="uid://yclx2l01qqpd" path="res://Assets/Weapons/CactusGun/CactusGun.png" id="2_s6n12"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ql307"]
+radius = 8.0
+
+[node name="CactusWeaponPickup" type="Node2D" node_paths=PackedStringArray("weapon_area")]
+rotation = -0.785398
+script = ExtResource("1_b33dd")
+weapon_area = NodePath("Area2D")
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("CircleShape2D_ql307")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -1)
+texture = ExtResource("2_s6n12")
+hframes = 10

@@ -26,7 +26,7 @@ func take_damage(attack: Attack) -> void:
 			health_component.damage(int(attack.damage * attack.damage_coefficient))
 			if has_damage_numbers:
 				DamageNumbers.display_damage_number(int(attack.damage * attack.damage_coefficient), global_position)
-		check_if_dead(attack)
+		check_if_dead()
 		if has_i_frames:
 			set_invincible()
 		
@@ -35,7 +35,7 @@ func set_invincible() -> void:
 	await get_tree().create_timer(i_frame_duration, false).timeout
 	invincible = false
 
-func check_if_dead(attack: Attack) -> void:
+func check_if_dead() -> void:
 	if health_component.health <= 0:
 		kill.emit()
 	_on_take_damage.emit()

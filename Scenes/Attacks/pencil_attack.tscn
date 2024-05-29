@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3 uid="uid://cn0akit2lipdc"]
 
 [ext_resource type="Script" path="res://Scripts/Attacks/PencilAttack.gd" id="1_epewt"]
-[ext_resource type="Texture2D" uid="uid://dosehx0laxeqi" path="res://Assets/Weapons/PencilWeapon/PencilAttack.png" id="2_lp4uw"]
+[ext_resource type="Texture2D" uid="uid://duqr1wc180gya" path="res://Assets/Weapons/PencilWeapon/PencilAttack.png" id="2_lp4uw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lrrd5"]
 size = Vector2(1, 1)

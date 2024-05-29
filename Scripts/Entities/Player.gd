@@ -27,7 +27,7 @@ func _physics_process(delta: float) -> void:
 	point_weapon()
 	move_and_slide()
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	play_movement_animation()
 	if	(is_attacking and !is_on_cooldown):
 		attack()

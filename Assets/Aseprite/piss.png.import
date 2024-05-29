@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dubaja8ff1yc0"
-path="res://.godot/imported/raupi.png-af71f4d5f84a048202c5e8f5af8127fb.ctex"
+uid="uid://dgaitiamy56j6"
+path="res://.godot/imported/piss.png-2b39b8df625b2d29eeaa5b0e34f1c3f1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Enemies/raupi.png"
-dest_files=["res://.godot/imported/raupi.png-af71f4d5f84a048202c5e8f5af8127fb.ctex"]
+source_file="res://Assets/Aseprite/piss.png"
+dest_files=["res://.godot/imported/piss.png-2b39b8df625b2d29eeaa5b0e34f1c3f1.ctex"]
 
 [params]
 

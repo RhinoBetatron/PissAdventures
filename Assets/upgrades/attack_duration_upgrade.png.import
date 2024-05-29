@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2nbv6qvcnxuo"
-path="res://.godot/imported/attack_duration_upgrade.png-c796d6189693b4ee392115411952f67c.ctex"
+path="res://.godot/imported/attack_duration_upgrade.png-739cc0e17a0c1df4230f3f1a42149f44.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/upgrades/attack_duration_upgrade.png"
-dest_files=["res://.godot/imported/attack_duration_upgrade.png-c796d6189693b4ee392115411952f67c.ctex"]
+source_file="res://Assets/Upgrades/attack_duration_upgrade.png"
+dest_files=["res://.godot/imported/attack_duration_upgrade.png-739cc0e17a0c1df4230f3f1a42149f44.ctex"]
 
 [params]
 

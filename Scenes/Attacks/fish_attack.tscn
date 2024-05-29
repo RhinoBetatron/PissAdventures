@@ -1,7 +1,7 @@
 [gd_scene load_steps=8 format=3 uid="uid://cx43f5v4gg3e3"]
 
 [ext_resource type="Script" path="res://Scripts/Attacks/FishAttack.gd" id="1_2vxqv"]
-[ext_resource type="Texture2D" uid="uid://bmj0mqp45dcjv" path="res://Assets/Weapons/FishWeapon/FishAttack.png" id="2_dp1ug"]
+[ext_resource type="Texture2D" uid="uid://dkbdxe4rdl5nd" path="res://Assets/Weapons/FishWeapon/FishAttack.png" id="2_dp1ug"]
 [ext_resource type="PackedScene" uid="uid://0l0mcwywmhg2" path="res://Scenes/Attacks/fish_attack_aoe.tscn" id="3_wq88y"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_47yib"]
@@ -56,7 +56,7 @@ sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
 speed = 180
 damage = 5
-lifetime = 3.0
+lifetime = 0.5
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2_dp1ug")

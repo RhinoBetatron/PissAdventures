@@ -11,7 +11,7 @@ func _ready() -> void:
 	timer.start(tick_time)
 	timer.timeout.connect(tick_attack)
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	area.scale = area.scale * Vector2(scale_factor, scale_factor)
 	sprite.scale = sprite.scale * Vector2(scale_factor, scale_factor)
 	sprite.self_modulate.a = sprite.self_modulate.a - (tick_time / 8)

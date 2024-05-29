@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://csj0cjsokksdy"
-path="res://.godot/imported/tinypixel.otf-dbc12a958df971af62082c833e48597a.fontdata"
+path="res://.godot/imported/tinypixel.otf-c753d3c40a8846fec543f4dd50c3c300.fontdata"
 
 [deps]
 
-source_file="res://Assets/tinypixel/tinypixel.otf"
-dest_files=["res://.godot/imported/tinypixel.otf-dbc12a958df971af62082c833e48597a.fontdata"]
+source_file="res://Assets/Font/tinypixel.otf"
+dest_files=["res://.godot/imported/tinypixel.otf-c753d3c40a8846fec543f4dd50c3c300.fontdata"]
 
 [params]
 

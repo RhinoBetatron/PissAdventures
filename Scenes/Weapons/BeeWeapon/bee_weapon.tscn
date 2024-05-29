@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/Weapons/BeeWeapon/BeeWeapon.gd" id="1_s86w0"]
 [ext_resource type="PackedScene" uid="uid://baqpsea42ek3" path="res://Scenes/Attacks/homing_bee_attack.tscn" id="2_jhhmi"]
-[ext_resource type="Texture2D" uid="uid://koof7o27ibsl" path="res://Assets/Weapons/BeeWeapon/BeeWeapon.png" id="3_8tl2m"]
+[ext_resource type="Texture2D" uid="uid://cr2kccd1035yn" path="res://Assets/Weapons/BeeWeapon/BeeWeapon.png" id="3_8tl2m"]
 
 [sub_resource type="Animation" id="Animation_oljri"]
 length = 0.001
@@ -47,6 +47,7 @@ attack_scene = ExtResource("2_jhhmi")
 sprite = NodePath("Sprite2D")
 attack_position = NodePath("Marker2D")
 animation_player = NodePath("AttackAnimationPlayer")
+attack_speed = 1.8
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 position = Vector2(4, 0)

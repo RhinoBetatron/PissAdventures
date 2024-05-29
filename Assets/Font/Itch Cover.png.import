@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1hekn8tgip3l"
-path="res://.godot/imported/blob.png-59438f350e3f7d9f06747509e32536f4.ctex"
+uid="uid://dik46iuotpsqs"
+path="res://.godot/imported/Itch Cover.png-bf78cfa15cf9d48c00ff2ddc7a4436ab.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Enemies/blob.png"
-dest_files=["res://.godot/imported/blob.png-59438f350e3f7d9f06747509e32536f4.ctex"]
+source_file="res://Assets/Font/Itch Cover.png"
+dest_files=["res://.godot/imported/Itch Cover.png-bf78cfa15cf9d48c00ff2ddc7a4436ab.ctex"]
 
 [params]
 
