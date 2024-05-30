@@ -14,7 +14,6 @@ func _ready() -> void:
 	button.pressed.connect(apply_upgrade)
 
 func apply_upgrade() -> void:
-	print('test')
 	button_pressed.emit()
 	match data.type:
 		UpgradeData.UpgradeType.MoveSpeed:
