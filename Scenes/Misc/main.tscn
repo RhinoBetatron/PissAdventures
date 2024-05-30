@@ -1,6 +1,7 @@
-[gd_scene load_steps=23 format=3 uid="uid://bghlv31kslpqb"]
+[gd_scene load_steps=20 format=3 uid="uid://bghlv31kslpqb"]
 
-[ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_06mxm"]
+[ext_resource type="Script" path="res://Scripts/Misc/UpgradeUI.gd" id="1_tdt4q"]
+[ext_resource type="PackedScene" uid="uid://cmt3ajdh321pw" path="res://Scenes/Misc/upgrade_selection_ui_container.tscn" id="2_845kh"]
 [ext_resource type="PackedScene" uid="uid://bjyu17fg43aqe" path="res://Scenes/Entities/player.tscn" id="3_i8fxa"]
 [ext_resource type="PackedScene" uid="uid://5pvd2vcsdbhw" path="res://Scenes/Misc/spawner.tscn" id="4_ku55n"]
 [ext_resource type="PackedScene" uid="uid://brd6m3lkg0hpw" path="res://Scenes/Entities/Enemies/blob.tscn" id="5_fwlyt"]
@@ -10,16 +11,25 @@
 [ext_resource type="PackedScene" uid="uid://depdmtggw0oq7" path="res://Scenes/Entities/Enemies/eye_bat_enemy.tscn" id="8_1r7r5"]
 [ext_resource type="Script" path="res://Scripts/Misc/PlayerController.gd" id="8_p4ejo"]
 [ext_resource type="PackedScene" uid="uid://b8b0odx2aq2si" path="res://Scenes/Entities/enemy_placeholder.tscn" id="8_uyxux"]
-[ext_resource type="Script" path="res://Scripts/Misc/UpgradeManager.gd" id="9_k237l"]
-[ext_resource type="PackedScene" uid="uid://dq1hdcah2rmvh" path="res://Scenes/Upgrades/crit_upgrade.tscn" id="10_wbjp8"]
-[ext_resource type="PackedScene" uid="uid://crrwqi6echaer" path="res://Scenes/Upgrades/projectile_upgrade.tscn" id="11_letrn"]
-[ext_resource type="PackedScene" uid="uid://3c6kv2oqje5x" path="res://Scenes/Upgrades/attack_duration_upgrade.tscn" id="12_ejwap"]
-[ext_resource type="PackedScene" uid="uid://c24rnwm04o7vy" path="res://Scenes/Upgrades/attack_damage_upgrade.tscn" id="13_og2h1"]
 [ext_resource type="Script" path="res://Scripts/Misc/SpawnPositions.gd" id="14_7lhot"]
 [ext_resource type="TileSet" uid="uid://dv33r3rrayygh" path="res://Resources/world_tile_map.tres" id="17_os67x"]
 [ext_resource type="Script" path="res://Scripts/Misc/LevelGenerator.gd" id="17_tagpv"]
 [ext_resource type="Script" path="res://Scenes/Misc/WeaponSpawner.gd" id="19_c8l6v"]
 [ext_resource type="Script" path="res://Scripts/Misc/WeaponManager.gd" id="19_yxvd5"]
+
+[sub_resource type="GDScript" id="GDScript_8itde"]
+script/source = "class_name GameUI extends Control
+
+@export var experience_hook: ExperienceHook
+@export var progress_bar: ProgressBar
+
+func _ready() -> void:
+	progress_bar.global_position.x = 30
+	progress_bar.global_position.y = 40
+
+func _process(_delta: float) -> void:
+	progress_bar.value = experience_hook.get_normalized_exp() 
+"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rc72u"]
 bg_color = Color(0.231986, 0.661906, 0.767144, 0.219608)
@@ -50,7 +60,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_06mxm")
+script = SubResource("GDScript_8itde")
 experience_hook = NodePath("../../ExperienceHook")
 progress_bar = NodePath("ProgressBar")
 
@@ -66,6 +76,67 @@ max_value = 1.0
 step = 0.001
 value = 1.0
 show_percentage = false
+
+[node name="UpgradeCanvas" type="CanvasLayer" parent="."]
+process_mode = 2
+visible = false
+script = ExtResource("1_tdt4q")
+
+[node name="Control" type="Control" parent="UpgradeCanvas"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="UpgradeCanvas/Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.25098, 0.25098, 0.25098, 0.854902)
+
+[node name="UpgradeContainer" type="Control" parent="UpgradeCanvas/Control/ColorRect"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content1" parent="UpgradeCanvas/Control/ColorRect/UpgradeContainer" node_paths=PackedStringArray("stats") instance=ExtResource("2_845kh")]
+layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 180.0
+offset_top = 140.0
+offset_right = 580.0
+offset_bottom = 940.0
+grow_horizontal = 1
+grow_vertical = 1
+stats = NodePath("../../../../../PlayerStats")
+
+[node name="Content2" parent="UpgradeCanvas/Control/ColorRect/UpgradeContainer" node_paths=PackedStringArray("stats") instance=ExtResource("2_845kh")]
+layout_mode = 1
+offset_left = -200.0
+offset_top = -400.0
+offset_right = 200.0
+offset_bottom = 400.0
+stats = NodePath("../../../../../PlayerStats")
+
+[node name="Content3" parent="UpgradeCanvas/Control/ColorRect/UpgradeContainer" node_paths=PackedStringArray("stats") instance=ExtResource("2_845kh")]
+layout_mode = 1
+offset_left = 380.0
+offset_top = -400.0
+offset_right = 780.0
+offset_bottom = 400.0
+stats = NodePath("../../../../../PlayerStats")
 
 [node name="World" type="TileMap" parent="."]
 z_index = -1
@@ -90,6 +161,10 @@ player = NodePath("../..")
 zoom = Vector2(6, 6)
 position_smoothing_enabled = true
 
+[node name="PlayerStats" type="Node" parent="."]
+script = ExtResource("6_i33jf")
+base_has_ricochet = true
+
 [node name="EnemySpawner" parent="." node_paths=PackedStringArray("spawn_positions") instance=ExtResource("4_ku55n")]
 spawn_cooldown = 3
 spawn_stray = 30.0
@@ -100,19 +175,8 @@ spawn_positions = NodePath("../SpawnPositions")
 [node name="ExperienceHook" type="Node" parent="."]
 script = ExtResource("5_rgiab")
 
-[node name="PlayerStats" type="Node" parent="."]
-script = ExtResource("6_i33jf")
-base_has_ricochet = true
-
 [node name="PlayerController" type="Node" parent="."]
 script = ExtResource("8_p4ejo")
-
-[node name="UpgradeManager" type="Node2D" parent="." node_paths=PackedStringArray("stats", "player", "spawn_positions")]
-script = ExtResource("9_k237l")
-upgrades = Array[PackedScene]([ExtResource("10_wbjp8"), ExtResource("11_letrn"), ExtResource("12_ejwap"), ExtResource("13_og2h1")])
-stats = NodePath("../PlayerStats")
-player = NodePath("../Player")
-spawn_positions = NodePath("../SpawnPositions")
 
 [node name="SpawnPositions" type="Node" parent="." node_paths=PackedStringArray("tile_map")]
 script = ExtResource("14_7lhot")
@@ -130,12 +194,17 @@ world = NodePath("../World")
 script = ExtResource("19_c8l6v")
 spawn_positions = NodePath("../SpawnPositions")
 
+[connection signal="on_pause" from="UpgradeCanvas" to="UpgradeCanvas/Control/ColorRect/UpgradeContainer/Content1" method="_on_upgrade_canvas_on_pause"]
+[connection signal="on_pause" from="UpgradeCanvas" to="UpgradeCanvas/Control/ColorRect/UpgradeContainer/Content2" method="_on_upgrade_canvas_on_pause"]
+[connection signal="on_pause" from="UpgradeCanvas" to="UpgradeCanvas/Control/ColorRect/UpgradeContainer/Content3" method="_on_upgrade_canvas_on_pause"]
+[connection signal="button_pressed" from="UpgradeCanvas/Control/ColorRect/UpgradeContainer/Content1" to="UpgradeCanvas" method="pause"]
+[connection signal="button_pressed" from="UpgradeCanvas/Control/ColorRect/UpgradeContainer/Content2" to="UpgradeCanvas" method="pause"]
+[connection signal="button_pressed" from="UpgradeCanvas/Control/ColorRect/UpgradeContainer/Content3" to="UpgradeCanvas" method="pause"]
 [connection signal="is_picking_up" from="Player/WeaponSlot/WeaponManager" to="Player" method="_on_weapon_manager_is_picking_up"]
 [connection signal="enemy_spawned" from="EnemySpawner" to="ExperienceHook" method="_on_spawner_enemy_spawned"]
-[connection signal="lvl_up" from="ExperienceHook" to="UpgradeManager" method="_on_lvl_up"]
+[connection signal="lvl_up" from="ExperienceHook" to="UpgradeCanvas" method="_on_experience_hook_lvl_up"]
 [connection signal="lvl_up" from="ExperienceHook" to="WeaponSpawner" method="_on_experience_hook_lvl_up"]
 [connection signal="is_ready" from="SpawnPositions" to="EnemySpawner" method="_on_spawn_positions_is_ready"]
-[connection signal="is_ready" from="SpawnPositions" to="UpgradeManager" method="_on_spawn_positions_is_ready"]
 [connection signal="is_ready" from="SpawnPositions" to="WeaponSpawner" method="_on_spawn_positions_is_ready"]
 [connection signal="done" from="LevelGenerator" to="SpawnPositions" method="_on_level_generator_done"]
 [connection signal="pick_up" from="WeaponSpawner" to="Player/WeaponSlot/WeaponManager" method="_on_weapon_spawner_pick_up"]

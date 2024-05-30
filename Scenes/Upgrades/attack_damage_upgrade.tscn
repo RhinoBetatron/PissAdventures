@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://c24rnwm04o7vy"]
 
 [ext_resource type="Script" path="res://Scripts/Upgrades/AttackDamageUpgrade.gd" id="1_y6lu2"]
-[ext_resource type="Texture2D" uid="uid://d4dlf8r3smidr" path="res://Assets/upgrades/attack_damage_upgrade.png" id="2_hi8mf"]
+[ext_resource type="Texture2D" uid="uid://d4dlf8r3smidr" path="res://Assets/Upgrades/attack_damage_upgrade.png" id="2_hi8mf"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qtyk6"]
 size = Vector2(8, 8)

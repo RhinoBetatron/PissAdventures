@@ -30,7 +30,7 @@ func _ready() -> void:
 	projectile_spread = base_projectile_spread
 	pierce_count = base_pierce_count
 	has_ricochet = base_has_ricochet
-	Global.player_stats = self
+	Global.player_stats = self as PlayerStats
 
 func update_move_speed(modifier: float):
 	move_speed += modifier

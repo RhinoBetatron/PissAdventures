@@ -1,0 +1,17 @@
+extends Node
+
+var index: int = 0
+var upgrades: Array[UpgradeData] = [
+	load("res://CustomResources/UpgradeData/attack_damage_upgrade.tres"),
+	load("res://CustomResources/UpgradeData/attack_speed_upgrade.tres"),
+	load("res://CustomResources/UpgradeData/crit_chance_upgrade.tres"),
+	load("res://CustomResources/UpgradeData/projectile_count_upgrade.tres")
+]
+
+func get_random_upgrade() -> UpgradeData:
+	if index == (upgrades.size() - 1):
+		upgrades.shuffle()
+		index = 0
+	var result = upgrades[index]
+	index += 1
+	return result
