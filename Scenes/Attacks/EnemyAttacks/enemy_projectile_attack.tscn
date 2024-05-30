@@ -9,9 +9,9 @@ radius = 5.09902
 [node name="EnemyProjectileAttack" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
 scale = Vector2(0.5, 0.5)
 script = ExtResource("1_drald")
+speed = 60
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
-speed = 60
 damage = 5
 lifetime = 2.0
 
@@ -19,7 +19,7 @@ lifetime = 2.0
 texture = ExtResource("2_0oxuu")
 
 [node name="Area2D" type="Area2D" parent="."]
-collision_layer = 4
+collision_layer = 32
 collision_mask = 3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]

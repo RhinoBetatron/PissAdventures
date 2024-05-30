@@ -6,20 +6,16 @@ class_name FishAttack extends RangedAttack
 
 var last_position: Vector2
 var is_static: bool = false
-var tick_duration: float = 1.0
-var is_aoe_current: bool = false
+var aoe_spawned: bool = false
 var child_damage_coefficient: float = 5.0
 
 func _physics_process(delta: float) -> void:
-	inflict(self)
 	lock_position()
 	check_wall_collision()
 	if !is_static:
 		flip_sprite()
 		move_projectile(delta)
-	else:
-		if !is_aoe_current:
-			spawn_aoe()
+
 
 func check_wall_collision() -> void:
 	var colliding_bodies = area.get_overlapping_bodies()
@@ -36,15 +32,16 @@ func lock_position() -> void:
 	await get_tree().create_timer(flying_duration).timeout
 	is_static = true
 	animation_player.play("flap")
+	if !aoe_spawned:
+		spawn_aoe()
+	aoe_spawned = true
 
 func spawn_aoe() -> void:
-	is_aoe_current = true
 	var aoe = aoe_scene.instantiate() as FishAttackAoe
-	get_parent().add_child(aoe)
 	aoe.set_damage((float) (damage / child_damage_coefficient))
 	aoe.set_crit_chance(crit_chance)
 	aoe.set_crit_modifier(crit_modifier)
+	aoe.lifetime = lifetime - flying_duration
 	aoe.global_position = global_position
 	aoe.position = position
-	await get_tree().create_timer(tick_duration).timeout
-	is_aoe_current = false
+	get_parent().add_child(aoe)

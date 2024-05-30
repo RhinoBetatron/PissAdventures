@@ -9,12 +9,12 @@ var target: Area2D = null
 var target_queue: Array[Area2D]
 
 func _ready() -> void:
+	super()
 	velocity = transform.x * speed
 	last_position = global_position
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	inflict(self)
 	if target == null:
 		move_projectile(delta)
 	else:

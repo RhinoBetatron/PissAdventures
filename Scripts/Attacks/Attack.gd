@@ -2,10 +2,11 @@ class_name Attack extends Node2D
 
 @export var sprite: Sprite2D
 @export var area: Area2D
-@export var speed: int
 @export var damage: int
 @export var damage_coefficient: float = 1.0
 @export var lifetime: float
+
+var attack_type: Global.AttackType
 
 enum SpriteDirection {
 	LEFT,
@@ -28,15 +29,6 @@ func _physics_process(_delta: float) -> void:
 	for body in colliding_bodies:
 		if body is TileMap:
 			queue_free()
-
-func inflict(attack: Attack) -> void:
-	var colliding_areas = area.get_overlapping_areas()
-	for colliding_area in colliding_areas:
-		if colliding_area:
-			if colliding_area is HitboxComponent:
-				colliding_area.take_damage(attack)
-				if attack is RangedAttack:
-						queue_free()
 
 func set_crit_chance(_crit_chance: float) -> void:
 	crit_chance = _crit_chance

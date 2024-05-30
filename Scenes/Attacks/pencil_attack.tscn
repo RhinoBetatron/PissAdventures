@@ -47,9 +47,10 @@ _data = {
 [node name="PencilAttack" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
 z_index = 1
 script = ExtResource("1_epewt")
+is_ricochet = true
+speed = 120
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
-speed = 120
 damage = 1
 damage_coefficient = 0.1
 lifetime = 1.0

@@ -102,6 +102,7 @@ script = ExtResource("5_rgiab")
 
 [node name="PlayerStats" type="Node" parent="."]
 script = ExtResource("6_i33jf")
+base_has_ricochet = true
 
 [node name="PlayerController" type="Node" parent="."]
 script = ExtResource("8_p4ejo")

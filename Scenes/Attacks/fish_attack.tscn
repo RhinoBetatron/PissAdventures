@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/Attacks/FishAttack.gd" id="1_2vxqv"]
 [ext_resource type="Texture2D" uid="uid://dkbdxe4rdl5nd" path="res://Assets/Weapons/FishWeapon/FishAttack.png" id="2_dp1ug"]
-[ext_resource type="PackedScene" uid="uid://0l0mcwywmhg2" path="res://Scenes/Attacks/fish_attack_aoe.tscn" id="3_wq88y"]
+[ext_resource type="PackedScene" uid="uid://0l0mcwywmhg2" path="res://Scenes/Attacks/fish_attack_aoe.tscn" id="2_urlfg"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_47yib"]
 radius = 4.0
@@ -49,14 +49,14 @@ _data = {
 [node name="FishAttack" type="Node2D" node_paths=PackedStringArray("animation_player", "sprite", "area")]
 z_index = 1
 script = ExtResource("1_2vxqv")
-flying_duration = 0.2
+flying_duration = 1.5
 animation_player = NodePath("AnimationPlayer")
-aoe_scene = ExtResource("3_wq88y")
+aoe_scene = ExtResource("2_urlfg")
+speed = 80
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
-speed = 180
-damage = 5
-lifetime = 0.5
+damage = 20
+lifetime = 5.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2_dp1ug")

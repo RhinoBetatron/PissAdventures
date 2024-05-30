@@ -29,7 +29,7 @@ func take_damage(attack: Attack) -> void:
 		check_if_dead()
 		if has_i_frames:
 			set_invincible()
-		
+
 func set_invincible() -> void:
 	invincible = true
 	await get_tree().create_timer(i_frame_duration, false).timeout
