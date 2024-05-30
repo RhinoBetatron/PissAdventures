@@ -34,6 +34,10 @@ func spawn_attack(spawn_offset: Vector2 = Vector2.ZERO) -> void:
 	is_attack_on_cooldown = false
 
 func die():
+	_on_death()
 	_die.emit(experience)
-	die_no_args.emit()	
+	die_no_args.emit()
 	queue_free()
+	
+func _on_death():
+	EnemyStore.enemies.erase(self)

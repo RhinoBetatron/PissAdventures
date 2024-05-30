@@ -7,7 +7,6 @@ var random: RandomNumberGenerator = RandomNumberGenerator.new()
 var last_position: Vector2
  
 func _ready() -> void:
-	pierce_count = 1
 	super()
 	attack_type = Global.AttackType.CACTUS_ATTACK
 	last_position = global_position

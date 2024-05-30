@@ -7,6 +7,8 @@ class_name PlayerStats extends Node
 @export var base_crit_modifier: float = 2.0
 @export var base_projectile_count: int = 1
 @export var base_projectile_spread: float = 0.2
+@export var base_pierce_count: int = 0
+@export var base_has_ricochet: bool = false
 
 var move_speed: float 
 var attack_duration: float
@@ -15,6 +17,8 @@ var crit_chance: float
 var crit_modifier: float
 var projectile_count: int
 var projectile_spread: float
+var pierce_count: int
+var has_ricochet: bool
 
 func _ready() -> void:
 	move_speed = base_move_speed
@@ -24,6 +28,8 @@ func _ready() -> void:
 	crit_modifier = base_crit_modifier
 	projectile_count = base_projectile_count
 	projectile_spread = base_projectile_spread
+	pierce_count = base_pierce_count
+	has_ricochet = base_has_ricochet
 	Global.player_stats = self
 
 func update_move_speed(modifier: float):
@@ -47,3 +53,9 @@ func update_projectile_count(modifier: float):
 func update_projectile_spread(modifier: float):
 	projectile_spread += modifier
 
+func update_pierce_count(modifier: float):
+	pierce_count += int(modifier)
+
+func activate_ricochet():
+	if !has_ricochet:
+		has_ricochet = true

@@ -2,13 +2,9 @@ class_name Attack extends Node2D
 
 @export var sprite: Sprite2D
 @export var area: Area2D
-@export var speed: int
 @export var damage: int
 @export var damage_coefficient: float = 1.0
 @export var lifetime: float
-
-@export var bounce_count: int = 0
-@export var pierce_count: int = 0
 
 var attack_type: Global.AttackType
 
@@ -24,7 +20,6 @@ var crit_chance: float
 var crit_modifier: float
 
 func _ready() -> void:
-	area.area_entered.connect(inflict)
 	if lifetime != -1.0:
 		await get_tree().create_timer(lifetime).timeout
 		queue_free()
@@ -34,14 +29,6 @@ func _physics_process(_delta: float) -> void:
 	for body in colliding_bodies:
 		if body is TileMap:
 			queue_free()
-
-func inflict(area: Area2D) -> void:
-	if area is HitboxComponent:
-		area.take_damage(self)
-		if self.pierce_count == 0:
-			queue_free()
-		if self.pierce_count > 0:
-			self.pierce_count -= 1
 
 func set_crit_chance(_crit_chance: float) -> void:
 	crit_chance = _crit_chance

@@ -51,15 +51,15 @@ radius = 42.0
 [node name="HomingBeeAttack" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
 z_index = 1
 script = ExtResource("1_iwb8g")
-sprite = NodePath("Sprite2D")
-area = NodePath("Area2D")
 speed = 70
 damage = 15
 lifetime = 20.0
+sprite = NodePath("Sprite2D")
+area = NodePath("Area2D")
 
 [node name="Area2D" type="Area2D" parent="."]
 z_index = 1
-collision_layer = 2
+collision_layer = 32
 collision_mask = 5
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
@@ -80,7 +80,7 @@ libraries = {
 autoplay = "move"
 
 [node name="HomingArea" type="Area2D" parent="."]
-collision_layer = 4
+collision_layer = 32
 collision_mask = 4
 
 [node name="HomingShape" type="CollisionShape2D" parent="HomingArea"]

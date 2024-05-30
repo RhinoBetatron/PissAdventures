@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3 uid="uid://c1utilfe2gd4x"]
 
 [ext_resource type="Script" path="res://Scripts/Attacks/NinjaStarAttack.gd" id="1_jliw7"]
-[ext_resource type="Texture2D" uid="uid://qg4oago6ujly" path="res://Assets/Weapons/RevolverWeapon/ninja_star.png" id="2_0x6tq"]
+[ext_resource type="Texture2D" uid="uid://dmsd1ndhr0nj7" path="res://Assets/Weapons/RevolverWeapon/ninja_star.png" id="2_0x6tq"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_qsquy"]
 radius = 2.0
@@ -47,11 +47,11 @@ _data = {
 [node name="NinjaStarAttack" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
 z_index = 1
 script = ExtResource("1_jliw7")
-sprite = NodePath("Sprite2D")
-area = NodePath("Area2D")
 speed = 200
 damage = 15
 lifetime = 1.5
+sprite = NodePath("Sprite2D")
+area = NodePath("Area2D")
 
 [node name="Area2D" type="Area2D" parent="."]
 z_index = 1

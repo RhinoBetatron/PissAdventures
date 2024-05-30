@@ -13,7 +13,7 @@ var initial_wave: bool = true
 var wave_score: int = 100
 
 var enemy_wave_placeholders: Array[EnemyPlaceholder]
-var enemy_wave: Dictionary = EnemyStore.enemies
+var enemy_wave: Dictionary
 
 signal enemy_spawned(enemy: Enemy)
 
@@ -48,6 +48,7 @@ func clean_wave() -> void:
 		if !is_instance_valid(enemy):
 			freed_objects.append(true)
 	if freed_objects.size() == enemy_wave.size():
+		EnemyStore.enemies.clear()
 		enemy_wave.clear()
 		enemy_wave_placeholders.clear()
 	
@@ -63,6 +64,7 @@ func create_enemy_wave() -> void:
 		enemy_wave[enemy] = spawn_positions.get_random_spawn_position_centered()
 		enemy.id = current_wave_score
 		current_wave_score += enemy.score
+	EnemyStore.enemies = enemy_wave
 	wave_score += 20
 
 func create_placeholders() -> void:

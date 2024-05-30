@@ -4,4 +4,4 @@
 
 [node name="MakeMaterialsUnique" type="Node" node_paths=PackedStringArray("items")]
 script = ExtResource("1_nx7vo")
-items = [NodePath("")]
+items = [null]
