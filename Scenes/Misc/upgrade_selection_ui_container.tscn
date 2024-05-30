@@ -1,0 +1,92 @@
+[gd_scene load_steps=9 format=3 uid="uid://cmt3ajdh321pw"]
+
+[ext_resource type="FontFile" uid="uid://csj0cjsokksdy" path="res://Assets/Font/tinypixel.otf" id="1_8ua2t"]
+[ext_resource type="Script" path="res://Scripts/Misc/UpgradeSelectionUIContainer.gd" id="1_ctk71"]
+[ext_resource type="Texture2D" uid="uid://bh1uurk23heqr" path="res://Assets/Upgrades/crit_upgrade.png" id="2_45pel"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_dl2b6"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ccmek"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8b8lu"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_m15m4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0b6tr"]
+
+[node name="UpgradeSelectionUIContainer" type="ColorRect" node_paths=PackedStringArray("sprite", "upgrade_name", "description", "button")]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = -560.0
+offset_bottom = 260.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.203922, 0.203922, 0.203922, 1)
+script = ExtResource("1_ctk71")
+sprite = NodePath("Content/Sprite2D")
+upgrade_name = NodePath("Content/Name")
+description = NodePath("Content/Description")
+button = NodePath("Button")
+
+[node name="Content" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Content"]
+position = Vector2(200, 300)
+scale = Vector2(20, 20)
+texture = ExtResource("2_45pel")
+
+[node name="Description" type="RichTextLabel" parent="Content"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 25.0
+offset_top = -350.0
+offset_right = -25.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_fonts/normal_font = ExtResource("1_8ua2t")
+theme_override_font_sizes/normal_font_size = 28
+text = "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et"
+scroll_active = false
+
+[node name="Name" type="RichTextLabel" parent="Content"]
+custom_minimum_size = Vector2(2.08165e-12, 100)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 25.0
+offset_top = 25.0
+offset_right = -25.0
+offset_bottom = 125.0
+grow_horizontal = 2
+theme_override_fonts/normal_font = ExtResource("1_8ua2t")
+theme_override_fonts/bold_font = ExtResource("1_8ua2t")
+theme_override_font_sizes/normal_font_size = 28
+theme_override_font_sizes/bold_font_size = 0
+text = "LOREM IPSUM DOLOR"
+
+[node name="Button" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_dl2b6")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_ccmek")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_8b8lu")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_m15m4")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_0b6tr")

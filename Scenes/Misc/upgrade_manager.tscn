@@ -1,8 +1,0 @@
-[gd_scene load_steps=3 format=3 uid="uid://b1303awaxofj"]
-
-[ext_resource type="Script" path="res://Scripts/Misc/UpgradeManager.gd" id="1_i1cid"]
-[ext_resource type="PackedScene" uid="uid://dq1hdcah2rmvh" path="res://Scenes/Upgrades/crit_upgrade.tscn" id="2_qo2cg"]
-
-[node name="UpgradeSpawner" type="Node2D"]
-script = ExtResource("1_i1cid")
-upgrades = Array[PackedScene]([ExtResource("2_qo2cg")])
