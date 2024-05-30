@@ -5,10 +5,10 @@ class_name Enemy extends CharacterBody2D
 @export var score: int
 @export var attack_scene: PackedScene
 
-var is_last_enemy_in_wave: bool
-
 @export var attack_cooldown: float = 1.5
 var is_attack_on_cooldown: bool
+
+var id: int
 
 enum SpriteDirection {
 	LEFT,

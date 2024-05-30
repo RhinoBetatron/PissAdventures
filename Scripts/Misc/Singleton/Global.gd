@@ -10,3 +10,12 @@ enum WeaponType {
 	PENCIL_GUN = 3,
 	CACTUS_GUN = 4
 }
+
+enum AttackType {
+	REVOLVER_ATTACK = 0,
+	BEE_ATTACK = 1,
+	FISH_ATTACK = 2,
+	FISH_ATTACK_MELEE = 3,
+	PENCIL_ATTACK = 4,
+	CACTUS_ATTACK = 5
+}
