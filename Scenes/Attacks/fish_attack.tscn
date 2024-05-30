@@ -52,7 +52,6 @@ script = ExtResource("1_2vxqv")
 flying_duration = 1.5
 animation_player = NodePath("AnimationPlayer")
 aoe_scene = ExtResource("2_urlfg")
-pierce_count = 1
 speed = 80
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")

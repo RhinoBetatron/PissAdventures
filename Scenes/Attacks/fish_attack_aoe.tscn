@@ -4,11 +4,11 @@
 [ext_resource type="Texture2D" uid="uid://dqa56jkssiu8b" path="res://Assets/Weapons/FishWeapon/FishMeleeAttack.png" id="2_7pd6u"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_mt7cs"]
-radius = 4.0
+radius = 4.5
 
 [node name="FishAttackAoe" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
-z_index = 1
 script = ExtResource("1_ni4g8")
+tick_time = 0.4
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
 damage = 1

@@ -41,11 +41,14 @@ func spawn_attack(stats: PlayerStats) -> void:
 		instantiated_attack.rotation = exit_angle
 		instantiated_attack.rotation += stats.projectile_spread * i
 		instantiated_attack.rotation -= (stats.projectile_spread * (stats.projectile_count - 1)) / 2
-		get_parent().get_parent().add_sibling(instantiated_attack)
 		instantiated_attack.global_position = attack_starting_point
 		instantiated_attack.set_damage(stats.attack_damage)
 		instantiated_attack.set_crit_chance(stats.crit_chance)
 		instantiated_attack.set_crit_modifier(stats.crit_modifier)
+		if instantiated_attack is RangedAttack:
+			instantiated_attack.set_ricochet(stats.has_ricochet)
+			instantiated_attack.set_pierce(stats.pierce_count)
+		get_parent().get_parent().add_sibling(instantiated_attack)
 	await get_tree().create_timer(stats.base_attack_duration *  (1 / attack_speed), false).timeout
 	cooldown.emit(false)
 

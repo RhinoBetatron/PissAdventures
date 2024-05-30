@@ -9,9 +9,9 @@ func get_nearest_enemy_position(position: Vector2) -> Vector2:
 	var result: Vector2
 	for enemy: Node2D in enemies:
 		if is_first_iteration:
-			min = position.distance_squared_to(enemy.position)
+			min = position.distance_squared_to(enemy.global_position)
 			is_first_iteration = false
-		if position.distance_squared_to(enemy.position) < min:
-			min = position.distance_squared_to(enemy.position)
-			result = enemy.position
+		if position.distance_squared_to(enemy.global_position) < min:
+			min = position.distance_squared_to(enemy.global_position)
+			result = enemy.global_position
 	return result
