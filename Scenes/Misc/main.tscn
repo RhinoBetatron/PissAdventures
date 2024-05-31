@@ -1,5 +1,6 @@
 [gd_scene load_steps=20 format=3 uid="uid://bghlv31kslpqb"]
 
+[ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_c8o0w"]
 [ext_resource type="Script" path="res://Scripts/Misc/UpgradeUI.gd" id="1_tdt4q"]
 [ext_resource type="PackedScene" uid="uid://cmt3ajdh321pw" path="res://Scenes/Misc/upgrade_selection_ui_container.tscn" id="2_845kh"]
 [ext_resource type="PackedScene" uid="uid://bjyu17fg43aqe" path="res://Scenes/Entities/player.tscn" id="3_i8fxa"]
@@ -16,20 +17,6 @@
 [ext_resource type="Script" path="res://Scripts/Misc/LevelGenerator.gd" id="17_tagpv"]
 [ext_resource type="Script" path="res://Scenes/Misc/WeaponSpawner.gd" id="19_c8l6v"]
 [ext_resource type="Script" path="res://Scripts/Misc/WeaponManager.gd" id="19_yxvd5"]
-
-[sub_resource type="GDScript" id="GDScript_8itde"]
-script/source = "class_name GameUI extends Control
-
-@export var experience_hook: ExperienceHook
-@export var progress_bar: ProgressBar
-
-func _ready() -> void:
-	progress_bar.global_position.x = 30
-	progress_bar.global_position.y = 40
-
-func _process(_delta: float) -> void:
-	progress_bar.value = experience_hook.get_normalized_exp() 
-"
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rc72u"]
 bg_color = Color(0.231986, 0.661906, 0.767144, 0.219608)
@@ -60,7 +47,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = SubResource("GDScript_8itde")
+script = ExtResource("1_c8o0w")
 experience_hook = NodePath("../../ExperienceHook")
 progress_bar = NodePath("ProgressBar")
 
