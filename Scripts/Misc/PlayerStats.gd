@@ -9,6 +9,8 @@ class_name PlayerStats extends Node
 @export var base_projectile_spread: float = 0.2
 @export var base_pierce_count: int = 0
 @export var base_has_ricochet: bool = false
+@export var base_has_homing: bool = false
+@export var base_homing_distance: float = 40.0
 
 var move_speed: float 
 var attack_duration: float
@@ -19,6 +21,8 @@ var projectile_count: int
 var projectile_spread: float
 var pierce_count: int
 var has_ricochet: bool
+var has_homing: bool
+var homing_distance: float
 
 func _ready() -> void:
 	move_speed = base_move_speed
@@ -30,6 +34,8 @@ func _ready() -> void:
 	projectile_spread = base_projectile_spread
 	pierce_count = base_pierce_count
 	has_ricochet = base_has_ricochet
+	has_homing = base_has_homing
+	homing_distance = base_homing_distance
 	Global.player_stats = self as PlayerStats
 
 func update_move_speed(modifier: float):
@@ -59,3 +65,11 @@ func update_pierce_count(modifier: float):
 func activate_ricochet():
 	if !has_ricochet:
 		has_ricochet = true
+		
+func update_homing(modifier: float):
+	if has_homing:
+		homing_distance += modifier
+	else:
+		has_homing = true
+
+

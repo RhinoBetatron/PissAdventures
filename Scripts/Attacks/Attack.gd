@@ -5,6 +5,7 @@ class_name Attack extends Node2D
 @export var damage: int
 @export var damage_coefficient: float = 1.0
 @export var lifetime: float
+@export var is_player_attack: bool = false
 
 var last_position: Vector2
 var attack_type: Global.AttackType

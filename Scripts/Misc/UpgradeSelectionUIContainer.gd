@@ -28,8 +28,10 @@ func apply_upgrade() -> void:
 			stats.update_projectile_count(data.amount)
 		UpgradeData.UpgradeType.PierceCount:
 			stats.update_pierce_count(data.amount)
-		UpgradeData.UpgradeType.Bounce:
+		UpgradeData.UpgradeType.Ricochet:
 			stats.activate_ricochet()
+		UpgradeData.UpgradeType.Homing:
+			stats.update_homing(data.amount)
 	
 func _on_upgrade_canvas_on_pause() -> void:
 	data = UpgradeStore.get_random_upgrade()

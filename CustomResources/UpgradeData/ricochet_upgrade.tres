@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://db7s2brt4sef4"]
+
+[ext_resource type="Script" path="res://Scripts/Upgrades/UpgradeData.gd" id="1_aa413"]
+[ext_resource type="Texture2D" uid="uid://ddyxptxverau0" path="res://Assets/Upgrades/ricochet_upgrade.png" id="2_rlpva"]
+
+[resource]
+script = ExtResource("1_aa413")
+name = "Ricochet"
+description = "Makes your bullets ricochet off enemies onto the nearest target."
+texture = ExtResource("2_rlpva")
+type = 6
+amount = 1.0

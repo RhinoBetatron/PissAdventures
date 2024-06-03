@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3 uid="uid://nb7egtt1f6mr"]
+
+[ext_resource type="Script" path="res://Scripts/Upgrades/UpgradeData.gd" id="1_oyeeh"]
+[ext_resource type="Texture2D" uid="uid://6tvgcj7mv1iv" path="res://Assets/Upgrades/piercing_upgrade.png" id="2_xsw61"]
+
+[resource]
+script = ExtResource("1_oyeeh")
+name = "Piercing Bullets"
+description = "Makes your attacks pass through 1 enemy per stack of this item."
+texture = ExtResource("2_xsw61")
+type = 5
+amount = 1.0

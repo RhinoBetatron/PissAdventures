@@ -48,10 +48,11 @@ _data = {
 z_index = 1
 script = ExtResource("1_jliw7")
 speed = 200
-damage = 15
-lifetime = 1.5
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
+damage = 15
+lifetime = 1.5
+is_player_attack = true
 
 [node name="Area2D" type="Area2D" parent="."]
 z_index = 1

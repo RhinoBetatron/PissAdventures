@@ -12,6 +12,7 @@ tick_time = 0.4
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
 damage = 1
+is_player_attack = true
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 z_index = 1

@@ -40,7 +40,6 @@ folder_colors={
 "res://Scenes/Components/": "orange",
 "res://Scenes/Entities/": "yellow",
 "res://Scenes/Misc/": "green",
-"res://Scenes/Upgrades/": "teal",
 "res://Scenes/Weapons/": "purple",
 "res://Scripts/Attacks/": "red",
 "res://Scripts/Components/": "orange",

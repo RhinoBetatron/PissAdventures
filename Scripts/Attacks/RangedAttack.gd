@@ -24,7 +24,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	super(delta)
 	calculate_sprite_direction()
-	if is_homing && target != null:
+	if is_homing && target != null && is_player_attack:
 		home(delta)
 	else:
 		set_homing_enemy()
@@ -45,10 +45,13 @@ func set_homing_enemy() -> void:
 	var distance = EnemyStore.get_nearest_enemy_distance(global_position)
 	if distance < homing_distance && target == null:
 		target = EnemyStore.get_nearest_enemy(global_position) as Enemy
-		if is_instance_valid(target):
-			target._die.connect(set_enemy_null)
+		if is_instance_valid(target) && target != null:
+			if !target.die_no_args.is_connected(set_enemy_null):
+				target.die_no_args.connect(set_enemy_null)
 		else:
 			target = null
+	else:
+		target = null
 
 func set_enemy_null() -> void:
 	target = null

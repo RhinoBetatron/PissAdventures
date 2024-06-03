@@ -16,6 +16,7 @@ area = NodePath("Area2D")
 damage = 1
 damage_coefficient = 0.8
 lifetime = 4.0
+is_player_attack = true
 
 [node name="Area2D" type="Area2D" parent="."]
 z_index = 1

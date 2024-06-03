@@ -13,5 +13,6 @@ enum UpgradeType {
 	CritChance,
 	ProjectileCount,
 	PierceCount,
-	Bounce
+	Ricochet,
+	Homing,
 }

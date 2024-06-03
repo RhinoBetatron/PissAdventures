@@ -5,7 +5,11 @@ var upgrades: Array[UpgradeData] = [
 	load("res://CustomResources/UpgradeData/attack_damage_upgrade.tres"),
 	load("res://CustomResources/UpgradeData/attack_speed_upgrade.tres"),
 	load("res://CustomResources/UpgradeData/crit_chance_upgrade.tres"),
-	load("res://CustomResources/UpgradeData/projectile_count_upgrade.tres")
+	load("res://CustomResources/UpgradeData/projectile_count_upgrade.tres"),
+	load("res://CustomResources/UpgradeData/piercing_upgrade.tres"),
+	load("res://CustomResources/UpgradeData/ricochet_upgrade.tres"),
+	load("res://CustomResources/UpgradeData/homing_upgrade.tres"),
+	load("res://CustomResources/UpgradeData/move_speed_upgrade.tres")
 ]
 
 func get_random_upgrade() -> UpgradeData:
@@ -14,4 +18,5 @@ func get_random_upgrade() -> UpgradeData:
 		index = 0
 	var result = upgrades[index]
 	index += 1
+	print(index)
 	return result
