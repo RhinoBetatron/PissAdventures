@@ -10,7 +10,7 @@ var is_spawn_cooldown: bool = false
 var is_spawn_enabled: bool = false
 
 var initial_wave: bool = true
-var wave_score: int = 100
+var wave_score: int = 10
 
 var enemy_wave_placeholders: Array[EnemyPlaceholder]
 var enemy_wave: Dictionary

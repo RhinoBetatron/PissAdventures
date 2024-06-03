@@ -4,7 +4,6 @@ class_name FishAttack extends RangedAttack
 @export var animation_player: AnimationPlayer
 @export var aoe_scene: PackedScene
 
-var last_position: Vector2
 var is_static: bool = false
 var aoe_spawned: bool = false
 var child_damage_coefficient: float = 5.0
@@ -15,7 +14,6 @@ func _physics_process(delta: float) -> void:
 	if !is_static:
 		flip_sprite()
 		move_projectile(delta)
-
 
 func check_wall_collision() -> void:
 	var colliding_bodies = area.get_overlapping_bodies()

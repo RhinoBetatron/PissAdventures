@@ -150,7 +150,6 @@ position_smoothing_enabled = true
 
 [node name="PlayerStats" type="Node" parent="."]
 script = ExtResource("6_i33jf")
-base_has_ricochet = true
 
 [node name="EnemySpawner" parent="." node_paths=PackedStringArray("spawn_positions") instance=ExtResource("4_ku55n")]
 spawn_cooldown = 3

@@ -6,6 +6,7 @@ class_name Attack extends Node2D
 @export var damage_coefficient: float = 1.0
 @export var lifetime: float
 
+var last_position: Vector2
 var attack_type: Global.AttackType
 
 enum SpriteDirection {
@@ -20,6 +21,7 @@ var crit_chance: float
 var crit_modifier: float
 
 func _ready() -> void:
+	last_position = global_position
 	if lifetime != -1.0:
 		await get_tree().create_timer(lifetime).timeout
 		queue_free()
