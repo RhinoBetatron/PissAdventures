@@ -13,7 +13,7 @@ var weapons: Dictionary = {
 signal is_picking_up(value: bool)
 
 func _ready() -> void:
-	assign_weapon(Global.WeaponType.FISH_GUN)
+	assign_weapon(Global.WeaponType.BEE_GUN)
 	
 func assign_weapon(weapon_type: int):
 	is_picking_up.emit(true)

@@ -10,10 +10,10 @@ radius = 5.09902
 scale = Vector2(0.5, 0.5)
 script = ExtResource("1_drald")
 speed = 60
-sprite = NodePath("Sprite2D")
-area = NodePath("Area2D")
 damage = 5
 lifetime = 2.0
+sprite = NodePath("Sprite2D")
+area = NodePath("Area2D")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2_0oxuu")

@@ -52,10 +52,11 @@ radius = 42.0
 z_index = 1
 script = ExtResource("1_iwb8g")
 speed = 70
-sprite = NodePath("Sprite2D")
-area = NodePath("Area2D")
+is_homing = true
 damage = 15
 lifetime = 20.0
+sprite = NodePath("Sprite2D")
+area = NodePath("Area2D")
 
 [node name="Area2D" type="Area2D" parent="."]
 z_index = 1

@@ -92,7 +92,7 @@ collision_layer = 4
 motion_mode = 1
 script = ExtResource("1_ymgfe")
 sprite = NodePath("BodySprite")
-experience = 45
+experience = 25
 score = 5
 
 [node name="BodySprite" type="Sprite2D" parent="."]
