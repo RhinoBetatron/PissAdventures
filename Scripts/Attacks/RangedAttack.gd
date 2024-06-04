@@ -29,7 +29,6 @@ func _ready() -> void:
 		pierce_count += 1
 
 func _physics_process(delta: float) -> void:
-	print(directional_speed)
 	check_for_wall_collision(delta)
 	calculate_sprite_direction()
 	if is_homing && target != null && is_player_attack:
@@ -46,7 +45,7 @@ func check_for_wall_collision(delta: float) -> void:
 				queue_free()
 			else:
 				if !ray_data.is_empty():
-					directional_speed = directional_speed * ray_data["normal"]
+					directional_speed = directional_speed.bounce(ray_data["normal"])
 					ricochet_count -= 1
 
 func inflict(area: Area2D) -> void:

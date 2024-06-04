@@ -72,9 +72,9 @@ func play_movement_animation() -> void:
 		$BodyAnimator.stop()
 	
 func check_attack_input(event: InputEvent) -> void:
-	if	event.is_action_pressed("piss"):
+	if	event.is_action_pressed("attack"):
 		is_attacking = true
-	if	event.is_action_released("piss"):
+	if	event.is_action_released("attack"):
 		is_attacking = false
 
 func die() -> void:

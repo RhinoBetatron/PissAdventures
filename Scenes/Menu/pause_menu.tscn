@@ -1,4 +1,10 @@
-[gd_scene format=3 uid="uid://d0tumf2cupe1q"]
+[gd_scene load_steps=3 format=3 uid="uid://d0tumf2cupe1q"]
+
+[ext_resource type="FontFile" uid="uid://csj0cjsokksdy" path="res://Assets/Font/tinypixel.otf" id="1_ha0w4"]
+
+[sub_resource type="Theme" id="Theme_071yh"]
+default_font = ExtResource("1_ha0w4")
+default_font_size = 98
 
 [node name="PauseMenu" type="Control"]
 layout_mode = 3
@@ -7,3 +13,31 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 1.0
+offset_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0509804, 0.0470588, 0.160784, 0.384314)
+
+[node name="PlayButton" type="Button" parent="."]
+offset_left = 660.0
+offset_top = 400.0
+offset_right = 1260.0
+offset_bottom = 520.0
+theme = SubResource("Theme_071yh")
+text = "Resume"
+
+[node name="QuitButton" type="Button" parent="."]
+offset_left = 660.0
+offset_top = 600.0
+offset_right = 1260.0
+offset_bottom = 720.0
+theme = SubResource("Theme_071yh")
+text = "Quit
+"

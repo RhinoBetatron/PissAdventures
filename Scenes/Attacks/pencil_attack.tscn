@@ -49,6 +49,7 @@ z_index = 1
 script = ExtResource("1_epewt")
 speed = 80
 is_ricochet = true
+ricochet_count = 3
 sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
 damage = 1
