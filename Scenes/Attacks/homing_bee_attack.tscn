@@ -1,11 +1,7 @@
-[gd_scene load_steps=8 format=3 uid="uid://baqpsea42ek3"]
+[gd_scene load_steps=6 format=3 uid="uid://baqpsea42ek3"]
 
 [ext_resource type="Script" path="res://Scripts/Attacks/HomingBeeAttack.gd" id="1_iwb8g"]
 [ext_resource type="Texture2D" uid="uid://wilx88smehtf" path="res://Assets/Weapons/BeeWeapon/Bee.png" id="2_ie3tp"]
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_8h2rq"]
-radius = 2.0
-height = 6.0
 
 [sub_resource type="Animation" id="Animation_e75tp"]
 length = 0.001
@@ -45,28 +41,16 @@ _data = {
 "move": SubResource("Animation_431mp")
 }
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_h25be"]
-radius = 42.0
-
-[node name="HomingBeeAttack" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
+[node name="HomingBeeAttack" type="Node2D" node_paths=PackedStringArray("ray", "sprite")]
 z_index = 1
 script = ExtResource("1_iwb8g")
 speed = 70
 is_homing = true
+ray = NodePath("RayCast2D")
 sprite = NodePath("Sprite2D")
-area = NodePath("Area2D")
 damage = 15
 lifetime = 20.0
 is_player_attack = true
-
-[node name="Area2D" type="Area2D" parent="."]
-z_index = 1
-collision_layer = 32
-collision_mask = 5
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
-rotation = 1.5708
-shape = SubResource("CapsuleShape2D_8h2rq")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 position = Vector2(0, -1)
@@ -81,11 +65,6 @@ libraries = {
 }
 autoplay = "move"
 
-[node name="HomingArea" type="Area2D" parent="."]
-collision_layer = 32
-collision_mask = 4
-
-[node name="HomingShape" type="CollisionShape2D" parent="HomingArea"]
-shape = SubResource("CircleShape2D_h25be")
-
-[connection signal="area_entered" from="HomingArea" to="." method="_on_homing_area_area_entered"]
+[node name="RayCast2D" type="RayCast2D" parent="."]
+collision_mask = 5
+collide_with_areas = true

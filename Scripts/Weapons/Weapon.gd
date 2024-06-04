@@ -9,8 +9,6 @@ class_name Weapon extends Node2D
 @export var attack_speed: float = 1.0
 var is_attacking: bool
 
-var ray_data: Dictionary
-
 signal cooldown(value: bool)
 
 func _ready() -> void:
@@ -24,12 +22,6 @@ func _process(_delta: float) -> void:
 			animation_player.play("attack")
 		else:
 			animation_player.stop()
-
-func _physics_process(delta: float) -> void:
-	var space_state = get_world_2d().direct_space_state
-	var query = PhysicsRayQueryParameters2D.create(global_position, get_global_mouse_position())
-	ray_data = space_state.intersect_ray(query)
-	print(ray_data)
 
 func flip_weapon() -> void:
 	if global_position.x > get_global_mouse_position().x:
@@ -54,9 +46,10 @@ func spawn_attack(stats: PlayerStats) -> void:
 		instantiated_attack.set_crit_chance(stats.crit_chance)
 		instantiated_attack.set_crit_modifier(stats.crit_modifier)
 		if instantiated_attack is RangedAttack:
-			instantiated_attack.set_ricochet(stats.has_ricochet)
-			instantiated_attack.set_pierce(stats.pierce_count)
-			instantiated_attack.ray_data = ray_data
+			if stats.has_ricochet:
+				instantiated_attack.set_is_ricochet()
+			instantiated_attack.update_ricochet_count(stats.has_ricochet)
+			instantiated_attack.update_pierce_count(stats.pierce_count)
 		get_parent().get_parent().add_sibling(instantiated_attack)
 	await get_tree().create_timer(stats.base_attack_duration *  (1 / attack_speed), false).timeout
 	cooldown.emit(false)

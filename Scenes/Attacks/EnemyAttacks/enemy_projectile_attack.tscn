@@ -1,26 +1,20 @@
-[gd_scene load_steps=4 format=3 uid="uid://b2r2xsjyqtm8n"]
+[gd_scene load_steps=3 format=3 uid="uid://b2r2xsjyqtm8n"]
 
 [ext_resource type="Script" path="res://Scripts/Weapons/EnemyAttacks/EnemyProjectileAttack.gd" id="1_drald"]
 [ext_resource type="Texture2D" uid="uid://dovawwd52pf7e" path="res://Assets/Entities/Enemies/eye-bat-projectile.png" id="2_0oxuu"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_jm56d"]
-radius = 5.09902
-
-[node name="EnemyProjectileAttack" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
+[node name="EnemyProjectileAttack" type="Node2D" node_paths=PackedStringArray("ray", "sprite")]
 scale = Vector2(0.5, 0.5)
 script = ExtResource("1_drald")
 speed = 60
+ray = NodePath("RayCast2D")
+sprite = NodePath("Sprite2D")
 damage = 5
 lifetime = 2.0
-sprite = NodePath("Sprite2D")
-area = NodePath("Area2D")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2_0oxuu")
 
-[node name="Area2D" type="Area2D" parent="."]
-collision_layer = 32
+[node name="RayCast2D" type="RayCast2D" parent="."]
 collision_mask = 3
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
-shape = SubResource("CircleShape2D_jm56d")
+collide_with_areas = true

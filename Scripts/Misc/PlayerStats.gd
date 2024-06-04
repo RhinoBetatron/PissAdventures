@@ -66,10 +66,7 @@ func update_pierce_count(modifier: float):
 	pierce_count += roundi(modifier)
 
 func update_ricochet_count(modifier: float):
-	if has_ricochet:
-		ricochet_count += roundi(modifier)
-	else:
-		has_ricochet = true
+	ricochet_count += roundi(modifier)
 		
 func update_homing(modifier: float):
 	if has_homing:
