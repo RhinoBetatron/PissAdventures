@@ -1,0 +1,65 @@
+[gd_scene load_steps=6 format=3 uid="uid://q1ysoj46pwbn"]
+
+[ext_resource type="FontFile" uid="uid://csj0cjsokksdy" path="res://Assets/Font/tinypixel.otf" id="1_ihbjp"]
+[ext_resource type="Script" path="res://Scripts/Menu/MainMenu.gd" id="1_o2eyl"]
+[ext_resource type="Texture2D" uid="uid://dykno4krkrinu" path="res://Assets/Entities/Player/Player.png" id="2_cf0ow"]
+
+[sub_resource type="Theme" id="Theme_1v8yh"]
+default_font = ExtResource("1_ihbjp")
+default_font_size = 98
+
+[sub_resource type="Theme" id="Theme_bxabr"]
+default_font = ExtResource("1_ihbjp")
+default_font_size = 98
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_o2eyl")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0605, 0.056142, 0.181845, 1)
+
+[node name="RichTextLabel" type="RichTextLabel" parent="."]
+layout_mode = 0
+offset_left = 480.0
+offset_top = 100.0
+offset_right = 1440.0
+offset_bottom = 260.0
+theme = SubResource("Theme_1v8yh")
+bbcode_enabled = true
+text = "[center]UNTITLED GAME[/center]"
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(1280, 920)
+scale = Vector2(20, 20)
+texture = ExtResource("2_cf0ow")
+
+[node name="PlayButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 660.0
+offset_top = 400.0
+offset_right = 1260.0
+offset_bottom = 520.0
+theme = SubResource("Theme_bxabr")
+text = "Play"
+
+[node name="QuitButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 660.0
+offset_top = 600.0
+offset_right = 1260.0
+offset_bottom = 720.0
+theme = SubResource("Theme_bxabr")
+text = "Quit
+"

@@ -27,12 +27,6 @@ func _ready() -> void:
 		await get_tree().create_timer(lifetime).timeout
 		queue_free()
 
-func _physics_process(_delta: float) -> void:
-	var colliding_bodies = area.get_overlapping_bodies()
-	for body in colliding_bodies:
-		if body is TileMap:
-			queue_free()
-
 func set_crit_chance(_crit_chance: float) -> void:
 	crit_chance = _crit_chance
 

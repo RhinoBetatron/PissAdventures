@@ -29,7 +29,7 @@ func apply_upgrade() -> void:
 		UpgradeData.UpgradeType.PierceCount:
 			stats.update_pierce_count(data.amount)
 		UpgradeData.UpgradeType.Ricochet:
-			stats.activate_ricochet()
+			stats.update_ricochet_count(data.amount)
 		UpgradeData.UpgradeType.Homing:
 			stats.update_homing(data.amount)
 	

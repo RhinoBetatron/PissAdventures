@@ -9,6 +9,8 @@ class_name Weapon extends Node2D
 @export var attack_speed: float = 1.0
 var is_attacking: bool
 
+var ray_data: Dictionary
+
 signal cooldown(value: bool)
 
 func _ready() -> void:
@@ -22,6 +24,12 @@ func _process(_delta: float) -> void:
 			animation_player.play("attack")
 		else:
 			animation_player.stop()
+
+func _physics_process(delta: float) -> void:
+	var space_state = get_world_2d().direct_space_state
+	var query = PhysicsRayQueryParameters2D.create(global_position, get_global_mouse_position())
+	ray_data = space_state.intersect_ray(query)
+	print(ray_data)
 
 func flip_weapon() -> void:
 	if global_position.x > get_global_mouse_position().x:
@@ -48,14 +56,15 @@ func spawn_attack(stats: PlayerStats) -> void:
 		if instantiated_attack is RangedAttack:
 			instantiated_attack.set_ricochet(stats.has_ricochet)
 			instantiated_attack.set_pierce(stats.pierce_count)
+			instantiated_attack.ray_data = ray_data
 		get_parent().get_parent().add_sibling(instantiated_attack)
 	await get_tree().create_timer(stats.base_attack_duration *  (1 / attack_speed), false).timeout
 	cooldown.emit(false)
 
 func _input(event: InputEvent) -> void:
-	if	event.is_action_pressed("piss"):
+	if	event.is_action_pressed("attack"):
 		is_attacking = true
-	if	event.is_action_released("piss"):
+	if	event.is_action_released("attack"):
 		is_attacking = false
 
 func animate_attack() -> void:

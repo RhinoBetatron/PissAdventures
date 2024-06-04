@@ -18,5 +18,4 @@ func get_random_upgrade() -> UpgradeData:
 		index = 0
 	var result = upgrades[index]
 	index += 1
-	print(index)
 	return result
