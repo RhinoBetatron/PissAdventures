@@ -24,5 +24,5 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	line.scale.x -= 10.0 * delta
 	line.scale.x = max(line.scale.x, 0.0)
-	if line.scale.x == 0.0:
+	if abs(line.scale.x) <= 0.05:
 		queue_free()

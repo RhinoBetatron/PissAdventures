@@ -1,6 +1,7 @@
 class_name RangedAttack extends Attack
 
 @export var speed: int
+@export var is_sticky: bool = false
 var directional_speed: Vector2
 
 @export var is_ricochet: bool = false
@@ -18,6 +19,8 @@ var acceleration: Vector2 = Vector2.ZERO
 var target: Enemy = null
 
 var projectile_count: int = 1
+
+signal wall_hit
 
 func _ready() -> void:
 	velocity = transform.x * speed
@@ -40,6 +43,8 @@ func check_for_collision(delta: float) -> void:
 		ray.target_position = Vector2.RIGHT * speed * delta * 2
 		if ray.is_colliding():
 			if ray.get_collider() is TileMap:
+				if is_sticky:
+					wall_hit.emit()
 				if ricochet_count > 0:
 					directional_speed = directional_speed.bounce(ray.get_collision_normal())
 					ricochet_count -= 1

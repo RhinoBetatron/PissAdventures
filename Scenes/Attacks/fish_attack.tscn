@@ -101,7 +101,7 @@ _data = {
 "flap": SubResource("Animation_yjehp")
 }
 
-[node name="FishAttack" type="Node2D" node_paths=PackedStringArray("animation_player", "fish_sprite", "sprite", "area")]
+[node name="FishAttack" type="Node2D" node_paths=PackedStringArray("animation_player", "fish_sprite", "ray", "sprite")]
 z_index = 1
 script = ExtResource("1_2vxqv")
 flying_duration = 0.3
@@ -109,8 +109,9 @@ animation_player = NodePath("AnimationPlayer")
 aoe_scene = ExtResource("2_urlfg")
 fish_sprite = NodePath("Fish")
 speed = 200
+is_sticky = true
+ray = NodePath("RayCast2D")
 sprite = NodePath("Fish")
-area = NodePath("Area2D")
 damage = 20
 lifetime = -1.0
 is_player_attack = true
@@ -148,3 +149,7 @@ libraries = {
 }
 autoplay = "RESET"
 speed_scale = 3.0
+
+[node name="RayCast2D" type="RayCast2D" parent="."]
+collision_mask = 5
+collide_with_areas = true
