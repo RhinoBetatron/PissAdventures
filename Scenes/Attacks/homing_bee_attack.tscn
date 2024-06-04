@@ -41,11 +41,12 @@ _data = {
 "move": SubResource("Animation_431mp")
 }
 
-[node name="HomingBeeAttack" type="Node2D" node_paths=PackedStringArray("sprite")]
+[node name="HomingBeeAttack" type="Node2D" node_paths=PackedStringArray("ray", "sprite")]
 z_index = 1
 script = ExtResource("1_iwb8g")
 speed = 70
 is_homing = true
+ray = NodePath("RayCast2D")
 sprite = NodePath("Sprite2D")
 damage = 15
 lifetime = 20.0

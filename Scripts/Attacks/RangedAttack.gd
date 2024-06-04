@@ -36,19 +36,20 @@ func _physics_process(delta: float) -> void:
 		move_projectile(delta) 
 
 func check_for_collision(delta: float) -> void:
-	ray.target_position = Vector2.RIGHT * speed * delta * 2
-	if ray.is_colliding():
-		if ray.get_collider() is TileMap:
-			if ricochet_count > 0:
-				directional_speed = directional_speed.bounce(ray.get_collision_normal())
-				ricochet_count -= 1
-			else:
-				queue_free()
-		if ray.get_collider() is Area2D:
-			if ricochet_count > 0:
-				directional_speed = directional_speed.bounce(ray.get_collision_normal())
-				ricochet_count -= 1
-			inflict(ray.get_collider())
+	if ray != null:
+		ray.target_position = Vector2.RIGHT * speed * delta * 2
+		if ray.is_colliding():
+			if ray.get_collider() is TileMap:
+				if ricochet_count > 0:
+					directional_speed = directional_speed.bounce(ray.get_collision_normal())
+					ricochet_count -= 1
+				else:
+					queue_free()
+			if ray.get_collider() is Area2D:
+				if ricochet_count > 0:
+					directional_speed = directional_speed.bounce(ray.get_collision_normal())
+					ricochet_count -= 1
+				inflict(ray.get_collider())
 
 func inflict(area: Area2D) -> void:
 	if area is HitboxComponent:

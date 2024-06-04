@@ -3,11 +3,12 @@
 [ext_resource type="Script" path="res://Scripts/Attacks/CactusAttack.gd" id="1_64n8n"]
 [ext_resource type="Texture2D" uid="uid://b3cxfmf4erg26" path="res://Assets/Weapons/CactusGun/CactusAttack.png" id="2_1jh1m"]
 
-[node name="CactusAttack" type="Node2D" node_paths=PackedStringArray("sprite")]
+[node name="CactusAttack" type="Node2D" node_paths=PackedStringArray("ray", "sprite")]
 z_index = 1
 position = Vector2(1, 2.08165e-12)
 script = ExtResource("1_64n8n")
 speed = 200
+ray = NodePath("RayCast2D")
 sprite = NodePath("Sprite2D")
 damage = 1
 damage_coefficient = 0.8

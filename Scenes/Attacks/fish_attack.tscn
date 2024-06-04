@@ -42,13 +42,14 @@ _data = {
 "flap": SubResource("Animation_yjehp")
 }
 
-[node name="FishAttack" type="Node2D" node_paths=PackedStringArray("animation_player", "sprite")]
+[node name="FishAttack" type="Node2D" node_paths=PackedStringArray("animation_player", "ray", "sprite")]
 z_index = 1
 script = ExtResource("1_2vxqv")
 flying_duration = 1.5
 animation_player = NodePath("AnimationPlayer")
 aoe_scene = ExtResource("2_urlfg")
 speed = 80
+ray = NodePath("RayCast2D")
 sprite = NodePath("Sprite2D")
 damage = 20
 lifetime = 5.0
