@@ -1,0 +1,23 @@
+[gd_scene load_steps=2 format=3 uid="uid://bs5slfp13qf6a"]
+
+[ext_resource type="Script" path="res://Scripts/Attacks/HitScanAttack.gd" id="1_vks42"]
+
+[node name="Sniper Attack" type="Node2D" node_paths=PackedStringArray("ray", "line", "sprite")]
+script = ExtResource("1_vks42")
+ray = NodePath("RayCast2D")
+line = NodePath("Line2D")
+sprite = NodePath("Sprite2D")
+damage = 100
+damage_coefficient = 10.0
+lifetime = -1.0
+is_player_attack = true
+
+[node name="RayCast2D" type="RayCast2D" parent="."]
+target_position = Vector2(1000, 0)
+collision_mask = 5
+
+[node name="Line2D" type="Line2D" parent="."]
+points = PackedVector2Array(0, 0, 1000, 0)
+width = 1.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]

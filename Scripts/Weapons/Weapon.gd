@@ -25,9 +25,9 @@ func _process(_delta: float) -> void:
 
 func flip_weapon() -> void:
 	if global_position.x > get_global_mouse_position().x:
-		sprite.flip_v = true
+		sprite.scale.y = -1.0
 	else:
-		sprite.flip_v = false
+		sprite.scale.y = 1.0
 
 func spawn_attack(stats: PlayerStats) -> void:
 	if !is_continuous_animation:
