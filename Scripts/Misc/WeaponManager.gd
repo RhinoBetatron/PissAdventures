@@ -5,7 +5,8 @@ var weapons: Dictionary = {
 	Global.WeaponType.BEE_GUN: preload("res://Scenes/Weapons/BeeWeapon/bee_weapon.tscn") as PackedScene,
 	Global.WeaponType.FISH_GUN: preload("res://Scenes/Weapons/FishWeapon/fish_weapon.tscn") as PackedScene,
 	Global.WeaponType.PENCIL_GUN: preload("res://Scenes/Weapons/PencilWeapon/pencil_weapon.tscn") as PackedScene,
-	Global.WeaponType.CACTUS_GUN: preload("res://Scenes/Weapons/CactusWeapon/cactus_weapon.tscn") as PackedScene
+	Global.WeaponType.CACTUS_GUN: preload("res://Scenes/Weapons/CactusWeapon/cactus_weapon.tscn") as PackedScene,
+	Global.WeaponType.SNIPER_GUN: preload("res://Scenes/Weapons/SniperWeapon/sniper_weapon.tscn") as PackedScene,
 	}
 
 @export var player: Player

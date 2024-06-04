@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://cbr3qatxj7ja5"]
 
 [ext_resource type="Script" path="res://Scripts/Weapons/RevolverWeapon/RevolverWeaponPickup.gd" id="1_l3f8r"]
-[ext_resource type="Texture2D" uid="uid://dwx8ujos11r76" path="res://Assets/Weapons/RevolverWeapon/Revolver.png" id="2_wq57h"]
+[ext_resource type="Texture2D" uid="uid://b108odi4c5oeg" path="res://Assets/Weapons/RevolverWeapon/Revolver.png" id="2_wq57h"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ljje0"]
 radius = 6.0
