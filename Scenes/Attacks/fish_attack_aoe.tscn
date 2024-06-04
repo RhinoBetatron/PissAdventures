@@ -1,16 +1,13 @@
-[gd_scene load_steps=4 format=3 uid="uid://0l0mcwywmhg2"]
+[gd_scene load_steps=3 format=3 uid="uid://0l0mcwywmhg2"]
 
 [ext_resource type="Script" path="res://Scripts/Attacks/FishAttackAoe.gd" id="1_ni4g8"]
 [ext_resource type="Texture2D" uid="uid://dqa56jkssiu8b" path="res://Assets/Weapons/FishWeapon/FishMeleeAttack.png" id="2_7pd6u"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_mt7cs"]
-radius = 4.5
-
-[node name="FishAttackAoe" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
+[node name="FishAttackAoe" type="Node2D" node_paths=PackedStringArray("area", "sprite")]
 script = ExtResource("1_ni4g8")
 tick_time = 0.4
+area = NodePath("")
 sprite = NodePath("Sprite2D")
-area = NodePath("Area2D")
 damage = 1
 is_player_attack = true
 
@@ -18,11 +15,6 @@ is_player_attack = true
 z_index = 1
 texture = ExtResource("2_7pd6u")
 
-[node name="Area2D" type="Area2D" parent="."]
-z_index = 1
-scale = Vector2(2, 2)
-collision_layer = 32
-collision_mask = 4
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
-shape = SubResource("CircleShape2D_mt7cs")
+[node name="RayCast2D" type="RayCast2D" parent="."]
+collision_mask = 5
+collide_with_areas = true

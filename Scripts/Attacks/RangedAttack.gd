@@ -11,6 +11,7 @@ var directional_speed: Vector2
 @export var is_homing: bool = false
 @export var homing_force: float = 200.0
 @export var homing_distance: float = 60.0
+@export var ray: RayCast2D
 
 var velocity: Vector2 = Vector2.ZERO
 var acceleration: Vector2 = Vector2.ZERO
@@ -18,18 +19,15 @@ var target: Enemy = null
 
 var projectile_count: int = 1
 
-var ray_data: Dictionary
-
 func _ready() -> void:
-	super()
 	velocity = transform.x * speed
-	area.area_entered.connect(inflict)
 	directional_speed = Vector2.RIGHT.rotated(global_rotation) * speed
 	if is_ricochet:
 		pierce_count += 1
+	super()
 
 func _physics_process(delta: float) -> void:
-	check_for_wall_collision(delta)
+	check_for_collision(delta)
 	calculate_sprite_direction()
 	if is_homing && target != null && is_player_attack:
 		home(delta)
@@ -37,27 +35,29 @@ func _physics_process(delta: float) -> void:
 		set_homing_enemy()
 		move_projectile(delta) 
 
-func check_for_wall_collision(delta: float) -> void:
-	var colliding_bodies = area.get_overlapping_bodies()
-	for body in colliding_bodies:
-		if body is TileMap:
-			if ricochet_count == 0:
-				queue_free()
+func check_for_collision(delta: float) -> void:
+	ray.target_position = Vector2.RIGHT * speed * delta * 2
+	if ray.is_colliding():
+		if ray.get_collider() is TileMap:
+			if ricochet_count > 0:
+				directional_speed = directional_speed.bounce(ray.get_collision_normal())
+				ricochet_count -= 1
 			else:
-				if !ray_data.is_empty():
-					directional_speed = directional_speed.bounce(ray_data["normal"])
-					ricochet_count -= 1
+				queue_free()
+		if ray.get_collider() is Area2D:
+			if ricochet_count > 0:
+				directional_speed = directional_speed.bounce(ray.get_collision_normal())
+				ricochet_count -= 1
+			inflict(ray.get_collider())
 
 func inflict(area: Area2D) -> void:
 	if area is HitboxComponent:
 		area.take_damage(self)
-		if is_ricochet:
-			var distance = EnemyStore.get_nearest_enemy_position(global_position) - global_position
-			global_rotation = distance.angle()
-		if pierce_count <= 0:
-			queue_free()
 		if pierce_count > 0:
 			pierce_count -= 1
+		else:
+			queue_free()
+		
 	
 func set_homing_enemy() -> void:
 	var distance = EnemyStore.get_nearest_enemy_distance(global_position)
@@ -82,7 +82,7 @@ func home(delta: float) -> void:
 		velocity += acceleration * delta
 		velocity = velocity.clamp(velocity, Vector2(speed, speed))
 		rotation = velocity.angle()
-		position += velocity * delta
+		global_position += velocity * delta
 	
 func calculate_sprite_direction() -> void:
 	sprite_direction = get_sprite_direction(last_position - global_position)
@@ -92,8 +92,20 @@ func calculate_sprite_direction() -> void:
 func move_projectile(delta: float) -> void:
 	global_position += directional_speed * delta
 
-func set_pierce(_pierce_count: int) -> void:
+func update_pierce_count(_pierce_count: int) -> void:
 	pierce_count += _pierce_count
 
-func set_ricochet(_is_ricochet: bool) -> void:
-	is_ricochet = _is_ricochet
+func set_is_ricochet() -> void:
+	is_ricochet = true
+
+func update_ricochet_count(modifier: float):
+	if is_ricochet:
+		ricochet_count += roundi(modifier)
+	else:
+		is_ricochet = true
+		
+func update_homing(modifier: float):
+	if is_homing:
+		homing_distance += modifier
+	else:
+		is_homing = true

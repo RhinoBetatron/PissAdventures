@@ -1,4 +1,4 @@
-class_name AoeAttack extends Attack
+class_name AoeAttack extends AreaAttack
 
 @export var tick_time: float = 0.2
 

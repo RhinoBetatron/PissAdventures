@@ -10,16 +10,9 @@ var child_damage_coefficient: float = 5.0
 
 func _physics_process(delta: float) -> void:
 	lock_position()
-	check_wall_collision()
 	if !is_static:
 		flip_sprite()
 		move_projectile(delta)
-
-func check_wall_collision() -> void:
-	var colliding_bodies = area.get_overlapping_bodies()
-	for body in colliding_bodies:
-		if body is TileMap:
-			is_static = true
 
 func flip_sprite() -> void:
 	sprite_direction = get_sprite_direction(last_position - global_position)
