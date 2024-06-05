@@ -1,1 +1,1 @@
-class_name HomingBeeAttack extends RangedAttack
+class_name HomingBeeAttack extends ProjectileAttack

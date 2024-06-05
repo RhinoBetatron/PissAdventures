@@ -1,4 +1,4 @@
-class_name CactusAttack extends RangedAttack
+class_name CactusAttack extends ProjectileAttack
 
 var cactus_chance: float = 0.05
 var cactus_damage: int = 50

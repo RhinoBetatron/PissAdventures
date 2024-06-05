@@ -50,20 +50,7 @@ func remove_floor_filter(coordinate: Vector2i):
 	return !walker_paths.has(coordinate)
 
 func post_processing() -> void:
-	remove_islands()
-	set_minimum_floor_path()
 	fill_wall_coordinates()
-
-func remove_islands() -> void:
-	var buffer: Array[Vector2i]
-	for coords in filling_coordinates:
-		if walker_paths.has(coords + Vector2i.DOWN):
-			if walker_paths.has(coords + Vector2i.UP):
-				buffer.append(coords)
-	walker_paths.append_array(buffer)
-	for coords in buffer:
-		if filling_coordinates.has(coords):
-			filling_coordinates.erase(coords)
 
 func fill_wall_coordinates() -> void:
 	var buffer: Array[Vector2i]

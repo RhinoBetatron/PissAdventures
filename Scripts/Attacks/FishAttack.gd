@@ -1,4 +1,4 @@
-class_name FishAttack extends RangedAttack
+class_name FishAttack extends ProjectileAttack
 
 @export var flying_duration: float
 @export var animation_player: AnimationPlayer
