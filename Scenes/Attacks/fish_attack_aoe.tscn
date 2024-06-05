@@ -24,6 +24,33 @@ gradient = SubResource("Gradient_xjpvc")
 width = 128
 height = 128
 
+[sub_resource type="Animation" id="Animation_01vny"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("BackBufferCopy/Sprite2D2:material:shader_parameter/size")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Area2D:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(2, 2)]
+}
+
 [sub_resource type="Animation" id="Animation_uqui1"]
 resource_name = "trigger"
 length = 5.0
@@ -66,44 +93,17 @@ tracks/2/keys = {
 }]
 }
 
-[sub_resource type="Animation" id="Animation_01vny"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("BackBufferCopy/Sprite2D2:material:shader_parameter/size")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [0.0]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Area2D:scale")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector2(2, 2)]
-}
-
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_ysh6k"]
 _data = {
 "RESET": SubResource("Animation_01vny"),
 "trigger": SubResource("Animation_uqui1")
 }
 
-[node name="FishAttackAoe" type="Node2D" node_paths=PackedStringArray("sprite", "area")]
+[node name="FishAttackAoe" type="Node2D" node_paths=PackedStringArray("area", "sprite")]
 script = ExtResource("1_ni4g8")
 tick_time = 0.4
-sprite = NodePath("Sprite2D")
 area = NodePath("Area2D")
+sprite = NodePath("Sprite2D")
 damage = 1
 lifetime = -1.0
 is_player_attack = true

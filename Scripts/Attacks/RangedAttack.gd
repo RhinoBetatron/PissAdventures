@@ -45,14 +45,16 @@ func check_for_collision(delta: float) -> void:
 			if ray.get_collider() is TileMap:
 				if is_sticky:
 					wall_hit.emit()
-				if ricochet_count > 0:
+				elif ricochet_count > 0:
 					directional_speed = directional_speed.bounce(ray.get_collision_normal())
+					global_rotation = directional_speed.angle() 
 					ricochet_count -= 1
 				else:
 					queue_free()
 			if ray.get_collider() is Area2D:
 				if ricochet_count > 0:
 					directional_speed = directional_speed.bounce(ray.get_collision_normal())
+					global_rotation = directional_speed.angle()
 					ricochet_count -= 1
 				inflict(ray.get_collider())
 
@@ -63,8 +65,7 @@ func inflict(area: Area2D) -> void:
 			pierce_count -= 1
 		else:
 			queue_free()
-		
-	
+
 func set_homing_enemy() -> void:
 	var distance = EnemyStore.get_nearest_enemy_distance(global_position)
 	if distance < homing_distance && target == null:

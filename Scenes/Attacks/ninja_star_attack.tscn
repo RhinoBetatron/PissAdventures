@@ -44,9 +44,7 @@ _data = {
 [node name="NinjaStarAttack" type="Node2D" node_paths=PackedStringArray("ray", "sprite")]
 z_index = 1
 script = ExtResource("1_jliw7")
-speed = 100
-is_ricochet = true
-ricochet_count = 1
+speed = 90
 ray = NodePath("RayCast2D")
 sprite = NodePath("Sprite2D")
 damage = 15
