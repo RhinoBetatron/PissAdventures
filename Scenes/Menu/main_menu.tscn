@@ -54,7 +54,7 @@ offset_bottom = 520.0
 theme = SubResource("Theme_bxabr")
 text = "Play"
 
-[node name="QuitButton" type="Button" parent="."]
+[node name="ExitButton" type="Button" parent="."]
 layout_mode = 0
 offset_left = 660.0
 offset_top = 600.0
@@ -63,3 +63,6 @@ offset_bottom = 720.0
 theme = SubResource("Theme_bxabr")
 text = "Quit
 "
+
+[connection signal="pressed" from="PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="ExitButton" to="." method="_on_exit_button_pressed"]

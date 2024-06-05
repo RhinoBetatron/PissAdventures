@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="BudgetVampires"
-run/main_scene="res://Scenes/Misc/main.tscn"
+run/main_scene="res://Scenes/Menu/main_menu.tscn"
 config/features=PackedStringArray("4.2", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -21,6 +21,7 @@ Global="*res://Scripts/Misc/Singleton/Global.gd"
 DamageNumbers="*res://Scripts/Misc/Singleton/DamageNumbers.gd"
 EnemyStore="*res://Scripts/Misc/Singleton/EnemyStore.gd"
 UpgradeStore="*res://Scripts/Misc/Singleton/UpgradeStore.gd"
+LoadingManager="*res://Scripts/Misc/Singleton/LoadingManager.gd"
 
 [display]
 
@@ -39,12 +40,13 @@ folder_colors={
 "res://Scenes/Attacks/": "red",
 "res://Scenes/Components/": "orange",
 "res://Scenes/Entities/": "yellow",
+"res://Scenes/Menu/": "pink",
 "res://Scenes/Misc/": "green",
 "res://Scenes/Weapons/": "purple",
 "res://Scripts/Attacks/": "red",
 "res://Scripts/Components/": "orange",
 "res://Scripts/Entities/": "yellow",
-"res://Scripts/Misc/": "green",
+"res://Scripts/Misc/": "pink",
 "res://Scripts/Upgrades/": "teal",
 "res://Scripts/Weapons/": "purple"
 }

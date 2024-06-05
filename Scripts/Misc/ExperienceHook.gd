@@ -17,7 +17,7 @@ var f_exp: float = 0.0
 var real_exp: int = 0
 ## XP needed for level up
 @onready var lvl_up_exp: int = get_lvl_up_exp_increment(0)
-var base_lvl_up_exp_increment: int = 100
+var base_lvl_up_exp_increment: int = 300
 var lvl_factor: int = 20
 var lvl: int = 0
 

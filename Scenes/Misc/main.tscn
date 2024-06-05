@@ -15,7 +15,7 @@
 [ext_resource type="Script" path="res://Scripts/Misc/SpawnPositions.gd" id="14_7lhot"]
 [ext_resource type="TileSet" uid="uid://dv33r3rrayygh" path="res://Resources/world_tile_map.tres" id="17_os67x"]
 [ext_resource type="Script" path="res://Scripts/Misc/LevelGenerator.gd" id="17_tagpv"]
-[ext_resource type="Script" path="res://Scenes/Misc/WeaponSpawner.gd" id="19_c8l6v"]
+[ext_resource type="Script" path="res://Scripts/Misc/WeaponSpawner.gd" id="19_c8l6v"]
 [ext_resource type="Script" path="res://Scripts/Misc/WeaponManager.gd" id="19_yxvd5"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rc72u"]

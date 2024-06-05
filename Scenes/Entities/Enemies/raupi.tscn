@@ -124,7 +124,7 @@ z_index = 1
 collision_layer = 4
 script = ExtResource("1_st2jg")
 sprite = NodePath("BodySprite")
-experience = 50
+experience = 20
 score = 7
 
 [node name="BodySprite" type="Sprite2D" parent="."]
