@@ -17,7 +17,6 @@ func load_scene(_scene_path: String) -> void:
 	get_tree().get_root().add_child(new_loading_screen)
 	
 	loading_done.connect(new_loading_screen.handle_finished_loading)
-	
 	await Signal(new_loading_screen, "is_ready")
 	
 	start_load()

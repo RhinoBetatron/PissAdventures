@@ -11,7 +11,7 @@ class_name PlayerStats extends Node
 @export var base_has_ricochet: bool = false
 @export var base_ricochet_count: int = 0
 @export var base_has_homing: bool = false
-@export var base_homing_distance: float = 40.0
+@export var base_homing_distance: float = 0
 
 var move_speed: float 
 var attack_duration: float
@@ -69,9 +69,12 @@ func update_ricochet_count(modifier: float):
 	ricochet_count += roundi(modifier)
 		
 func update_homing(modifier: float):
-	if has_homing:
+	if modifier == 0:
+		return
+	elif has_homing:
 		homing_distance += modifier
 	else:
 		has_homing = true
+		homing_distance += modifier
 
 

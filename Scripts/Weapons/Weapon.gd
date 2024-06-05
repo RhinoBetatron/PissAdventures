@@ -48,7 +48,7 @@ func spawn_attack(stats: PlayerStats) -> void:
 		if instantiated_attack is RangedAttack:
 			if stats.has_ricochet:
 				instantiated_attack.set_is_ricochet()
-			instantiated_attack.update_ricochet_count(stats.has_ricochet)
+			instantiated_attack.update_ricochet_count(stats.ricochet_count)
 			instantiated_attack.update_pierce_count(stats.pierce_count)
 			instantiated_attack.update_homing(stats.homing_distance)
 		get_parent().get_parent().add_sibling(instantiated_attack)

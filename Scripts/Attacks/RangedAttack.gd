@@ -106,13 +106,17 @@ func set_is_ricochet() -> void:
 	is_ricochet = true
 
 func update_ricochet_count(modifier: float):
-	if is_ricochet:
+	if modifier == 0:
+		return
+	elif is_ricochet:
 		ricochet_count += roundi(modifier)
 	else:
 		is_ricochet = true
 		
 func update_homing(modifier: float):
-	if is_homing:
+	if modifier == 0:
+		return
+	elif is_homing:
 		homing_distance += modifier
 	else:
 		is_homing = true
