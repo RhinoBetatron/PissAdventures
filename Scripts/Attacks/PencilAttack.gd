@@ -1,4 +1,4 @@
-class_name PencilAttack extends RangedAttack
+class_name PencilAttack extends ProjectileAttack
 
 func _ready() -> void:
 	super()
