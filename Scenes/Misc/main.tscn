@@ -1,5 +1,6 @@
 [gd_scene load_steps=27 format=3 uid="uid://bghlv31kslpqb"]
 
+
 [ext_resource type="Script" path="res://Scripts/Menu/DeathMenu.gd" id="1_71d01"]
 [ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_c8o0w"]
 [ext_resource type="Script" path="res://Scripts/Misc/UpgradeUI.gd" id="1_tdt4q"]
@@ -7,16 +8,17 @@
 [ext_resource type="PackedScene" uid="uid://cmt3ajdh321pw" path="res://Scenes/Misc/upgrade_selection_ui_container.tscn" id="2_845kh"]
 [ext_resource type="Theme" uid="uid://gccvicjjsjoh" path="res://CustomResources/UIResources/default_big_font.tres" id="3_i2bld"]
 [ext_resource type="PackedScene" uid="uid://bjyu17fg43aqe" path="res://Scenes/Entities/player.tscn" id="3_i8fxa"]
+[ext_resource type="TileSet" uid="uid://ctd43rv0snlpw" path="res://Resources/new_world_tileset.tres" id="4_ct5d7"]
 [ext_resource type="PackedScene" uid="uid://5pvd2vcsdbhw" path="res://Scenes/Misc/spawner.tscn" id="4_ku55n"]
 [ext_resource type="PackedScene" uid="uid://brd6m3lkg0hpw" path="res://Scenes/Entities/Enemies/blob.tscn" id="5_fwlyt"]
 [ext_resource type="Script" path="res://Scripts/Misc/ExperienceHook.gd" id="5_rgiab"]
+[ext_resource type="Texture2D" uid="uid://81yy2w6owkx0" path="res://Assets/world_shadown.png" id="5_vord0"]
 [ext_resource type="PackedScene" uid="uid://bs1niy5ndaxbv" path="res://Scenes/Entities/Enemies/raupi.tscn" id="6_8na5p"]
 [ext_resource type="Script" path="res://Scripts/Misc/PlayerStats.gd" id="6_i33jf"]
 [ext_resource type="PackedScene" uid="uid://depdmtggw0oq7" path="res://Scenes/Entities/Enemies/eye_bat_enemy.tscn" id="8_1r7r5"]
 [ext_resource type="Script" path="res://Scripts/Misc/PlayerController.gd" id="8_p4ejo"]
 [ext_resource type="PackedScene" uid="uid://b8b0odx2aq2si" path="res://Scenes/Entities/enemy_placeholder.tscn" id="8_uyxux"]
 [ext_resource type="Script" path="res://Scripts/Misc/SpawnPositions.gd" id="14_7lhot"]
-[ext_resource type="TileSet" uid="uid://dv33r3rrayygh" path="res://Resources/world_tile_map.tres" id="17_os67x"]
 [ext_resource type="Script" path="res://Scripts/Misc/LevelGenerator.gd" id="17_tagpv"]
 [ext_resource type="Script" path="res://Scripts/Misc/WeaponSpawner.gd" id="19_c8l6v"]
 [ext_resource type="Script" path="res://Scripts/Misc/WeaponManager.gd" id="19_yxvd5"]
@@ -92,7 +94,17 @@ bg_color = Color(0.0255411, 0.659333, 0.845203, 1)
 skew = Vector2(1, 2.08165e-12)
 border_color = Color(0, 0, 1, 1)
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_p8rx8"]
+texture = ExtResource("5_vord0")
+0:0/size_in_atlas = Vector2i(3, 2)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 8)
+
+[sub_resource type="TileSet" id="TileSet_owqcj"]
+sources/0 = SubResource("TileSetAtlasSource_p8rx8")
+
 [node name="Main" type="Node2D"]
+y_sort_enabled = true
 
 [node name="DeathOverlay" type="CanvasLayer" parent="."]
 process_mode = 2
@@ -264,10 +276,28 @@ stats = NodePath("../../../../../PlayerStats")
 
 [node name="World" type="TileMap" parent="."]
 z_index = -1
-tile_set = ExtResource("17_os67x")
+tile_set = ExtResource("4_ct5d7")
 format = 2
+layer_0/name = "Ground"
+layer_1/name = "Walls"
+layer_1/tile_data = PackedInt32Array()
+layer_2/name = "Walls_Top"
+layer_2/z_index = 5
+layer_2/tile_data = PackedInt32Array()
+
+[node name="CanvasGroup" type="CanvasGroup" parent="."]
+modulate = Color(1, 1, 1, 0.811765)
+z_index = 10
+use_mipmaps = true
+
+[node name="Shadow" type="TileMap" parent="CanvasGroup"]
+y_sort_enabled = true
+tile_set = SubResource("TileSet_owqcj")
+format = 2
+layer_0/y_sort_enabled = true
 
 [node name="Player" parent="." node_paths=PackedStringArray("stats", "controller", "spawn_positions", "weapon_slot") instance=ExtResource("3_i8fxa")]
+collision_mask = 29
 stats = NodePath("../PlayerStats")
 controller = NodePath("../PlayerController")
 spawn_positions = NodePath("../SpawnPositions")
@@ -279,7 +309,7 @@ position = Vector2(0, -7)
 [node name="WeaponManager" type="Node" parent="Player/WeaponSlot" node_paths=PackedStringArray("player")]
 script = ExtResource("19_yxvd5")
 player = NodePath("../..")
-start_weapon = 2
+start_weapon = 3
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
 zoom = Vector2(6, 6)
@@ -287,6 +317,11 @@ position_smoothing_enabled = true
 
 [node name="PlayerStats" type="Node" parent="."]
 script = ExtResource("6_i33jf")
+base_pierce_count = 5
+base_has_ricochet = true
+base_ricochet_count = 5
+base_has_homing = true
+base_homing_distance = 100.0
 
 [node name="EnemySpawner" parent="." node_paths=PackedStringArray("spawn_positions") instance=ExtResource("4_ku55n")]
 spawn_cooldown = 3
@@ -301,16 +336,19 @@ script = ExtResource("5_rgiab")
 [node name="PlayerController" type="Node" parent="."]
 script = ExtResource("8_p4ejo")
 
-[node name="SpawnPositions" type="Node" parent="." node_paths=PackedStringArray("tile_map")]
+[node name="SpawnPositions" type="Node" parent="." node_paths=PackedStringArray("tile_map", "level_generator")]
 script = ExtResource("14_7lhot")
 tile_map = NodePath("../World")
+level_generator = NodePath("../LevelGenerator")
 
-[node name="LevelGenerator" type="Node" parent="." node_paths=PackedStringArray("world")]
+[node name="LevelGenerator" type="Node" parent="." node_paths=PackedStringArray("tilemap", "shadow_map")]
 script = ExtResource("17_tagpv")
-walker_distance = 120
-walker_spray = 1
-world_size = 100
-world = NodePath("../World")
+clear = null
+size = 20
+distance = 120
+map_size = 30
+tilemap = NodePath("../World")
+shadow_map = NodePath("../CanvasGroup/Shadow")
 
 [node name="WeaponSpawner" type="Node" parent="." node_paths=PackedStringArray("spawn_positions")]
 script = ExtResource("19_c8l6v")

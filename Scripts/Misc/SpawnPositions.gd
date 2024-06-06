@@ -5,13 +5,12 @@ signal is_ready
 var rng = RandomNumberGenerator.new()
 
 @export var tile_map: TileMap
+@export var level_generator: LevelGenerator
 var spawnable_tiles: Array[Vector2i]
 
 func _on_level_generator_done() -> void:
-	for coord in tile_map.get_used_cells(0):
-		var tile_data: TileData = tile_map.get_cell_tile_data(0, coord, false)
-		if tile_data.get_custom_data("spawnable"):
-			spawnable_tiles.append(coord)
+	for coord in level_generator.map:
+		spawnable_tiles.append(coord)
 	is_ready.emit()
 
 func get_random_spawn_position() -> Vector2i:
