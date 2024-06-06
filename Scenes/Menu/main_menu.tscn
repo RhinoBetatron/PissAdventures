@@ -84,6 +84,8 @@ _data = {
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_l1gtd"]
 shader = ExtResource("4_y45rg")
 shader_parameter/lod = 0.0
+shader_parameter/wobble_intensity = null
+shader_parameter/wobble_speed = null
 
 [sub_resource type="Animation" id="Animation_tprp5"]
 length = 0.001

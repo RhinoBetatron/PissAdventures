@@ -1,5 +1,4 @@
-[gd_scene load_steps=27 format=3 uid="uid://bghlv31kslpqb"]
-
+[gd_scene load_steps=30 format=3 uid="uid://bghlv31kslpqb"]
 
 [ext_resource type="Script" path="res://Scripts/Menu/DeathMenu.gd" id="1_71d01"]
 [ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_c8o0w"]
@@ -297,7 +296,6 @@ format = 2
 layer_0/y_sort_enabled = true
 
 [node name="Player" parent="." node_paths=PackedStringArray("stats", "controller", "spawn_positions", "weapon_slot") instance=ExtResource("3_i8fxa")]
-collision_mask = 29
 stats = NodePath("../PlayerStats")
 controller = NodePath("../PlayerController")
 spawn_positions = NodePath("../SpawnPositions")
@@ -317,11 +315,6 @@ position_smoothing_enabled = true
 
 [node name="PlayerStats" type="Node" parent="."]
 script = ExtResource("6_i33jf")
-base_pierce_count = 5
-base_has_ricochet = true
-base_ricochet_count = 5
-base_has_homing = true
-base_homing_distance = 100.0
 
 [node name="EnemySpawner" parent="." node_paths=PackedStringArray("spawn_positions") instance=ExtResource("4_ku55n")]
 spawn_cooldown = 3
