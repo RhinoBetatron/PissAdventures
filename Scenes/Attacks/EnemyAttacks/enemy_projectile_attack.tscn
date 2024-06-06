@@ -1,11 +1,11 @@
 [gd_scene load_steps=3 format=3 uid="uid://b2r2xsjyqtm8n"]
 
-[ext_resource type="Script" path="res://Scripts/Weapons/EnemyAttacks/EnemyProjectileAttack.gd" id="1_drald"]
+[ext_resource type="Script" path="res://Scripts/Attacks/EnemyAttacks/EnemyProjectileAttack.gd" id="1_6lb5j"]
 [ext_resource type="Texture2D" uid="uid://dovawwd52pf7e" path="res://Assets/Entities/Enemies/eye-bat-projectile.png" id="2_0oxuu"]
 
 [node name="EnemyProjectileAttack" type="Node2D" node_paths=PackedStringArray("ray", "sprite")]
 scale = Vector2(0.5, 0.5)
-script = ExtResource("1_drald")
+script = ExtResource("1_6lb5j")
 speed = 60
 ray = NodePath("RayCast2D")
 sprite = NodePath("Sprite2D")

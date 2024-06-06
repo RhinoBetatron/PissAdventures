@@ -131,7 +131,6 @@ tile_set = ExtResource("17_os67x")
 format = 2
 
 [node name="Player" parent="." node_paths=PackedStringArray("stats", "controller", "spawn_positions", "weapon_slot") instance=ExtResource("3_i8fxa")]
-collision_mask = 29
 stats = NodePath("../PlayerStats")
 controller = NodePath("../PlayerController")
 spawn_positions = NodePath("../SpawnPositions")
@@ -143,7 +142,7 @@ position = Vector2(0, -7)
 [node name="WeaponManager" type="Node" parent="Player/WeaponSlot" node_paths=PackedStringArray("player")]
 script = ExtResource("19_yxvd5")
 player = NodePath("../..")
-start_weapon = 5
+start_weapon = 2
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
 zoom = Vector2(6, 6)
@@ -151,11 +150,6 @@ position_smoothing_enabled = true
 
 [node name="PlayerStats" type="Node" parent="."]
 script = ExtResource("6_i33jf")
-base_pierce_count = 5
-base_has_ricochet = true
-base_ricochet_count = 5
-base_has_homing = true
-base_homing_distance = 100.0
 
 [node name="EnemySpawner" parent="." node_paths=PackedStringArray("spawn_positions") instance=ExtResource("4_ku55n")]
 spawn_cooldown = 3

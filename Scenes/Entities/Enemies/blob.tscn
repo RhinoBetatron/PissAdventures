@@ -1,13 +1,13 @@
-[gd_scene load_steps=23 format=3 uid="uid://brd6m3lkg0hpw"]
+[gd_scene load_steps=22 format=3 uid="uid://brd6m3lkg0hpw"]
 
 [ext_resource type="Script" path="res://Scripts/Entities/Enemies/Blob.gd" id="1_ymgfe"]
 [ext_resource type="PackedScene" uid="uid://cp08cq3m6nlyi" path="res://Scenes/Components/health_bar.tscn" id="2_i1j6f"]
 [ext_resource type="Shader" path="res://Material/Shader/white_flash.gdshader" id="2_v18h6"]
 [ext_resource type="Texture2D" uid="uid://dsjmhmkhhr1pg" path="res://Assets/Entities/Enemies/blob.png" id="3_ipqcv"]
 [ext_resource type="Texture2D" uid="uid://bonvywadgwjyt" path="res://Assets/Entities/shadow.png" id="4_8sqmr"]
-[ext_resource type="Script" path="res://Scripts/Attacks/AreaAttack.gd" id="5_tpf6c"]
 [ext_resource type="PackedScene" uid="uid://bbjbuoggyd7a1" path="res://Scenes/Components/hitbox_component.tscn" id="7_jkbgr"]
 [ext_resource type="PackedScene" uid="uid://dpy4o5kushmyk" path="res://Scenes/Components/health_component.tscn" id="8_2webx"]
+[ext_resource type="PackedScene" uid="uid://cuatyfnmw2221" path="res://Scenes/Attacks/EnemyAttacks/enemy_aoe_attack.tscn" id="8_fw5ne"]
 [ext_resource type="PackedScene" uid="uid://ciq6wni2goygm" path="res://Scenes/Components/make_materials_unique.tscn" id="9_43mfu"]
 [ext_resource type="Animation" uid="uid://q40vtf7fof4d" path="res://Resources/Animations/take_damage.res" id="9_s8vmi"]
 [ext_resource type="Script" path="res://Scripts/Components/States/StateMachine.gd" id="9_tm3in"]
@@ -19,13 +19,10 @@ shader = ExtResource("2_v18h6")
 shader_parameter/enabled = false
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_5fhyg"]
-radius = 4.0
+radius = 2.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_b4bcp"]
-radius = 4.0
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_lf3on"]
-radius = 7.0
+radius = 4.12311
 
 [sub_resource type="Animation" id="Animation_51xjq"]
 length = 0.001
@@ -132,19 +129,9 @@ collision_shape = NodePath("HitBox")
 position = Vector2(0, -3)
 shape = SubResource("CircleShape2D_b4bcp")
 
-[node name="AreaAttack" type="Node2D" parent="." node_paths=PackedStringArray("area")]
-script = ExtResource("5_tpf6c")
-area = NodePath("DamageArea")
-damage = 5
-lifetime = -1.0
-
-[node name="DamageArea" type="Area2D" parent="AreaAttack"]
-collision_layer = 32
-collision_mask = 2
-
-[node name="DamageShape" type="CollisionShape2D" parent="AreaAttack/DamageArea"]
+[node name="EnemyAoeAttack" parent="." instance=ExtResource("8_fw5ne")]
 position = Vector2(0, -3)
-shape = SubResource("CircleShape2D_lf3on")
+scale = Vector2(3, 3)
 
 [node name="MovementAnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {

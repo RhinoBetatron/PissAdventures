@@ -2,13 +2,11 @@ class_name AoeAttack extends AreaAttack
 
 @export var tick_time: float = 0.2
 
-var timer: Timer
+@export var timer: Timer
 var targets: Array[Node2D]
 
 func _ready() -> void:
 	super()
-	timer = Timer.new()
-	get_parent().add_child(timer)
 	timer.start(tick_time)
 	timer.timeout.connect(inflict)
 	area.area_entered.connect(_on_area_entered)
