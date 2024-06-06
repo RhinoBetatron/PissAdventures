@@ -10,11 +10,12 @@ var weapons: Dictionary = {
 	}
 
 @export var player: Player
+@export var start_weapon: Global.WeaponType
 
 signal is_picking_up(value: bool)
 
 func _ready() -> void:
-	assign_weapon(Global.WeaponType.FISH_GUN)
+	assign_weapon(start_weapon)
 	
 func assign_weapon(weapon_type: int):
 	is_picking_up.emit(true)
