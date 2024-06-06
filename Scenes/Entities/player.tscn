@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://bjyu17fg43aqe"]
+[gd_scene load_steps=20 format=3 uid="uid://bjyu17fg43aqe"]
 
 [ext_resource type="Script" path="res://Scripts/Entities/Player.gd" id="1_kayhu"]
 [ext_resource type="PackedScene" uid="uid://b8r2rrsda5o08" path="res://Scenes/Components/player_health_bar.tscn" id="2_ory55"]
@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://dpy4o5kushmyk" path="res://Scenes/Components/health_component.tscn" id="3_84881"]
 [ext_resource type="Texture2D" uid="uid://bonvywadgwjyt" path="res://Assets/Entities/shadow.png" id="3_onn2r"]
 [ext_resource type="PackedScene" uid="uid://bbjbuoggyd7a1" path="res://Scenes/Components/hitbox_component.tscn" id="4_k75en"]
-[ext_resource type="Texture2D" uid="uid://dykno4krkrinu" path="res://Assets/Entities/Player/Player.png" id="6_hjebt"]
+[ext_resource type="Texture2D" uid="uid://cl85cvi1nasfg" path="res://Assets/Entities/Player/Player_Variations.png" id="6_jhoyn"]
 [ext_resource type="Script" path="res://Scripts/Components/MakeMaterialsUnique.gd" id="7_p1wus"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_aowja"]
@@ -72,7 +72,7 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id="Animation_kdxi5"]
 resource_name = "walk"
-length = 1.5
+length = 1.6
 loop_mode = 1
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -87,9 +87,56 @@ tracks/0/keys = {
 "values": [0, 1, 2, 3]
 }
 
+[sub_resource type="Animation" id="Animation_w24rp"]
+resource_name = "die"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [4, 5, 6, 7]
+}
+tracks/1/type = "method"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.9),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"emit_death_signal"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_i7n68"]
+resource_name = "idle"
+length = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_1xv7w"]
 _data = {
 "RESET": SubResource("Animation_phj3l"),
+"die": SubResource("Animation_w24rp"),
+"idle": SubResource("Animation_i7n68"),
 "walk": SubResource("Animation_kdxi5")
 }
 
@@ -130,9 +177,10 @@ shape = SubResource("CircleShape2D_v3ole")
 [node name="Sprite2D" type="Sprite2D" parent="."]
 material = SubResource("ShaderMaterial_rmnks")
 position = Vector2(1, -1)
-texture = ExtResource("6_hjebt")
+texture = ExtResource("6_jhoyn")
 offset = Vector2(2.08165e-12, -6)
-hframes = 4
+hframes = 8
+vframes = 4
 
 [node name="Shadow" type="Sprite2D" parent="Sprite2D"]
 modulate = Color(1, 1, 1, 0.270588)

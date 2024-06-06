@@ -26,6 +26,7 @@ grow_vertical = 2
 color = Color(0.0509804, 0.0470588, 0.160784, 0.384314)
 
 [node name="PlayButton" type="Button" parent="."]
+layout_mode = 0
 offset_left = 660.0
 offset_top = 400.0
 offset_right = 1260.0
@@ -34,6 +35,7 @@ theme = SubResource("Theme_071yh")
 text = "Resume"
 
 [node name="QuitButton" type="Button" parent="."]
+layout_mode = 0
 offset_left = 660.0
 offset_top = 600.0
 offset_right = 1260.0

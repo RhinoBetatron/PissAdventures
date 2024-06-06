@@ -1,0 +1,7 @@
+[gd_resource type="Theme" load_steps=2 format=3 uid="uid://gccvicjjsjoh"]
+
+[ext_resource type="FontFile" uid="uid://csj0cjsokksdy" path="res://Assets/Font/tinypixel.otf" id="1_2whds"]
+
+[resource]
+default_font = ExtResource("1_2whds")
+default_font_size = 98

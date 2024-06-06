@@ -1,8 +1,11 @@
-[gd_scene load_steps=20 format=3 uid="uid://bghlv31kslpqb"]
+[gd_scene load_steps=27 format=3 uid="uid://bghlv31kslpqb"]
 
+[ext_resource type="Script" path="res://Scripts/Menu/DeathMenu.gd" id="1_71d01"]
 [ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_c8o0w"]
 [ext_resource type="Script" path="res://Scripts/Misc/UpgradeUI.gd" id="1_tdt4q"]
+[ext_resource type="FontFile" uid="uid://csj0cjsokksdy" path="res://Assets/Font/tinypixel.otf" id="1_xofbe"]
 [ext_resource type="PackedScene" uid="uid://cmt3ajdh321pw" path="res://Scenes/Misc/upgrade_selection_ui_container.tscn" id="2_845kh"]
+[ext_resource type="Theme" uid="uid://gccvicjjsjoh" path="res://CustomResources/UIResources/default_big_font.tres" id="3_i2bld"]
 [ext_resource type="PackedScene" uid="uid://bjyu17fg43aqe" path="res://Scenes/Entities/player.tscn" id="3_i8fxa"]
 [ext_resource type="PackedScene" uid="uid://5pvd2vcsdbhw" path="res://Scenes/Misc/spawner.tscn" id="4_ku55n"]
 [ext_resource type="PackedScene" uid="uid://brd6m3lkg0hpw" path="res://Scenes/Entities/Enemies/blob.tscn" id="5_fwlyt"]
@@ -17,6 +20,59 @@
 [ext_resource type="Script" path="res://Scripts/Misc/LevelGenerator.gd" id="17_tagpv"]
 [ext_resource type="Script" path="res://Scripts/Misc/WeaponSpawner.gd" id="19_c8l6v"]
 [ext_resource type="Script" path="res://Scripts/Misc/WeaponManager.gd" id="19_yxvd5"]
+
+[sub_resource type="Theme" id="Theme_xry1n"]
+default_font = ExtResource("1_xofbe")
+default_font_size = 112
+
+[sub_resource type="Animation" id="Animation_sqpee"]
+resource_name = "fade_in"
+length = 2.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Control/ColorRect:color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.184314, 0.184314, 0.184314, 0), Color(0.184314, 0.184314, 0.184314, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Control/ColorRect/Container:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(1.5, 2),
+"transitions": PackedFloat32Array(0.378929, 1),
+"update": 0,
+"values": [Vector2(2.08165e-12, -900), Vector2(0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_r0eti"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Control/ColorRect:color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(0.184314, 0.184314, 0.184314, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_hhuv4"]
+_data = {
+"RESET": SubResource("Animation_r0eti"),
+"fade_in": SubResource("Animation_sqpee")
+}
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rc72u"]
 bg_color = Color(0.231986, 0.661906, 0.767144, 0.219608)
@@ -38,20 +94,101 @@ border_color = Color(0, 0, 1, 1)
 
 [node name="Main" type="Node2D"]
 
-[node name="UICanvas" type="CanvasLayer" parent="."]
+[node name="DeathOverlay" type="CanvasLayer" parent="."]
+process_mode = 2
+script = ExtResource("1_71d01")
 
-[node name="GameUI" type="Control" parent="UICanvas" node_paths=PackedStringArray("experience_hook", "progress_bar")]
+[node name="Control" type="Control" parent="DeathOverlay"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="DeathOverlay/Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.184314, 0.184314, 0.184314, 0)
+
+[node name="Container" type="Node2D" parent="DeathOverlay/Control/ColorRect"]
+position = Vector2(2.08165e-12, -900)
+
+[node name="RichTextLabel" type="RichTextLabel" parent="DeathOverlay/Control/ColorRect/Container"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 603.0
+offset_top = 160.0
+offset_right = 1277.0
+offset_bottom = 260.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_xry1n")
+bbcode_enabled = true
+text = "[center] YOU DIED [/center]"
+scroll_active = false
+
+[node name="TryAgainButton" type="Button" parent="DeathOverlay/Control/ColorRect/Container"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 669.0
+offset_top = 459.0
+offset_right = 1211.0
+offset_bottom = 581.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_i2bld")
+text = "Try Again"
+
+[node name="BackToMenuButton" type="Button" parent="DeathOverlay/Control/ColorRect/Container"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 649.0
+offset_top = 635.0
+offset_right = 1233.0
+offset_bottom = 757.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3_i2bld")
+text = "Main Menu"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="DeathOverlay"]
+libraries = {
+"": SubResource("AnimationLibrary_hhuv4")
+}
+
+[node name="UIOverlay" type="CanvasLayer" parent="."]
+
+[node name="GameUI" type="Control" parent="UIOverlay" node_paths=PackedStringArray("experience_hook", "progress_bar")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -11.0
+offset_top = -14.0
+offset_right = -11.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1_c8o0w")
 experience_hook = NodePath("../../ExperienceHook")
 progress_bar = NodePath("ProgressBar")
 
-[node name="ProgressBar" type="ProgressBar" parent="UICanvas/GameUI"]
+[node name="ProgressBar" type="ProgressBar" parent="UIOverlay/GameUI"]
 layout_mode = 0
 offset_left = 31.0
 offset_top = 12.0
@@ -64,12 +201,12 @@ step = 0.001
 value = 1.0
 show_percentage = false
 
-[node name="UpgradeCanvas" type="CanvasLayer" parent="."]
+[node name="UpgradeOverly" type="CanvasLayer" parent="."]
 process_mode = 2
 visible = false
 script = ExtResource("1_tdt4q")
 
-[node name="Control" type="Control" parent="UpgradeCanvas"]
+[node name="Control" type="Control" parent="UpgradeOverly"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -77,7 +214,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ColorRect" type="ColorRect" parent="UpgradeCanvas/Control"]
+[node name="ColorRect" type="ColorRect" parent="UpgradeOverly/Control"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -86,7 +223,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.25098, 0.25098, 0.25098, 0.854902)
 
-[node name="UpgradeContainer" type="Control" parent="UpgradeCanvas/Control/ColorRect"]
+[node name="UpgradeContainer" type="Control" parent="UpgradeOverly/Control/ColorRect"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -94,7 +231,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Content1" parent="UpgradeCanvas/Control/ColorRect/UpgradeContainer" node_paths=PackedStringArray("stats") instance=ExtResource("2_845kh")]
+[node name="Content1" parent="UpgradeOverly/Control/ColorRect/UpgradeContainer" node_paths=PackedStringArray("stats") instance=ExtResource("2_845kh")]
 layout_mode = 0
 anchors_preset = 0
 anchor_left = 0.0
@@ -109,7 +246,7 @@ grow_horizontal = 1
 grow_vertical = 1
 stats = NodePath("../../../../../PlayerStats")
 
-[node name="Content2" parent="UpgradeCanvas/Control/ColorRect/UpgradeContainer" node_paths=PackedStringArray("stats") instance=ExtResource("2_845kh")]
+[node name="Content2" parent="UpgradeOverly/Control/ColorRect/UpgradeContainer" node_paths=PackedStringArray("stats") instance=ExtResource("2_845kh")]
 layout_mode = 1
 offset_left = -200.0
 offset_top = -400.0
@@ -117,7 +254,7 @@ offset_right = 200.0
 offset_bottom = 400.0
 stats = NodePath("../../../../../PlayerStats")
 
-[node name="Content3" parent="UpgradeCanvas/Control/ColorRect/UpgradeContainer" node_paths=PackedStringArray("stats") instance=ExtResource("2_845kh")]
+[node name="Content3" parent="UpgradeOverly/Control/ColorRect/UpgradeContainer" node_paths=PackedStringArray("stats") instance=ExtResource("2_845kh")]
 layout_mode = 1
 offset_left = 380.0
 offset_top = -400.0
@@ -179,15 +316,18 @@ world = NodePath("../World")
 script = ExtResource("19_c8l6v")
 spawn_positions = NodePath("../SpawnPositions")
 
-[connection signal="on_pause" from="UpgradeCanvas" to="UpgradeCanvas/Control/ColorRect/UpgradeContainer/Content1" method="_on_upgrade_canvas_on_pause"]
-[connection signal="on_pause" from="UpgradeCanvas" to="UpgradeCanvas/Control/ColorRect/UpgradeContainer/Content2" method="_on_upgrade_canvas_on_pause"]
-[connection signal="on_pause" from="UpgradeCanvas" to="UpgradeCanvas/Control/ColorRect/UpgradeContainer/Content3" method="_on_upgrade_canvas_on_pause"]
-[connection signal="button_pressed" from="UpgradeCanvas/Control/ColorRect/UpgradeContainer/Content1" to="UpgradeCanvas" method="pause"]
-[connection signal="button_pressed" from="UpgradeCanvas/Control/ColorRect/UpgradeContainer/Content2" to="UpgradeCanvas" method="pause"]
-[connection signal="button_pressed" from="UpgradeCanvas/Control/ColorRect/UpgradeContainer/Content3" to="UpgradeCanvas" method="pause"]
+[connection signal="pressed" from="DeathOverlay/Control/ColorRect/Container/TryAgainButton" to="DeathOverlay" method="_on_try_again_button_pressed"]
+[connection signal="pressed" from="DeathOverlay/Control/ColorRect/Container/BackToMenuButton" to="DeathOverlay" method="_on_back_to_menu_button_pressed"]
+[connection signal="on_pause" from="UpgradeOverly" to="UpgradeOverly/Control/ColorRect/UpgradeContainer/Content1" method="_on_upgrade_canvas_on_pause"]
+[connection signal="on_pause" from="UpgradeOverly" to="UpgradeOverly/Control/ColorRect/UpgradeContainer/Content2" method="_on_upgrade_canvas_on_pause"]
+[connection signal="on_pause" from="UpgradeOverly" to="UpgradeOverly/Control/ColorRect/UpgradeContainer/Content3" method="_on_upgrade_canvas_on_pause"]
+[connection signal="button_pressed" from="UpgradeOverly/Control/ColorRect/UpgradeContainer/Content1" to="UpgradeOverly" method="pause"]
+[connection signal="button_pressed" from="UpgradeOverly/Control/ColorRect/UpgradeContainer/Content2" to="UpgradeOverly" method="pause"]
+[connection signal="button_pressed" from="UpgradeOverly/Control/ColorRect/UpgradeContainer/Content3" to="UpgradeOverly" method="pause"]
+[connection signal="on_death" from="Player" to="DeathOverlay" method="_on_player_on_death"]
 [connection signal="is_picking_up" from="Player/WeaponSlot/WeaponManager" to="Player" method="_on_weapon_manager_is_picking_up"]
 [connection signal="enemy_spawned" from="EnemySpawner" to="ExperienceHook" method="_on_spawner_enemy_spawned"]
-[connection signal="lvl_up" from="ExperienceHook" to="UpgradeCanvas" method="_on_experience_hook_lvl_up"]
+[connection signal="lvl_up" from="ExperienceHook" to="UpgradeOverly" method="_on_experience_hook_lvl_up"]
 [connection signal="lvl_up" from="ExperienceHook" to="WeaponSpawner" method="_on_experience_hook_lvl_up"]
 [connection signal="is_ready" from="SpawnPositions" to="EnemySpawner" method="_on_spawn_positions_is_ready"]
 [connection signal="is_ready" from="SpawnPositions" to="WeaponSpawner" method="_on_spawn_positions_is_ready"]

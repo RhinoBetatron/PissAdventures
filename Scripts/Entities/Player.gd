@@ -18,6 +18,8 @@ var left: bool
 var up: bool
 var down: bool
 
+signal on_death
+
 func _ready() -> void:
 	Global.player = self
 	spawn_positions.is_ready.connect(move_player_to_spawnable_position)
@@ -28,7 +30,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 func _process(_delta: float) -> void:
-	play_movement_animation()
+	animate()
 	if	(is_attacking and !is_on_cooldown):
 		attack()
 
@@ -41,9 +43,9 @@ func _input(event: InputEvent) -> void:
 	check_for_movement(event)
 
 func flip_sprite(event: InputEvent) -> void:
-	if event.is_action_pressed("move_left"):
+	if event.is_action_pressed(&"move_left"):
 		sprite.flip_h = true
-	if event.is_action_pressed("move_right"):
+	if event.is_action_pressed(&"move_right"):
 		sprite.flip_h = false
 
 func check_for_movement(event: InputEvent) -> void:
@@ -65,21 +67,21 @@ func check_for_movement(event: InputEvent) -> void:
 		down = false
 	is_moving = left || right || up || down
 
-func play_movement_animation() -> void:
-	if is_moving:
-		$BodyAnimator.play("walk")
-	else:
-		$BodyAnimator.stop()
-	
-func check_attack_input(event: InputEvent) -> void:
-	if	event.is_action_pressed("attack"):
-		is_attacking = true
-	if	event.is_action_released("attack"):
-		is_attacking = false
-
-func die() -> void:
+func animate() -> void:
 	if alive:
-		alive = false
+		if is_moving:
+			$BodyAnimator.play(&"walk")
+		else:
+			$BodyAnimator.play(&"idle")
+	else:
+		if $BodyAnimator.current_animation != &"die":
+			$BodyAnimator.play(&"die")
+
+func check_attack_input(event: InputEvent) -> void:
+	if	event.is_action_pressed(&"attack"):
+		is_attacking = true
+	if	event.is_action_released(&"attack"):
+		is_attacking = false
 		
 func move_player_to_spawnable_position() -> void:
 	global_position = spawn_positions.get_random_spawn_position_centered()
@@ -103,3 +105,9 @@ func set_cooldown(value: bool) -> void:
 func _on_weapon_manager_is_picking_up(value: bool) -> void:
 	is_on_cooldown = value
 
+func emit_death_signal() -> void:
+	on_death.emit()
+
+func die() -> void:
+	if alive:
+		alive = false
