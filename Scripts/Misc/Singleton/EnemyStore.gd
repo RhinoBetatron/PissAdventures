@@ -3,6 +3,9 @@ extends Node
 ## contains a dictionary thats mapped Enemy : Vector2 (Spawn position)
 var enemies: Dictionary = {}
 
+func reset() -> void:
+	enemies = {}
+
 func enemy_exists(_enemy: Enemy) -> bool:
 	for enemy: Enemy in enemies:
 		return _enemy == enemy 

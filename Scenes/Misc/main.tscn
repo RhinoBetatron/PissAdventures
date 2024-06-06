@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3 uid="uid://bghlv31kslpqb"]
+[gd_scene load_steps=28 format=3 uid="uid://bghlv31kslpqb"]
 
 [ext_resource type="Script" path="res://Scripts/Menu/DeathMenu.gd" id="1_71d01"]
 [ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_c8o0w"]
@@ -20,10 +20,26 @@
 [ext_resource type="Script" path="res://Scripts/Misc/LevelGenerator.gd" id="17_tagpv"]
 [ext_resource type="Script" path="res://Scripts/Misc/WeaponSpawner.gd" id="19_c8l6v"]
 [ext_resource type="Script" path="res://Scripts/Misc/WeaponManager.gd" id="19_yxvd5"]
+[ext_resource type="PackedScene" uid="uid://rh74ig50efm4" path="res://Scenes/Menu/loading_screen.tscn" id="21_oajyi"]
 
 [sub_resource type="Theme" id="Theme_xry1n"]
 default_font = ExtResource("1_xofbe")
 default_font_size = 112
+
+[sub_resource type="Animation" id="Animation_r0eti"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Control/ColorRect:color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(0.184314, 0.184314, 0.184314, 0)]
+}
 
 [sub_resource type="Animation" id="Animation_sqpee"]
 resource_name = "fade_in"
@@ -51,21 +67,6 @@ tracks/1/keys = {
 "transitions": PackedFloat32Array(0.378929, 1),
 "update": 0,
 "values": [Vector2(2.08165e-12, -900), Vector2(0, 0)]
-}
-
-[sub_resource type="Animation" id="Animation_r0eti"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Control/ColorRect:color")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Color(0.184314, 0.184314, 0.184314, 0)]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_hhuv4"]
@@ -315,6 +316,8 @@ world = NodePath("../World")
 [node name="WeaponSpawner" type="Node" parent="." node_paths=PackedStringArray("spawn_positions")]
 script = ExtResource("19_c8l6v")
 spawn_positions = NodePath("../SpawnPositions")
+
+[node name="LoadingScreen" parent="." instance=ExtResource("21_oajyi")]
 
 [connection signal="pressed" from="DeathOverlay/Control/ColorRect/Container/TryAgainButton" to="DeathOverlay" method="_on_try_again_button_pressed"]
 [connection signal="pressed" from="DeathOverlay/Control/ColorRect/Container/BackToMenuButton" to="DeathOverlay" method="_on_back_to_menu_button_pressed"]

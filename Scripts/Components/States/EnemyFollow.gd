@@ -12,6 +12,7 @@ func enter() -> void:
 	enter_state.emit()
 
 func physics_update(_delta: float):
+	if !is_instance_valid(target) or target == null: return
 	var direction = target.global_position - enemy.global_position
 	enemy.velocity = direction.normalized() * (move_speed)
 	if direction.length() > deactivation_distance:

@@ -1,7 +1,8 @@
-[gd_scene load_steps=17 format=3 uid="uid://q1ysoj46pwbn"]
+[gd_scene load_steps=18 format=3 uid="uid://q1ysoj46pwbn"]
 
 [ext_resource type="Script" path="res://Scripts/Menu/MainMenu.gd" id="1_ngeby"]
 [ext_resource type="FontFile" uid="uid://csj0cjsokksdy" path="res://Assets/Font/tinypixel.otf" id="2_4o5t3"]
+[ext_resource type="PackedScene" uid="uid://rh74ig50efm4" path="res://Scenes/Menu/loading_screen.tscn" id="2_ohxvk"]
 [ext_resource type="Script" path="res://Scripts/Menu/MenuBackgroundAnimator.gd" id="4_hn0i2"]
 [ext_resource type="Shader" path="res://Material/Shader/simple_blur.gdshader" id="4_y45rg"]
 
@@ -161,6 +162,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ngeby")
+
+[node name="LoadingScreen" parent="." instance=ExtResource("2_ohxvk")]
 
 [node name="ColorRect" type="ColorRect" parent="."]
 layout_mode = 1

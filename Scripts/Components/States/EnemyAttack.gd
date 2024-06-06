@@ -14,6 +14,7 @@ func enter() -> void:
 	enter_state.emit()
 
 func physics_update(_delta: float):
+	if !is_instance_valid(target) or target == null: return
 	var direction = target.global_position - enemy.global_position
 	if direction.length() > attack_activation_distance:
 		transitioned.emit(self, 'follow')

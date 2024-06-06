@@ -12,6 +12,9 @@ var upgrades: Array[UpgradeData] = [
 	load("res://CustomResources/UpgradeData/move_speed_upgrade.tres")
 ]
 
+func reset() -> void:
+	index = 0
+
 func get_random_upgrade() -> UpgradeData:
 	if index == (upgrades.size() - 1):
 		upgrades.shuffle()
