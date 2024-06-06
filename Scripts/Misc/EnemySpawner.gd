@@ -29,7 +29,7 @@ func _physics_process(_delta: float) -> void:
 func spawn_enemy(enemy_scene: PackedScene) -> void:
 	is_spawn_cooldown = true
 	var enemy = enemy_scene.instantiate() as Enemy
-	get_parent().add_sibling(enemy)
+	add_sibling(enemy)
 	enemy.global_position = Vector2(spawn_positions.get_random_spawn_position_centered())
 	enemy_spawned.emit(enemy)
 	await get_tree().create_timer(spawn_cooldown, false).timeout
@@ -77,7 +77,7 @@ func create_placeholders() -> void:
 		
 func spawn_placeholders() -> void:
 	for placeholder in enemy_wave_placeholders:
-		get_parent().add_sibling(placeholder)
+		add_sibling(placeholder)
 		placeholder.global_position = placeholder.position
 #endregion
 

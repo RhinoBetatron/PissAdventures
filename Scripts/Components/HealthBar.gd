@@ -7,6 +7,7 @@ class_name HealthBar extends ProgressBar
 @export var bar_length: float
 
 var health = 0 : set = _set_health
+signal die
 
 func _ready() -> void:
 	size.x = bar_length
@@ -18,6 +19,7 @@ func _set_health(new_health):
 	value = health
 	
 	if health <= 0:
+		die.emit()
 		queue_free()
 	
 	if health < prev_health:

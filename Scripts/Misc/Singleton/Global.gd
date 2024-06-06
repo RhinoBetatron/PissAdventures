@@ -21,3 +21,9 @@ enum AttackType {
 	CACTUS_ATTACK = 5,
 	SNIPER_ATTACK = 6,
 }
+
+func reset() -> void:
+	player = null
+	player_stats = null
+	UpgradeStore.reset()
+	EnemyStore.reset()

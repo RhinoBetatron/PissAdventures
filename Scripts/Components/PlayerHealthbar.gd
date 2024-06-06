@@ -4,6 +4,7 @@ class_name PlayerHealthBar extends ProgressBar
 @onready var damage_bar: ProgressBar = $DamageBar
 
 var health = 0 : set = _set_health
+signal die
 
 func _set_health(new_health):
 	var prev_health = health

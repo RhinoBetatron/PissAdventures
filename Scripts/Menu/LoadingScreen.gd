@@ -1,8 +1,16 @@
 class_name LoadingScreen extends CanvasLayer
 
-signal is_ready
+@onready var anim: AnimationPlayer = $AnimationPlayer
 
-@export var animationPlayer : AnimationPlayer
-	
-func handle_finished_loading() -> void:
-	queue_free()
+signal activated
+signal deactivated
+
+func activate() -> void:
+	anim.play(&"show")
+	await anim.animation_finished
+	activated.emit()
+
+func deactivate() -> void:
+	anim.play(&"hide")
+	await anim.animation_finished
+	deactivated.emit()

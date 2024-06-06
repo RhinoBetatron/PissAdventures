@@ -34,4 +34,7 @@ func create_sprite(coord: Vector2i) -> void:
 	tween.set_loops()
 	tween.tween_property(sprite, "modulate:a", 0.5, 0.5).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_property(sprite, "modulate:a", 1.0, 0.5).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
-	
+	while tween.is_running():
+		if LoadingManager.is_loading:
+			tween.kill()
+		await get_tree().process_frame
