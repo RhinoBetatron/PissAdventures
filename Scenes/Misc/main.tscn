@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3 uid="uid://bghlv31kslpqb"]
+[gd_scene load_steps=27 format=3 uid="uid://bghlv31kslpqb"]
 
 [ext_resource type="Script" path="res://Scripts/Menu/DeathMenu.gd" id="1_71d01"]
 [ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_c8o0w"]
@@ -20,7 +20,6 @@
 [ext_resource type="Script" path="res://Scripts/Misc/LevelGenerator.gd" id="17_tagpv"]
 [ext_resource type="Script" path="res://Scripts/Misc/WeaponSpawner.gd" id="19_c8l6v"]
 [ext_resource type="Script" path="res://Scripts/Misc/WeaponManager.gd" id="19_yxvd5"]
-[ext_resource type="PackedScene" uid="uid://rh74ig50efm4" path="res://Scenes/Menu/loading_screen.tscn" id="21_oajyi"]
 
 [sub_resource type="Theme" id="Theme_xry1n"]
 default_font = ExtResource("1_xofbe")
@@ -316,8 +315,6 @@ world = NodePath("../World")
 [node name="WeaponSpawner" type="Node" parent="." node_paths=PackedStringArray("spawn_positions")]
 script = ExtResource("19_c8l6v")
 spawn_positions = NodePath("../SpawnPositions")
-
-[node name="LoadingScreen" parent="." instance=ExtResource("21_oajyi")]
 
 [connection signal="pressed" from="DeathOverlay/Control/ColorRect/Container/TryAgainButton" to="DeathOverlay" method="_on_try_again_button_pressed"]
 [connection signal="pressed" from="DeathOverlay/Control/ColorRect/Container/BackToMenuButton" to="DeathOverlay" method="_on_back_to_menu_button_pressed"]

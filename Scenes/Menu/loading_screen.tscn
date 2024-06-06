@@ -3,33 +3,6 @@
 [ext_resource type="Script" path="res://Scripts/Menu/LoadingScreen.gd" id="1_rdymb"]
 [ext_resource type="FontFile" uid="uid://csj0cjsokksdy" path="res://Assets/Font/tinypixel.otf" id="2_amw4i"]
 
-[sub_resource type="Animation" id="Animation_vyhx4"]
-resource_name = "show"
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Node2D/ColorRect:modulate")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.5),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Node2D/RichTextLabel:modulate")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0.5, 1),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
-}
-
 [sub_resource type="Animation" id="Animation_pgiee"]
 length = 0.001
 tracks/0/type = "value"
@@ -42,7 +15,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Color(1, 1, 1, 1)]
+"values": [Color(1, 1, 1, 0)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -54,7 +27,7 @@ tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Color(1, 1, 1, 1)]
+"values": [Color(1, 1, 1, 0)]
 }
 
 [sub_resource type="Animation" id="Animation_g3hhw"]
@@ -84,6 +57,33 @@ tracks/1/keys = {
 "values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
 }
 
+[sub_resource type="Animation" id="Animation_vyhx4"]
+resource_name = "show"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Node2D/ColorRect:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Node2D/RichTextLabel:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.5, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_xfwp0"]
 _data = {
 "RESET": SubResource("Animation_pgiee"),
@@ -95,7 +95,7 @@ _data = {
 default_font = ExtResource("2_amw4i")
 default_font_size = 98
 
-[node name="LoadingScreen" type="CanvasLayer" groups=["loading_screen"]]
+[node name="LoadingScreen" type="CanvasLayer"]
 process_mode = 3
 layer = 10
 script = ExtResource("1_rdymb")
@@ -104,18 +104,20 @@ script = ExtResource("1_rdymb")
 libraries = {
 "": SubResource("AnimationLibrary_xfwp0")
 }
-autoplay = "hide"
+autoplay = "RESET"
 speed_scale = 4.0
 
 [node name="Node2D" type="Node2D" parent="."]
 
 [node name="ColorRect" type="ColorRect" parent="Node2D"]
+modulate = Color(1, 1, 1, 0)
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
 color = Color(0.0605, 0.056142, 0.181845, 1)
 
 [node name="RichTextLabel" type="RichTextLabel" parent="Node2D"]
+modulate = Color(1, 1, 1, 0)
 offset_left = 704.0
 offset_top = 480.0
 offset_right = 1297.0
