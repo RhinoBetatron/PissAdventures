@@ -1,116 +1,107 @@
+@tool
 class_name LevelGenerator extends Node
 
-@export var walkers_amount: int = 1
-@export var walker_distance: int = 100
-@export var walker_spray: int = 0
-@export var world_size: int = 250
+enum Layer {
+	GROUND,
+	WALLS,
+	WALLS_TOP,
+}
 
-@export var world: TileMap
+enum Tile {
+	GROUND,
+	WALL,
+	WALL_TOP,
+}
 
-var walkers: Array[RhinoWalker]
+enum Tileset {
+	STONE,
+	WOOD,
+}
 
-var world_coordinates: Array[Vector2i]
-var filling_coordinates: Array[Vector2i]
-var connected_wall_coordinates: Array[Vector2i]
-var single_wall_coordinates: Array[Vector2i]
+const tile_coords: Dictionary = {
+	Tile.GROUND: [
+		Vector2i(0, 0),
+		Vector2i(1, 0),
+		Vector2i(0, 1),
+		Vector2i(1, 1),
+	],
+	Tile.WALL: [
+		Vector2i(3, 0)
+	],
+	Tile.WALL_TOP: [
+		Vector2i(4, 0)
+	],
+}
 
-var walker_paths: Array[Vector2i]
+@export var generate: bool = false:
+	set(value):
+		if Engine.is_editor_hint():
+			generate_level()
+
+@export var clear: bool = false:
+	set(value):
+		if Engine.is_editor_hint():
+			tilemap.clear()
+			shadow_map.clear()
+
+@export_group("Map Settings")
+@export var size: int = 12
+@export var distance: int = 100
+@export var iterations: int = 5
+@export var start_position: Vector2i = Vector2i.ZERO
+
+@export var map_size: int = 50
+@export var tileset: Tileset = Tileset.STONE
+
+
+@export_group("References")
+@export var tilemap: TileMap
+@export var shadow_map: TileMap
+
+var walker: Walker
+
+var map: Array[Vector2i] = []
 
 signal done
 
 func _ready() -> void:
-	for walker in walkers_amount:
-		walkers.append(RhinoWalker.new())
-	create_world_coordinates()
-	spawn_walkers()
-	subtract_floor_from_map()
-	post_processing()
-	set_tiles()
+	if Engine.is_editor_hint(): return
+	generate_level()
+
+func generate_level() -> void:
+	walker = create_walker()
+	map = walker.get_map()
+	populate_tilemap()
 	done.emit()
-	
-#region Coordinate Processing
 
-func create_world_coordinates() -> void:
-	for x in world_size:
-		for y in world_size:
-			world_coordinates.append(Vector2i(x,y))
-			world_coordinates.append(Vector2i(-x,y))
-			world_coordinates.append(Vector2i(x,-y))
-			world_coordinates.append(Vector2i(-x,-y))
+func create_walker() -> Walker:
+	return Walker.new(size, distance, iterations, start_position)
 
-func spawn_walkers() -> void:
-	for walker in walkers:
-		var walker_start_position: Vector2i = Vector2i(randi() % walker_spray, randi() % walker_spray)
-		walker_paths.append_array(walker.walk(walker_distance, walker_start_position))
+func populate_tilemap() -> void:
+	tilemap.clear()
+	shadow_map.clear()
+	for x in (map_size * 2) + 1:
+		for y in (map_size * 2) + 1:
+			var coord: Vector2i = Vector2i(x - map_size, y - map_size)
+			if map.has(coord):
+				create_tile(coord, Tile.GROUND)
+			else:
+				create_tile(coord, Tile.WALL)
+				create_tile(coord, Tile.WALL_TOP)
+			create_shadow(coord)
 
-func subtract_floor_from_map() -> void:
-	filling_coordinates = world_coordinates.filter(remove_floor_filter)
+func create_shadow(coord: Vector2i) -> void:
+	for x in 3:
+		for y in 3:
+			var adjacent: Vector2i = Vector2i(x - 1, y - 1)
+			if adjacent == Vector2i.ZERO: continue
+			if map.has(coord + adjacent): return
+	shadow_map.set_cell(0, coord, 0, Vector2i(0, 0))
 
-func remove_floor_filter(coordinate: Vector2i):
-	return !walker_paths.has(coordinate)
+func create_tile(coord: Vector2i, tile: Tile) -> void:
+	var layer: Layer = tile as Layer
+	var atlas_coords: Array = (tile_coords[tile] as Array).duplicate()
+	atlas_coords.shuffle()
+	tilemap.set_cell(layer, coord, tileset, atlas_coords[0] as Vector2i)
 
-func post_processing() -> void:
-	fill_wall_coordinates()
 
-func fill_wall_coordinates() -> void:
-	var buffer: Array[Vector2i]
-	var single_wall_buffer: Array[Vector2i]
-	
-	for coords in filling_coordinates:
-		if walker_paths.has(coords + Vector2i.DOWN) and filling_coordinates.has(coords + Vector2i.UP):
-			buffer.append(coords)
-	for coords in buffer:
-		if !has_neighbours(buffer, coords):
-			single_wall_buffer.append(coords)
-	
-	connected_wall_coordinates.append_array(buffer)
-	single_wall_coordinates.append_array(single_wall_buffer)
-	
-	for coords in buffer:
-		if filling_coordinates.has(coords):
-			filling_coordinates.erase(coords)
-	for coords in single_wall_buffer:
-		if filling_coordinates.has(coords):
-			filling_coordinates.erase(coords)
-
-func set_minimum_floor_path() -> void:
-	## TODO Figure out if this is good enough or if i need to make checks on the x axis
-	var floor_buffer: Array[Vector2i]
-	for floor in walker_paths:
-		var tile_above: Vector2i = floor + Vector2i.UP
-		var tile_below: Vector2i = floor + Vector2i.DOWN
-		if filling_coordinates.has(tile_above):
-			if filling_coordinates.has(tile_below):
-				filling_coordinates.erase(tile_below)
-				floor_buffer.append(tile_below)
-	walker_paths.append_array(floor_buffer)
-		
-func has_neighbours(buffer: Array[Vector2i], coords: Vector2i):
-	if buffer.has(coords + Vector2i.LEFT) || buffer.has(coords + Vector2i.RIGHT):
-		return true
-	return false
-#endregion
-
-#region Setting Tiles
-
-func add_floor_to_world() -> void:
-	for coords in walker_paths:
-		world.set_cell(0, coords, 1, Vector2i(3,3))
-
-func add_filling_to_world() -> void:
-	world.set_cells_terrain_connect(0, filling_coordinates, 0, 0)
-
-func add_connected_walls_to_world() -> void:
-	world.set_cells_terrain_connect(0, connected_wall_coordinates, 0, 1)
-
-func add_single_walls_to_world() -> void:
-	for coords in single_wall_coordinates:
-		world.set_cell(0, coords, 1, Vector2i(0,4))
-
-func set_tiles() -> void:
-	add_floor_to_world()
-	add_filling_to_world()
-	add_connected_walls_to_world()
-	add_single_walls_to_world()
-
-#endregion
