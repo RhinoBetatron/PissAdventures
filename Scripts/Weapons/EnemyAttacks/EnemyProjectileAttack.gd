@@ -1,4 +1,4 @@
-class_name EnemyProjectileAttack extends RangedAttack
+class_name EnemyProjectileAttack extends ProjectileAttack
 
 func _physics_process(delta: float) -> void:
 	super(delta)

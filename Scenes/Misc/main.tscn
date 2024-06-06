@@ -143,6 +143,7 @@ position = Vector2(0, -7)
 [node name="WeaponManager" type="Node" parent="Player/WeaponSlot" node_paths=PackedStringArray("player")]
 script = ExtResource("19_yxvd5")
 player = NodePath("../..")
+start_weapon = 5
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
 zoom = Vector2(6, 6)
@@ -150,7 +151,6 @@ position_smoothing_enabled = true
 
 [node name="PlayerStats" type="Node" parent="."]
 script = ExtResource("6_i33jf")
-base_projectile_count = 5
 base_pierce_count = 5
 base_has_ricochet = true
 base_ricochet_count = 5
@@ -176,10 +176,9 @@ tile_map = NodePath("../World")
 
 [node name="LevelGenerator" type="Node" parent="." node_paths=PackedStringArray("world")]
 script = ExtResource("17_tagpv")
-walkers_amount = 10
 walker_distance = 120
 walker_spray = 1
-world_size = 200
+world_size = 100
 world = NodePath("../World")
 
 [node name="WeaponSpawner" type="Node" parent="." node_paths=PackedStringArray("spawn_positions")]

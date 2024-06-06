@@ -1,8 +1,24 @@
-[gd_scene load_steps=7 format=3 uid="uid://s4hcy0aansv0"]
+[gd_scene load_steps=8 format=3 uid="uid://s4hcy0aansv0"]
 
 [ext_resource type="Script" path="res://Scripts/Weapons/Weapon.gd" id="1_4xvga"]
 [ext_resource type="Texture2D" uid="uid://cu66s4wqo43rm" path="res://Assets/Weapons/SniperWeapon/sniper.png" id="2_5qisv"]
 [ext_resource type="PackedScene" uid="uid://bs5slfp13qf6a" path="res://Scenes/Attacks/sniper_attack.tscn" id="2_nwnux"]
+[ext_resource type="PackedScene" uid="uid://chbb4b8gahp01" path="res://Scenes/Components/laser.tscn" id="4_cw15m"]
+
+[sub_resource type="Animation" id="Animation_ujx4e"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Pivot/Sprite2D:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
 
 [sub_resource type="Animation" id="Animation_7qxpx"]
 resource_name = "attack"
@@ -18,21 +34,6 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(0.241484, 1),
 "update": 0,
 "values": [-0.436332, 0.0]
-}
-
-[sub_resource type="Animation" id="Animation_ujx4e"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Pivot/Sprite2D:rotation")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [0.0]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_unc5n"]
@@ -56,9 +57,12 @@ libraries = {
 [node name="Pivot" type="Sprite2D" parent="."]
 
 [node name="Sprite2D" type="Sprite2D" parent="Pivot"]
-scale = Vector2(1, 1)
 texture = ExtResource("2_5qisv")
 offset = Vector2(8, 0)
 
 [node name="Marker2D" type="Marker2D" parent="Pivot/Sprite2D"]
 position = Vector2(6, -0.5)
+
+[node name="Laser" parent="." instance=ExtResource("4_cw15m")]
+position = Vector2(14, 1.5)
+color = Color(1, 0.0901961, 0.0901961, 0.364706)

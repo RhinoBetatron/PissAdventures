@@ -1,23 +1,110 @@
-[gd_scene load_steps=2 format=3 uid="uid://bs5slfp13qf6a"]
+[gd_scene load_steps=6 format=3 uid="uid://bs5slfp13qf6a"]
 
 [ext_resource type="Script" path="res://Scripts/Attacks/HitScanAttack.gd" id="1_vks42"]
+
+[sub_resource type="Gradient" id="Gradient_68w0f"]
+offsets = PackedFloat32Array(0, 0.00584795)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1)
+
+[sub_resource type="Animation" id="Animation_hv4ai"]
+resource_name = "trigger"
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(1),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"queue_free"
+}]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Line2D:gradient:offsets")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [PackedFloat32Array(0, 0.00584795), PackedFloat32Array(0, 1), PackedFloat32Array(0.986355, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Line2D:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(4.43828, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_sfsqp"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Line2D:gradient:offsets")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [PackedFloat32Array(0, 0.00584795)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Line2D:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_x7q46"]
+_data = {
+"RESET": SubResource("Animation_sfsqp"),
+"trigger": SubResource("Animation_hv4ai")
+}
 
 [node name="Sniper Attack" type="Node2D" node_paths=PackedStringArray("ray", "line", "sprite")]
 script = ExtResource("1_vks42")
 ray = NodePath("RayCast2D")
 line = NodePath("Line2D")
 sprite = NodePath("Sprite2D")
-damage = 100
-damage_coefficient = 10.0
+damage = 40
+damage_coefficient = 2.0
 lifetime = -1.0
 is_player_attack = true
 
 [node name="RayCast2D" type="RayCast2D" parent="."]
+enabled = false
 target_position = Vector2(1000, 0)
 collision_mask = 5
 
 [node name="Line2D" type="Line2D" parent="."]
-points = PackedVector2Array(0, 0, 1000, 0)
+points = PackedVector2Array(0, 0)
 width = 1.0
+gradient = SubResource("Gradient_68w0f")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_x7q46")
+}
+autoplay = "trigger"
+speed_scale = 2.0
