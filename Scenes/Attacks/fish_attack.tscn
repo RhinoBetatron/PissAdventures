@@ -111,6 +111,7 @@ fish_sprite = NodePath("Fish")
 speed = 200
 is_sticky = true
 ray = NodePath("RayCast2D")
+homing_force = 7000.0
 sprite = NodePath("Fish")
 damage = 20
 lifetime = -1.0
