@@ -20,10 +20,9 @@ shader_parameter/enabled = false
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_0v4lk"]
 radius = 3.0
-height = 16.0
+height = 10.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_4owsm"]
-radius = 9.21954
 
 [sub_resource type="Animation" id="Animation_ucnco"]
 length = 0.001

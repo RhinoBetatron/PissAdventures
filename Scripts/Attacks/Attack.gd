@@ -1,6 +1,5 @@
 class_name Attack extends Node2D
 
-@export var sprite: Sprite2D
 @export var damage: int
 @export var damage_coefficient: float = 1.0
 @export var lifetime: float
@@ -9,13 +8,6 @@ class_name Attack extends Node2D
 var last_position: Vector2
 var attack_type: Global.AttackType
 
-enum SpriteDirection {
-	LEFT,
-	RIGHT,
-	UP,
-	DOWN
-}
-var sprite_direction: int = SpriteDirection.RIGHT
 
 var crit_chance: float
 var crit_modifier: float
@@ -39,28 +31,3 @@ func is_crit() -> bool:
 	if crit_chance > randf():
 		return true
 	return false
-
-func get_sprite_direction(direction: Vector2) -> int:
-	if direction.x > 0 and abs(direction.x) > abs(direction.y):
-		return SpriteDirection.LEFT
-	if direction.x < 0 and abs(direction.x) > abs(direction.y):
-		return SpriteDirection.RIGHT
-	if direction.y < 0 and abs(direction.y) > abs(direction.x):
-		return SpriteDirection.DOWN
-	if direction.y > 0 and abs(direction.y) > abs(direction.x):
-		return SpriteDirection.UP
-	return SpriteDirection.LEFT
-
-func apply_sprite_direction(direction: int) -> void:
-	if direction == SpriteDirection.RIGHT:
-		sprite.flip_h = false
-		sprite.flip_v = false
-	if direction == SpriteDirection.LEFT:
-		sprite.flip_h = false
-		sprite.flip_v = true
-	if direction == SpriteDirection.UP:
-		sprite.flip_h = false
-		sprite.flip_v = false
-	if direction == SpriteDirection.DOWN:
-		sprite.flip_h = false
-		sprite.flip_v = true

@@ -119,11 +119,11 @@ health_bar = NodePath("../PlayerHealthBar")
 collision_layer = 2
 collision_mask = 32
 health_component = NodePath("../HealthComponent")
-collision_shape = NodePath("CollisionShape2D")
+collision_shape = NodePath("DamageArea")
 has_i_frames = true
 has_damage_numbers = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxComponent"]
+[node name="DamageArea" type="CollisionShape2D" parent="HitboxComponent"]
 position = Vector2(1, 0)
 shape = SubResource("CircleShape2D_v3ole")
 

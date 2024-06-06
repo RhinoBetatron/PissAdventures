@@ -99,11 +99,11 @@ _data = {
 "trigger": SubResource("Animation_uqui1")
 }
 
-[node name="FishAttackAoe" type="Node2D" node_paths=PackedStringArray("area", "sprite")]
+[node name="FishAttackAoe" type="Node2D" node_paths=PackedStringArray("timer", "area")]
 script = ExtResource("1_ni4g8")
 tick_time = 0.4
+timer = NodePath("Timer")
 area = NodePath("Area2D")
-sprite = NodePath("Sprite2D")
 damage = 1
 lifetime = -1.0
 is_player_attack = true
@@ -144,3 +144,5 @@ libraries = {
 "": SubResource("AnimationLibrary_ysh6k")
 }
 autoplay = "trigger"
+
+[node name="Timer" type="Timer" parent="."]

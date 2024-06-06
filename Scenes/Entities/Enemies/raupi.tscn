@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3 uid="uid://bs1niy5ndaxbv"]
+[gd_scene load_steps=23 format=3 uid="uid://bs1niy5ndaxbv"]
 
 [ext_resource type="Script" path="res://Scripts/Entities/Enemies/Raupi.gd" id="1_st2jg"]
 [ext_resource type="Shader" path="res://Material/Shader/white_flash.gdshader" id="2_bd074"]
@@ -6,10 +6,10 @@
 [ext_resource type="PackedScene" uid="uid://cp08cq3m6nlyi" path="res://Scenes/Components/health_bar.tscn" id="3_v6gq2"]
 [ext_resource type="Texture2D" uid="uid://bonvywadgwjyt" path="res://Assets/Entities/shadow.png" id="4_1v23h"]
 [ext_resource type="PackedScene" uid="uid://dpy4o5kushmyk" path="res://Scenes/Components/health_component.tscn" id="6_j30hp"]
-[ext_resource type="Script" path="res://Scripts/Attacks/AreaAttack.gd" id="7_0b1jj"]
 [ext_resource type="PackedScene" uid="uid://bbjbuoggyd7a1" path="res://Scenes/Components/hitbox_component.tscn" id="7_j801l"]
 [ext_resource type="Script" path="res://Scripts/Components/States/StateMachine.gd" id="8_1j44w"]
 [ext_resource type="PackedScene" uid="uid://ciq6wni2goygm" path="res://Scenes/Components/make_materials_unique.tscn" id="8_7hmbc"]
+[ext_resource type="PackedScene" uid="uid://cuatyfnmw2221" path="res://Scenes/Attacks/EnemyAttacks/enemy_aoe_attack.tscn" id="8_iwd5q"]
 [ext_resource type="Script" path="res://Scripts/Components/States/EnemyIdle.gd" id="9_e2ltf"]
 [ext_resource type="Script" path="res://Scripts/Components/States/EnemyFollow.gd" id="10_tft8a"]
 
@@ -18,15 +18,12 @@ shader = ExtResource("2_bd074")
 shader_parameter/enabled = false
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_36t7v"]
-radius = 5.0
+radius = 2.0
 height = 10.0
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6s06g"]
-radius = 3.0
-height = 20.0
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_656xt"]
-radius = 8.0
+radius = 4.0
+height = 22.0
 
 [sub_resource type="Animation" id="Animation_4gpiy"]
 length = 0.001
@@ -137,11 +134,12 @@ vframes = 4
 [node name="ShadowSprite" type="Sprite2D" parent="BodySprite"]
 modulate = Color(1, 1, 1, 0.270588)
 show_behind_parent = true
-position = Vector2(2.38419e-07, 4)
+position = Vector2(0, 4)
 scale = Vector2(2, 0.75)
 texture = ExtResource("4_1v23h")
 
 [node name="Box" type="CollisionShape2D" parent="."]
+position = Vector2(0, -1)
 rotation = 1.5708
 shape = SubResource("CapsuleShape2D_36t7v")
 
@@ -165,23 +163,13 @@ health_component = NodePath("../HealthComponent")
 collision_shape = NodePath("Hitbox")
 
 [node name="Hitbox" type="CollisionShape2D" parent="HitboxComponent"]
-position = Vector2(0, -2)
+position = Vector2(0, -4)
 rotation = 1.5708
 shape = SubResource("CapsuleShape2D_6s06g")
 
-[node name="AreaAttack" type="Node2D" parent="." node_paths=PackedStringArray("area")]
-script = ExtResource("7_0b1jj")
-area = NodePath("DamageArea")
-damage = 5
-lifetime = -1.0
-
-[node name="DamageArea" type="Area2D" parent="AreaAttack"]
-collision_layer = 32
-collision_mask = 2
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaAttack/DamageArea"]
-position = Vector2(-6, -4)
-shape = SubResource("CircleShape2D_656xt")
+[node name="EnemyAoeAttack" parent="." instance=ExtResource("8_iwd5q")]
+position = Vector2(0, -4)
+scale = Vector2(4, 2)
 
 [node name="MovementAnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
