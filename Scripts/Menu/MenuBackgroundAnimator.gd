@@ -28,7 +28,7 @@ func create_sprite(coord: Vector2i) -> void:
 	sprite.position = Vector2(coord) * spacing
 	sprites.append(sprite)
 	add_child(sprite)
-	#await get_tree().create_timer(float(coord.x + coord.y * 2) / 10.0).timeout
+	
 	await get_tree().create_timer(randf_range(0.0, 1.0)).timeout
 	var tween: Tween = get_tree().create_tween()
 	tween.set_loops()
