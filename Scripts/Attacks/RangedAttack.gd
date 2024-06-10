@@ -25,16 +25,21 @@ func set_is_ricochet() -> void:
 	is_ricochet = true
 
 func update_ricochet_count(modifier: float):
+	if modifier == 0:
+		return
 	if is_ricochet:
 		ricochet_count += roundi(modifier)
 	else:
 		is_ricochet = true
 		
 func update_homing(modifier: float):
+	if modifier == 0:
+		return
 	if is_homing:
 		homing_distance += modifier
 	else:
 		is_homing = true
+		homing_distance += modifier
 
 func get_sprite_direction(direction: Vector2) -> int:
 	if direction.x > 0 and abs(direction.x) > abs(direction.y):

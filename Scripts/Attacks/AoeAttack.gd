@@ -17,8 +17,8 @@ func inflict() -> void:
 		if target is HitboxComponent:
 			target.take_damage(self)
 
-func _on_area_entered(area: Area2D) -> void:
-	targets.append(area)
+func _on_area_entered(_area: Area2D) -> void:
+	targets.append(_area)
 
-func _on_area_exited(area: Area2D) -> void:
-	targets.erase(area)
+func _on_area_exited(_area: Area2D) -> void:
+	targets.erase(_area)

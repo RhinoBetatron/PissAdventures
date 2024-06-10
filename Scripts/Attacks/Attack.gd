@@ -8,7 +8,6 @@ class_name Attack extends Node2D
 var last_position: Vector2
 var attack_type: Global.AttackType
 
-
 var crit_chance: float
 var crit_modifier: float
 

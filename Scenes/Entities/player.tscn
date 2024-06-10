@@ -12,8 +12,9 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_aowja"]
 radius = 4.0
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_v3ole"]
-radius = 5.0
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_xu62v"]
+radius = 4.0
+height = 14.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rmnks"]
 shader = ExtResource("2_rriop")
@@ -171,8 +172,8 @@ has_i_frames = true
 has_damage_numbers = false
 
 [node name="DamageArea" type="CollisionShape2D" parent="HitboxComponent"]
-position = Vector2(1, 0)
-shape = SubResource("CircleShape2D_v3ole")
+position = Vector2(0, -6)
+shape = SubResource("CapsuleShape2D_xu62v")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 material = SubResource("ShaderMaterial_rmnks")

@@ -25,6 +25,7 @@ func _physics_process(delta: float) -> void:
 	check_for_collision(delta)
 	calculate_sprite_direction()
 	if is_homing && target != null && is_player_attack:
+		print('test')
 		home(delta)
 	else:
 		set_homing_enemy()
@@ -76,8 +77,8 @@ func set_enemy_null() -> void:
 func home(delta: float) -> void:
 	if target != null:
 		var desired = (target.global_position - global_position).normalized() * speed
-		var home = (desired - velocity).normalized() * homing_force
-		acceleration += home
+		var homing_factor = (desired - velocity).normalized() * homing_force
+		acceleration += homing_factor
 		velocity += acceleration * delta
 		velocity = velocity.clamp(velocity, Vector2(speed, speed))
 		rotation = velocity.angle()
