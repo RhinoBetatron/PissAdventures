@@ -121,10 +121,11 @@ _data = {
 z_index = 1
 collision_layer = 4
 script = ExtResource("1_a2ohh")
-sprite = NodePath("BodySprite")
 experience = 25
 score = 9
 attack_scene = ExtResource("2_w47bv")
+attack_cooldown = null
+sprite = NodePath("BodySprite")
 
 [node name="BodySprite" type="Sprite2D" parent="."]
 material = SubResource("ShaderMaterial_hagvj")
@@ -163,7 +164,7 @@ health_component = NodePath("../HealthComponent")
 collision_shape = NodePath("DamageBox")
 
 [node name="DamageBox" type="CollisionShape2D" parent="HitboxComponent"]
-position = Vector2(0, -11)
+position = Vector2(0, -8)
 shape = SubResource("CircleShape2D_4owsm")
 
 [node name="MovementAnimationPlayer" type="AnimationPlayer" parent="."]

@@ -25,7 +25,6 @@ func _physics_process(delta: float) -> void:
 	check_for_collision(delta)
 	calculate_sprite_direction()
 	if is_homing && target != null && is_player_attack:
-		print('test')
 		home(delta)
 	else:
 		set_homing_enemy()

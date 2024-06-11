@@ -1,6 +1,6 @@
 class_name EyeBatEnemy extends Enemy
 
-var offset = Vector2(0.0, -4.0)
+var offset = Vector2(0.0, -6.0)
 
 func _physics_process(_delta: float) -> void:
 	move_and_slide()
