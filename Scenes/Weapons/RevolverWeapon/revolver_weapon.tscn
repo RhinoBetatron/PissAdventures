@@ -53,7 +53,7 @@ texture = ExtResource("3_pw085")
 hframes = 2
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(4, -1)
+position = Vector2(1, -1)
 
 [node name="AttackAnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {

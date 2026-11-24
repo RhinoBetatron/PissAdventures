@@ -29,6 +29,7 @@ func update(delta: float):
 func physics_update(_delta: float):
 	if enemy:
 		enemy.velocity = move_direction * move_speed
+	if !is_instance_valid(target) or target == null: return
 	var direction = target.global_position - enemy.global_position
 	if	direction.length() < follow_activation_distance:
 		transitioned.emit(self, 'follow')

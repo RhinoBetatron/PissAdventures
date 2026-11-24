@@ -63,8 +63,8 @@ func create_enemy_wave() -> void:
 		var enemy: Enemy = enemies.pick_random().instantiate() as Enemy
 		enemy_wave[enemy] = spawn_positions.get_random_spawn_position_centered()
 		enemy.id = current_wave_score
-		current_wave_score += enemy.score
-	EnemyStore.enemies = enemy_wave
+		# guard against enemies with no score, which would loop forever
+		current_wave_score += maxi(enemy.score, 1)
 	wave_score += 20
 
 func create_placeholders() -> void:
@@ -85,4 +85,5 @@ func _on_spawn_positions_is_ready() -> void:
 	is_spawn_enabled = true
 	
 func _bubble_spawn_signal(enemy: Enemy) -> void:
+	EnemyStore.enemies[enemy] = enemy.global_position
 	enemy_spawned.emit(enemy)

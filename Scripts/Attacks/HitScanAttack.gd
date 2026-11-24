@@ -42,7 +42,7 @@ func cast_shot(index: int) -> void:
 			cast_shot(index + 1)
 			return
 	else:
-		line.points.append(ray.target_position)
+		line.add_point(to_local(ray.to_global(ray.target_position)))
 	
 
 func deal_damage(target: Node2D) -> void:

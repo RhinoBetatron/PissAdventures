@@ -59,7 +59,7 @@ texture = ExtResource("3_dboog")
 hframes = 10
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(9, 0)
+position = Vector2(2.5, 0)
 
 [node name="AttackAnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
