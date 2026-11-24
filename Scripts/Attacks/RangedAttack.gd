@@ -27,11 +27,9 @@ func set_is_ricochet() -> void:
 func update_ricochet_count(modifier: float):
 	if modifier == 0:
 		return
-	if is_ricochet:
-		ricochet_count += roundi(modifier)
-	else:
-		is_ricochet = true
-		
+	is_ricochet = true
+	ricochet_count += roundi(modifier)
+
 func update_homing(modifier: float):
 	if modifier == 0:
 		return

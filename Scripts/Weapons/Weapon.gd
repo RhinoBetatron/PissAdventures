@@ -52,7 +52,7 @@ func spawn_attack(stats: PlayerStats) -> void:
 			instantiated_attack.update_pierce_count(stats.pierce_count)
 			instantiated_attack.update_homing(stats.homing_distance)
 		get_parent().get_parent().add_sibling(instantiated_attack)
-	await get_tree().create_timer(stats.base_attack_duration *  (1 / attack_speed), false).timeout
+	await get_tree().create_timer(maxf(stats.attack_duration, 0.1) * (1 / attack_speed), false).timeout
 	cooldown.emit(false)
 
 func _input(event: InputEvent) -> void:

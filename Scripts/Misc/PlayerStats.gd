@@ -36,7 +36,7 @@ func _ready() -> void:
 	projectile_spread = base_projectile_spread
 	pierce_count = base_pierce_count
 	has_ricochet = base_has_ricochet
-	ricochet_count = base_has_ricochet
+	ricochet_count = base_ricochet_count
 	has_homing = base_has_homing
 	homing_distance = base_homing_distance
 	Global.player_stats = self as PlayerStats
