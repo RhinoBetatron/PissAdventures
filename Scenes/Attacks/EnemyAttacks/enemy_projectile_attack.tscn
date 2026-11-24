@@ -5,10 +5,10 @@
 
 [node name="EnemyProjectileAttack" type="Node2D" node_paths=PackedStringArray("ray", "sprite")]
 script = ExtResource("1_6lb5j")
-speed = 70
+speed = 50
 ray = NodePath("RayCast2D")
 sprite = NodePath("Sprite2D")
-damage = 5
+damage = 10
 lifetime = 2.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
