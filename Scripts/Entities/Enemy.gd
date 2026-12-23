@@ -6,6 +6,11 @@ class_name Enemy extends CharacterBody2D
 @export var attack_scene: PackedScene
 
 @export var attack_cooldown: float = 1.5
+@export_range(0.0, 1.0) var knockback_resistance: float = 0.0
+@export var knockback_decay: float = 300.0
+@export var max_knockback: float = 80.0
+
+var knockback: Vector2 = Vector2.ZERO
 var is_attack_on_cooldown: bool
 
 var id: int
@@ -20,6 +25,28 @@ var sprite_direction: int = SpriteDirection.LEFT
 
 signal _die(experience: int)
 signal die_no_args()
+
+func _ready() -> void:
+	for child in get_children():
+		if child is HitboxComponent:
+			child.damaged.connect(_on_damaged)
+
+func _on_damaged(_amount: int, is_critical: bool, attack: Attack) -> void:
+	if is_critical:
+		GameFeel.shake(0.12)
+	if is_instance_valid(attack) and attack.knockback > 0.0:
+		apply_knockback(attack.get_knockback_direction(global_position) * attack.knockback)
+
+func apply_knockback(impulse: Vector2) -> void:
+	knockback = (knockback + impulse * (1.0 - knockback_resistance)).limit_length(max_knockback)
+
+## use instead of move_and_slide() so hits push the enemy around
+func move_with_knockback(delta: float) -> void:
+	var base_velocity: Vector2 = velocity
+	velocity += knockback
+	move_and_slide()
+	velocity = base_velocity
+	knockback = knockback.move_toward(Vector2.ZERO, knockback_decay * delta)
 
 func spawn_attack(spawn_offset: Vector2 = Vector2.ZERO) -> void:
 	if !is_instance_valid(Global.player): return
