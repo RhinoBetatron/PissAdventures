@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Scripts/Menu/DeathMenu.gd" id="1_71d01"]
 [ext_resource type="Script" path="res://Scripts/Misc/FloorManager.gd" id="30_floor"]
+[ext_resource type="Script" path="res://Scripts/Misc/CoopCamera.gd" id="33_camera"]
+[ext_resource type="Script" path="res://Scripts/Misc/CoopManager.gd" id="34_coop"]
 [ext_resource type="PackedScene" path="res://Scenes/Entities/Enemies/froggy.tscn" id="31_froggy"]
 [ext_resource type="PackedScene" path="res://Scenes/Entities/Enemies/blob_bot.tscn" id="32_blob_bot"]
 [ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_c8o0w"]
@@ -314,9 +316,10 @@ script = ExtResource("19_yxvd5")
 player = NodePath("../..")
 start_weapon = 3
 
-[node name="Camera2D" type="Camera2D" parent="Player"]
+[node name="Camera2D" type="Camera2D" parent="."]
 zoom = Vector2(6, 6)
 position_smoothing_enabled = true
+script = ExtResource("33_camera")
 
 [node name="PlayerStats" type="Node" parent="."]
 script = ExtResource("6_i33jf")
@@ -357,13 +360,17 @@ enemy_spawner = NodePath("../EnemySpawner")
 level_generator = NodePath("../LevelGenerator")
 spawn_positions = NodePath("../SpawnPositions")
 
+[node name="CoopManager" type="Node" parent="." node_paths=PackedStringArray("stats", "spawn_positions")]
+script = ExtResource("34_coop")
+stats = NodePath("../PlayerStats")
+spawn_positions = NodePath("../SpawnPositions")
+
 [connection signal="on_pause" from="UpgradeOverlay" to="UpgradeOverlay/Control/ColorRect/UpgradeContainer/Content1" method="_on_upgrade_canvas_on_pause"]
 [connection signal="on_pause" from="UpgradeOverlay" to="UpgradeOverlay/Control/ColorRect/UpgradeContainer/Content2" method="_on_upgrade_canvas_on_pause"]
 [connection signal="on_pause" from="UpgradeOverlay" to="UpgradeOverlay/Control/ColorRect/UpgradeContainer/Content3" method="_on_upgrade_canvas_on_pause"]
 [connection signal="button_pressed" from="UpgradeOverlay/Control/ColorRect/UpgradeContainer/Content1" to="UpgradeOverlay" method="pause"]
 [connection signal="button_pressed" from="UpgradeOverlay/Control/ColorRect/UpgradeContainer/Content2" to="UpgradeOverlay" method="pause"]
 [connection signal="button_pressed" from="UpgradeOverlay/Control/ColorRect/UpgradeContainer/Content3" to="UpgradeOverlay" method="pause"]
-[connection signal="on_death" from="Player" to="DeathOverlay" method="_on_player_on_death"]
 [connection signal="is_picking_up" from="Player/WeaponSlot/WeaponManager" to="Player" method="_on_weapon_manager_is_picking_up"]
 [connection signal="enemy_spawned" from="EnemySpawner" to="ExperienceHook" method="_on_spawner_enemy_spawned"]
 [connection signal="lvl_up" from="ExperienceHook" to="UpgradeOverlay" method="_on_experience_hook_lvl_up"]

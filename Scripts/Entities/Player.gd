@@ -14,6 +14,18 @@ class_name Player extends CharacterBody2D
 @export var dash_cooldown: float = 1.0
 @export var afterimage_interval: float = 0.03
 
+@export_group("Co-op")
+## which row of Player_Variations.png to use (0 blue, 1 orange, 2 green, 3 dark)
+@export var color_row: int = 0
+@export var revive_time: float = 3.0
+@export var revive_distance: float = 20.0
+@export var downed_speed_multiplier: float = 0.3
+@export var revive_invincibility: float = 1.5
+
+const FRAMES_PER_ROW: int = 8
+const FRAME_SIZE: int = 16
+const DOWNED_FRAME: int = 7
+
 var is_attacking: bool = false
 var is_on_cooldown: bool = false
 var alive: bool = true
@@ -21,6 +33,10 @@ var active: bool = true
 
 var is_moving: bool = false
 var weapon_manager: WeaponManager
+## down but not out: crawls, can't shoot, can be revived by a teammate
+var is_downed: bool = false
+var revive_progress: float = 0.0
+var revive_ring: ReviveRing
 
 var is_dashing: bool = false
 var is_dash_ready: bool = true
@@ -28,9 +44,14 @@ var dash_direction: Vector2 = Vector2.ZERO
 
 signal on_death
 signal dashed
+signal downed
+signal revived
 
 func _ready() -> void:
 	PlayerRegistry.register(self)
+	apply_color_row()
+	revive_ring = ReviveRing.new()
+	add_child(revive_ring)
 	spawn_positions.is_ready.connect(move_player_to_spawnable_position)
 	hitbox.damaged.connect(_on_damaged)
 
@@ -40,6 +61,10 @@ func _physics_process(delta: float) -> void:
 			velocity = dash_direction * dash_speed
 		else:
 			handle_movement(delta)
+		if is_downed:
+			velocity *= downed_speed_multiplier
+			update_revive(delta)
+		apply_tether()
 		point_weapon()
 		move_and_slide()
 
@@ -55,11 +80,11 @@ func handle_movement(delta: float) -> void:
 ## continuous input is polled from this player's controller so several
 ## players on different devices never read each other's input
 func read_input() -> void:
-	if !alive:
+	if !alive and !is_downed:
 		is_attacking = false
 		is_moving = false
 		return
-	is_attacking = controller.is_attack_held()
+	is_attacking = alive and controller.is_attack_held()
 	var direction: Vector2 = controller.get_direction()
 	is_moving = direction != Vector2.ZERO
 	if direction.x < 0.0:
@@ -127,12 +152,40 @@ func animate() -> void:
 				$BodyAnimator.play(&"walk")
 			else:
 				$BodyAnimator.play(&"idle")
+		elif is_downed:
+			$BodyAnimator.stop()
+			sprite.frame = DOWNED_FRAME
 		else:
 			if $BodyAnimator.current_animation != &"die":
 				$BodyAnimator.play(&"die")
 
+## limits the sprite sheet to this player's colour row, so the existing
+## animations (frames 0-7) work for every colour
+func apply_color_row() -> void:
+	sprite.region_enabled = true
+	sprite.region_rect = Rect2(0, color_row * FRAME_SIZE, FRAMES_PER_ROW * FRAME_SIZE, FRAME_SIZE)
+	sprite.hframes = FRAMES_PER_ROW
+	sprite.vframes = 1
+
+## soft leash: stops moving further away from the rest of the group
+func apply_tether() -> void:
+	var center: Vector2 = PlayerRegistry.get_group_center(self)
+	if center == global_position: return
+	var offset: Vector2 = global_position - center
+	if offset.length() > PlayerRegistry.tether_radius:
+		var outward: Vector2 = offset.normalized()
+		var outward_speed: float = velocity.dot(outward)
+		if outward_speed > 0.0:
+			velocity -= outward * outward_speed
+
 func move_player_to_spawnable_position() -> void:
-	global_position = spawn_positions.get_random_spawn_position_centered()
+	var leader: Player = PlayerRegistry.players[0] if !PlayerRegistry.players.is_empty() else self
+	if leader == self:
+		global_position = spawn_positions.get_random_spawn_position_centered()
+	else:
+		# the rest of the group spawns next to the first player
+		var index: int = PlayerRegistry.players.find(self)
+		global_position = spawn_positions.get_spawn_position_near(leader.global_position + Vector2(12 * index, 0))
 
 func attack() -> void:
 	await weapon.spawn_attack(stats)
@@ -160,3 +213,48 @@ func emit_death_signal() -> void:
 func die() -> void:
 	if alive:
 		alive = false
+		# with teammates still standing you go down instead of dying
+		if !PlayerRegistry.get_living_players().is_empty():
+			go_down()
+		else:
+			PlayerRegistry.down_all_players()
+
+func go_down() -> void:
+	is_downed = true
+	revive_progress = 0.0
+	is_dashing = false
+	sprite.modulate = Color(0.6, 0.6, 0.6)
+	DamageNumbers.display_text("DOWN", global_position + Vector2(0, -18), Color("#f66"))
+	downed.emit()
+
+## called when the whole team is down: downed players die for real
+func finish_dying() -> void:
+	is_downed = false
+	sprite.modulate = Color.WHITE
+
+func update_revive(delta: float) -> void:
+	var rescuer_near: bool = PlayerRegistry.get_living_players().any(
+		func(p: Player): return p.global_position.distance_to(global_position) < revive_distance)
+	if rescuer_near:
+		revive_progress += delta
+	else:
+		revive_progress = maxf(revive_progress - delta, 0.0)
+	revive_ring.progress = revive_progress / revive_time
+	if revive_progress >= revive_time:
+		revive()
+
+func revive() -> void:
+	is_downed = false
+	alive = true
+	revive_progress = 0.0
+	revive_ring.progress = 0.0
+	sprite.modulate = Color.WHITE
+	var health: HealthComponent = hitbox.health_component
+	health.health = 0.0
+	health.heal(health.MAX_HEALTH * 0.5)
+	hitbox.is_dead = false
+	hitbox.i_frame_duration = revive_invincibility
+	hitbox.set_invincible()
+	hitbox.i_frame_duration = 0.25
+	DamageNumbers.display_text("REVIVED", global_position + Vector2(0, -18), Color("#6f6"))
+	revived.emit()

@@ -111,7 +111,7 @@ func spawn_extra_enemy(enemy: Enemy, at: Vector2) -> void:
 func scale_enemy_for_floor(enemy: Enemy) -> void:
 	for child in enemy.get_children():
 		if child is HealthComponent:
-			child.MAX_HEALTH = roundi(child.MAX_HEALTH * RunState.get_enemy_health_multiplier())
+			child.MAX_HEALTH = roundi(child.MAX_HEALTH * RunState.get_enemy_health_multiplier() * PlayerRegistry.get_enemy_health_scale())
 
 ## drops the current wave and waits for the next level to be ready
 func reset_for_floor() -> void:

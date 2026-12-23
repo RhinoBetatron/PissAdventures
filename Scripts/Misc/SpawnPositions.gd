@@ -20,3 +20,14 @@ func get_random_spawn_position() -> Vector2i:
 
 func get_random_spawn_position_centered() -> Vector2:
 	return get_random_spawn_position() as Vector2 * 16 + Vector2(8.0,8.0)
+
+## centre of the spawnable tile closest to `target`
+func get_spawn_position_near(target: Vector2) -> Vector2:
+	var best: Vector2i = spawnable_tiles[0]
+	var best_distance: float = INF
+	for tile in spawnable_tiles:
+		var distance: float = (Vector2(tile) * 16 + Vector2(8, 8)).distance_squared_to(target)
+		if distance < best_distance:
+			best_distance = distance
+			best = tile
+	return Vector2(best) * 16 + Vector2(8.0, 8.0)
