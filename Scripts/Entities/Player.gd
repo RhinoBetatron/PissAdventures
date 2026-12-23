@@ -20,10 +20,7 @@ var alive: bool = true
 var active: bool = true
 
 var is_moving: bool = false
-var right: bool
-var left: bool
-var up: bool
-var down: bool
+var weapon_manager: WeaponManager
 
 var is_dashing: bool = false
 var is_dash_ready: bool = true
@@ -33,7 +30,7 @@ signal on_death
 signal dashed
 
 func _ready() -> void:
-	Global.player = self
+	PlayerRegistry.register(self)
 	spawn_positions.is_ready.connect(move_player_to_spawnable_position)
 	hitbox.damaged.connect(_on_damaged)
 
@@ -47,6 +44,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 
 func _process(_delta: float) -> void:
+	read_input()
 	animate()
 	if	(is_attacking and !is_on_cooldown):
 		attack()
@@ -54,19 +52,35 @@ func _process(_delta: float) -> void:
 func handle_movement(delta: float) -> void:
 	velocity = controller.get_velocity(delta, stats.move_speed)
 
+## continuous input is polled from this player's controller so several
+## players on different devices never read each other's input
+func read_input() -> void:
+	if !alive:
+		is_attacking = false
+		is_moving = false
+		return
+	is_attacking = controller.is_attack_held()
+	var direction: Vector2 = controller.get_direction()
+	is_moving = direction != Vector2.ZERO
+	if direction.x < 0.0:
+		sprite.flip_h = true
+	elif direction.x > 0.0:
+		sprite.flip_h = false
+
 func _input(event: InputEvent) -> void:
-	if alive:
-		check_attack_input(event)
-		flip_sprite(event)
-		check_for_movement(event)
-		if event.is_action_pressed(&"dash"):
-			try_dash()
+	if alive and controller.is_dash_event(event):
+		try_dash()
+
+## world position this player is aiming at
+func get_aim_position() -> Vector2:
+	var origin: Vector2 = weapon_slot.global_position
+	return origin + controller.get_aim_direction(origin, get_global_mouse_position()) * 100.0
 
 func try_dash() -> void:
 	if !is_dash_ready or is_dashing or !active or !alive: return
 	var direction: Vector2 = controller.get_direction()
 	if direction == Vector2.ZERO:
-		direction = global_position.direction_to(get_global_mouse_position())
+		direction = global_position.direction_to(get_aim_position())
 	if direction == Vector2.ZERO:
 		direction = Vector2.LEFT if sprite.flip_h else Vector2.RIGHT
 	dash(direction)
@@ -106,31 +120,6 @@ func _on_damaged(_amount: int, _is_critical: bool, _attack: Attack) -> void:
 	GameFeel.shake(0.4)
 	GameFeel.hit_stop(0.05)
 
-func flip_sprite(event: InputEvent) -> void:
-	if event.is_action_pressed(&"move_left"):
-		sprite.flip_h = true
-	if event.is_action_pressed(&"move_right"):
-		sprite.flip_h = false
-
-func check_for_movement(event: InputEvent) -> void:
-	if event.is_action_pressed(&"move_left"):
-		left = true
-	if event.is_action_pressed(&"move_right"):
-		right = true
-	if event.is_action_pressed(&"move_up"):
-		up = true
-	if event.is_action_pressed(&"move_down"):
-		down = true
-	if event.is_action_released(&"move_left"):
-		left = false
-	if event.is_action_released(&"move_right"):
-		right = false
-	if event.is_action_released(&"move_up"):
-		up = false
-	if event.is_action_released(&"move_down"):
-		down = false
-	is_moving = left || right || up || down
-
 func animate() -> void:
 	if active:
 		if alive:
@@ -142,12 +131,6 @@ func animate() -> void:
 			if $BodyAnimator.current_animation != &"die":
 				$BodyAnimator.play(&"die")
 
-func check_attack_input(event: InputEvent) -> void:
-	if	event.is_action_pressed(&"attack"):
-		is_attacking = true
-	if	event.is_action_released(&"attack"):
-		is_attacking = false
-		
 func move_player_to_spawnable_position() -> void:
 	global_position = spawn_positions.get_random_spawn_position_centered()
 
@@ -156,8 +139,7 @@ func attack() -> void:
 	
 func point_weapon() -> void:
 	if active:
-		var angle = (get_global_mouse_position() - weapon_slot.global_position).angle()
-		weapon_slot.rotation = angle
+		weapon_slot.rotation = (get_aim_position() - weapon_slot.global_position).angle()
 
 func set_weapon(_weapon: Weapon) -> void:
 	if weapon != null:

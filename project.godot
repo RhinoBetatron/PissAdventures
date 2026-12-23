@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+PlayerRegistry="*res://Scripts/Misc/Singleton/PlayerRegistry.gd"
 Global="*res://Scripts/Misc/Singleton/Global.gd"
 DamageNumbers="*res://Scripts/Misc/Singleton/DamageNumbers.gd"
 EnemyStore="*res://Scripts/Misc/Singleton/EnemyStore.gd"

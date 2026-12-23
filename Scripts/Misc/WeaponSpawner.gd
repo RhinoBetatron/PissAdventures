@@ -15,7 +15,7 @@ var is_spawn_enabled: bool = false
 var spawn_counter = 5
 var current_spawn_counter = 0
 
-signal pick_up(weapon_type: int)
+signal pick_up(weapon_type: int, player: Player)
 
 func _on_experience_hook_lvl_up() -> void:
 	spawn_weapon(spawn_positions.get_random_spawn_position_centered())
@@ -33,6 +33,8 @@ func roll_weapon() -> WeaponPickup:
 	var weapon_index = randi_range(0, weapon_pickups.size() - 1)
 	return weapon_pickups[weapon_index].instantiate() as WeaponPickup
 
-func emit_pick_up(weapon_type: int) -> void:
-	pick_up.emit(weapon_type)
+func emit_pick_up(weapon_type: int, player: Player) -> void:
+	if is_instance_valid(player) and player.weapon_manager != null:
+		player.weapon_manager.assign_weapon(weapon_type)
+	pick_up.emit(weapon_type, player)
 

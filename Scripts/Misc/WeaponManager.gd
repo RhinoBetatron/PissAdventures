@@ -15,6 +15,7 @@ var weapons: Dictionary = {
 signal is_picking_up(value: bool)
 
 func _ready() -> void:
+	player.weapon_manager = self
 	assign_weapon(start_weapon)
 	
 func assign_weapon(weapon_type: int):
@@ -24,6 +25,3 @@ func assign_weapon(weapon_type: int):
 	await weapon.ready
 	player.set_weapon(weapon)
 	is_picking_up.emit(false)
-
-func _on_weapon_spawner_pick_up(weapon_type: int) -> void:
-	assign_weapon(weapon_type)

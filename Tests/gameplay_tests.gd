@@ -6,6 +6,10 @@ const MAIN := preload("res://Scenes/Misc/main.tscn")
 const BLOB := preload("res://Scenes/Entities/Enemies/blob.tscn")
 const NINJA := preload("res://Scenes/Attacks/ninja_star_attack.tscn")
 const ENEMY_PROJ := preload("res://Scenes/Attacks/EnemyAttacks/enemy_projectile_attack.tscn")
+const PLAYER := preload("res://Scenes/Entities/player.tscn")
+const WEAPON_MANAGER := preload("res://Scripts/Misc/WeaponManager.gd")
+const PENCIL_PICKUP := preload("res://Scenes/Weapons/PencilWeapon/pencil_weapon_pickup.tscn")
+const SNIPER_PICKUP := preload("res://Scenes/Weapons/SniperWeapon/sniper_weapon_pick_up.tscn")
 
 var failures: int = 0
 var main: Node
@@ -14,6 +18,11 @@ func _ready() -> void:
 	await run("dash moves fast, is intangible, then cools down", test_dash)
 	await run("projectile hits knock enemies back", test_knockback)
 	await run("player damage shakes the screen", test_player_damage_shake)
+	await run("second player registers alongside the first", test_second_player_registers)
+	await run("enemies chase the nearest player", test_enemies_chase_nearest)
+	await run("enemies ignore dead players", test_dead_players_ignored)
+	await run("weapon pickup goes to the player who touched it", test_pickup_goes_to_toucher)
+	await run("gamepad controller moves and aims from its own sticks", test_gamepad_controller)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -85,3 +94,93 @@ func test_player_damage_shake() -> bool:
 	main.add_child(shot)
 	await frames(20)
 	return GameFeel.trauma > 0.0 and p.get_node("HealthComponent").health < 100
+
+## adds a second real player using gamepad 0, placed at `position`
+func add_second_player(position: Vector2) -> Player:
+	var controller := PlayerController.new()
+	controller.device = 0
+	main.add_child(controller)
+	var p2: Player = PLAYER.instantiate()
+	p2.stats = main.get_node("PlayerStats")
+	p2.controller = controller
+	p2.spawn_positions = main.get_node("SpawnPositions")
+	var slot := Node2D.new()
+	slot.name = "WeaponSlot"
+	slot.position = Vector2(0, -7)
+	p2.add_child(slot)
+	p2.weapon_slot = slot
+	var manager: WeaponManager = WEAPON_MANAGER.new()
+	manager.player = p2
+	manager.start_weapon = Global.WeaponType.REVOLVER
+	slot.add_child(manager)
+	main.add_child(p2)
+	p2.global_position = position
+	await frames(3)
+	return p2
+
+func test_second_player_registers() -> bool:
+	var p2 := await add_second_player(player().global_position)
+	return PlayerRegistry.players.size() == 2 and PlayerRegistry.players.has(p2) and p2.weapon is RevolverWeapon
+
+func test_enemies_chase_nearest() -> bool:
+	var open: Vector2 = find_open_row(6)
+	# move player 1 far away, put player 2 near the enemy
+	player().global_position = open + Vector2(2000, 2000)
+	var p2 := await add_second_player(open + Vector2(80, 0))
+	var b: Enemy = BLOB.instantiate()
+	main.add_child(b)
+	b.global_position = open + Vector2(20, 0)
+	await frames(30)
+	return b.get_node("StateMachine").current_state is FollowState and b.velocity.x > 0.0 and PlayerRegistry.get_nearest_player(b.global_position) == p2
+
+func test_dead_players_ignored() -> bool:
+	var p := player()
+	p.alive = false
+	var none: bool = PlayerRegistry.get_nearest_player(p.global_position) == null
+	var p2 := await add_second_player(p.global_position + Vector2(5000, 0))
+	return none and PlayerRegistry.get_nearest_player(p.global_position) == p2
+
+func test_pickup_goes_to_toucher() -> bool:
+	var p := player()
+	var p2 := await add_second_player(p.global_position + Vector2(300, 0))
+	var pickup: WeaponPickup = SNIPER_PICKUP.instantiate()
+	pickup.weapon_pick_up.connect(main.get_node("WeaponSpawner").emit_pick_up)
+	main.add_child(pickup)
+	pickup.global_position = p2.hitbox.global_position
+	await frames(10)
+	var p1_kept: bool = !p.weapon.scene_file_path.contains("sniper")
+	return p2.weapon.scene_file_path.contains("sniper") and p1_kept and !is_instance_valid(pickup)
+
+func test_gamepad_controller() -> bool:
+	var controller := PlayerController.new()
+	controller.device = 0
+	add_child(controller)
+	var events := [[JOY_AXIS_LEFT_X, -1.0], [JOY_AXIS_RIGHT_Y, 1.0]]
+	for e in events:
+		var motion := InputEventJoypadMotion.new()
+		motion.device = 0
+		motion.axis = e[0]
+		motion.axis_value = e[1]
+		Input.parse_input_event(motion)
+	await frames(2)
+	var move: Vector2 = controller.get_direction()
+	var aim: Vector2 = controller.get_aim_direction(Vector2.ZERO, Vector2(999, 999))
+	# the keyboard player must not react to gamepad 0's sticks
+	var keyboard := PlayerController.new()
+	add_child(keyboard)
+	var keyboard_move: Vector2 = keyboard.get_direction()
+	var dash := InputEventJoypadButton.new()
+	dash.device = 0
+	dash.button_index = JOY_BUTTON_A
+	dash.pressed = true
+	var ok: bool = move.is_equal_approx(Vector2.LEFT) and aim.is_equal_approx(Vector2.DOWN) \
+		and keyboard_move == Vector2.ZERO and controller.is_dash_event(dash) and !keyboard.is_dash_event(dash)
+	for e in events:
+		var reset := InputEventJoypadMotion.new()
+		reset.device = 0
+		reset.axis = e[0]
+		reset.axis_value = 0.0
+		Input.parse_input_event(reset)
+	controller.queue_free()
+	keyboard.queue_free()
+	return ok

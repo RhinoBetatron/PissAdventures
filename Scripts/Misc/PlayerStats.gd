@@ -39,7 +39,6 @@ func _ready() -> void:
 	ricochet_count = base_ricochet_count
 	has_homing = base_has_homing
 	homing_distance = base_homing_distance
-	Global.player_stats = self as PlayerStats
 
 func update_move_speed(modifier: float):
 	move_speed += modifier

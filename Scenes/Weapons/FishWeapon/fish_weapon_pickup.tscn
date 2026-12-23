@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://cnf1p1l5mpen"]
 
-[ext_resource type="Script" path="res://Scripts/Weapons/FishWeapon/FishWeaponPickup.gd" id="1_lj6dw"]
+[ext_resource type="Script" path="res://Scripts/Weapons/WeaponPickup.gd" id="1_lj6dw"]
 [ext_resource type="Texture2D" uid="uid://b6e3tmoxs1gao" path="res://Assets/Weapons/FishWeapon/FishWeapon.png" id="2_f2ptk"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_kvnyd"]
@@ -10,6 +10,7 @@ height = 18.0
 [node name="FishWeaponPickup" type="Node2D" node_paths=PackedStringArray("weapon_area")]
 rotation = -0.785398
 script = ExtResource("1_lj6dw")
+weapon_type = 2
 weapon_area = NodePath("Area2D")
 
 [node name="Area2D" type="Area2D" parent="."]

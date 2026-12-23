@@ -1,8 +1,5 @@
 extends Node
 
-var player: Player
-var player_stats: PlayerStats
-
 enum WeaponType {
 	REVOLVER = 0,
 	BEE_GUN = 1,
@@ -23,8 +20,7 @@ enum AttackType {
 }
 
 func reset() -> void:
-	player = null
-	player_stats = null
+	PlayerRegistry.reset()
 	UpgradeStore.reset()
 	EnemyStore.reset()
 	GameFeel.reset()

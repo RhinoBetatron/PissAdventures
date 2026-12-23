@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://dpk6ytbsfembd"]
 
-[ext_resource type="Script" path="res://Scripts/Weapons/BeeWeapon/BeeWeaponPickup.gd" id="1_xog8n"]
+[ext_resource type="Script" path="res://Scripts/Weapons/WeaponPickup.gd" id="1_xog8n"]
 [ext_resource type="Texture2D" uid="uid://koof7o27ibsl" path="res://Assets/Weapons/BeeWeapon/BeeWeapon.png" id="2_e7cbo"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ascqo"]
@@ -10,6 +10,7 @@ height = 8.48528
 [node name="BeeWeaponPickup" type="Node2D" node_paths=PackedStringArray("weapon_area")]
 rotation = -0.785398
 script = ExtResource("1_xog8n")
+weapon_type = 1
 weapon_area = NodePath("Area2D")
 
 [node name="Area2D" type="Area2D" parent="."]

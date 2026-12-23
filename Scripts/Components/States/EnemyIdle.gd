@@ -4,7 +4,6 @@ class_name IdleState extends State
 @export var move_speed: = 10
 @export var follow_activation_distance: float = 100.0
 
-@onready var target: Node2D = Global.player as Node2D
 
 var move_direction: Vector2
 var wander_time: float
@@ -27,6 +26,7 @@ func update(delta: float):
 		randomize_wander()
 
 func physics_update(_delta: float):
+	var target: Player = PlayerRegistry.get_nearest_player(enemy.global_position)
 	if enemy:
 		enemy.velocity = move_direction * move_speed
 	if !is_instance_valid(target) or target == null: return

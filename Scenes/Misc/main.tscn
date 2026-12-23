@@ -362,4 +362,3 @@ spawn_positions = NodePath("../SpawnPositions")
 [connection signal="is_ready" from="SpawnPositions" to="EnemySpawner" method="_on_spawn_positions_is_ready"]
 [connection signal="is_ready" from="SpawnPositions" to="WeaponSpawner" method="_on_spawn_positions_is_ready"]
 [connection signal="done" from="LevelGenerator" to="SpawnPositions" method="_on_level_generator_done"]
-[connection signal="pick_up" from="WeaponSpawner" to="Player/WeaponSlot/WeaponManager" method="_on_weapon_spawner_pick_up"]
