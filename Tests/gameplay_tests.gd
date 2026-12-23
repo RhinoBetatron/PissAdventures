@@ -34,6 +34,14 @@ func _ready() -> void:
 	await run("entering the portal starts a fresh, harder floor", test_next_floor)
 	await run("elites drop guaranteed coupons", test_elite_coupons)
 	await run("elite chance grows with each floor", test_elite_chance)
+	await run("pressing START on a gamepad joins a new coloured player", test_join)
+	await run("a player with teammates alive goes down and can be revived", test_downed_revive)
+	await run("the run ends only when the whole team is down", test_team_wipe)
+	await run("solo death still shows the game over screen", test_solo_death)
+	await run("camera frames the whole group", test_coop_camera)
+	await run("tether stops players walking away from the group", test_tether)
+	await run("enemy health scales with player count", test_health_scaling)
+	await run("next floor spawns the group together", test_group_spawn)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -345,3 +353,98 @@ func test_elite_chance() -> bool:
 	RunState.current_floor = 50
 	var capped: float = spawner.get_elite_chance()
 	return is_equal_approx(first, 0.04) and is_equal_approx(fifth, 0.2) and is_equal_approx(capped, spawner.elite_max_chance)
+
+func press_start(device: int) -> void:
+	var start := InputEventJoypadButton.new()
+	start.device = device
+	start.button_index = JOY_BUTTON_START
+	start.pressed = true
+	main.get_node("CoopManager")._input(start)
+
+func joined_player(device: int) -> Player:
+	press_start(device)
+	await frames(3)
+	for p in PlayerRegistry.players:
+		if p.controller.device == device:
+			return p
+	return null
+
+func test_join() -> bool:
+	var p2 := await joined_player(1)
+	var ok: bool = p2 != null and p2.color_row == 1 and p2.sprite.region_rect.position.y == 16 and p2.weapon != null
+	press_start(1)
+	await frames(2)
+	return ok and PlayerRegistry.players.size() == 2
+
+func test_downed_revive() -> bool:
+	var p := player()
+	var p2 := await joined_player(1)
+	p.global_position = p2.global_position + Vector2(200, 0)
+	p2.die()
+	await frames(2)
+	var downed: bool = p2.is_downed and !p2.alive and PlayerRegistry.get_nearest_player(p2.global_position) == p
+	var overlay: DeathMenu = main.get_node("DeathOverlay")
+	# a teammate stands next to them for the revive time
+	p.global_position = p2.global_position + Vector2(5, 0)
+	await get_tree().create_timer(p2.revive_time + 0.3).timeout
+	var health: HealthComponent = p2.hitbox.health_component
+	return downed and !overlay.is_shown and p2.alive and !p2.is_downed and is_equal_approx(health.health, health.MAX_HEALTH * 0.5)
+
+func test_team_wipe() -> bool:
+	var p := player()
+	var p2 := await joined_player(1)
+	var wiped := [0]
+	PlayerRegistry.all_players_down.connect(func(): wiped[0] += 1)
+	p2.die()
+	await frames(5)
+	var after_first: bool = wiped[0] == 0
+	p.die()
+	await get_tree().create_timer(1.0).timeout
+	return after_first and wiped[0] == 1 and main.get_node("DeathOverlay").is_shown
+
+func test_solo_death() -> bool:
+	var overlay: DeathMenu = main.get_node("DeathOverlay")
+	player().die()
+	await frames(2)
+	# the death animation plays out before the game over screen appears
+	var waits_for_animation: bool = !overlay.is_shown
+	await get_tree().create_timer(1.0).timeout
+	return waits_for_animation and overlay.is_shown
+
+func test_coop_camera() -> bool:
+	var camera: CoopCamera = main.get_node("Camera2D")
+	var p := player()
+	await get_tree().create_timer(0.5).timeout
+	var solo_zoom: float = camera.zoom.x
+	var p2 := await joined_player(1)
+	p2.global_position = p.global_position + Vector2(300, 0)
+	await get_tree().create_timer(1.5).timeout
+	var centered: bool = camera.global_position.distance_to((p.global_position + p2.global_position) / 2.0) < 1.0
+	return is_equal_approx(solo_zoom, camera.max_zoom) and centered and camera.zoom.x < solo_zoom
+
+func test_tether() -> bool:
+	var p := player()
+	var p2 := await joined_player(1)
+	p2.global_position = p.global_position + Vector2(PlayerRegistry.tether_radius + 20, 0)
+	p2.velocity = Vector2(50, 10)
+	p2.apply_tether()
+	var outward_blocked: bool = is_zero_approx(p2.velocity.x) and is_equal_approx(p2.velocity.y, 10)
+	p2.velocity = Vector2(-50, 0)
+	p2.apply_tether()
+	return outward_blocked and is_equal_approx(p2.velocity.x, -50)
+
+func test_health_scaling() -> bool:
+	var spawner: EnemySpawner = main.get_node("EnemySpawner")
+	await joined_player(1)
+	var b: Enemy = BLOB.instantiate()
+	spawner.scale_enemy_for_floor(b)
+	var hp: int = b.get_node("HealthComponent").MAX_HEALTH
+	b.free()
+	return hp == 170
+
+func test_group_spawn() -> bool:
+	var p := player()
+	var p2 := await joined_player(1)
+	main.get_node("FloorManager").next_floor()
+	await frames(5)
+	return p.global_position.distance_to(p2.global_position) < 48

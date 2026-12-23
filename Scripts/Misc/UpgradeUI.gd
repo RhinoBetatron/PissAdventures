@@ -43,6 +43,8 @@ func pause():
 	if is_paused: 
 		show()
 		on_pause.emit()
+		# lets gamepad players pick with the d-pad / stick and A
+		$Control/ColorRect/UpgradeContainer/Content1.button.grab_focus()
 	else: hide()
 	get_tree().paused = is_paused
 
