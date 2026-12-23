@@ -15,6 +15,10 @@ var target: Enemy = null
 var is_stuck: bool = false
 
 var projectile_count: int = 1
+## number of fragments to split into when breaking on a wall (Duct Tape)
+var wall_split_count: int = 0
+var is_fragment: bool = false
+const FRAGMENT_SPREAD: float = 0.6
 
 ## hurtboxes this projectile already damaged, so it never hits the same one twice
 var hit_hurtboxes: Array[HitboxComponent] = []
@@ -58,8 +62,30 @@ func check_wall(motion: Vector2) -> bool:
 		global_position = hit.position - motion.normalized() * hit_radius
 		stick()
 		return true
+	if wall_split_count > 0 and !is_fragment:
+		spawn_fragments(hit.position, hit.normal)
 	queue_free()
 	return true
+
+## fans out smaller copies of this projectile away from the wall
+func spawn_fragments(at: Vector2, normal: Vector2) -> void:
+	var scene: PackedScene = load(scene_file_path)
+	var bounce_angle: float = directional_speed.bounce(normal).angle()
+	for i in wall_split_count:
+		var fragment := scene.instantiate() as ProjectileAttack
+		fragment.is_fragment = true
+		fragment.damage = maxi(damage / 2, 1)
+		fragment.damage_coefficient = damage_coefficient
+		fragment.crit_chance = crit_chance
+		fragment.crit_modifier = crit_modifier
+		fragment.crit_explosion_ratio = crit_explosion_ratio
+		fragment.price_tag_bonus = price_tag_bonus
+		fragment.is_player_attack = is_player_attack
+		fragment.scale = scale * 0.7
+		var offset: float = 0.0 if wall_split_count == 1 else lerpf(-FRAGMENT_SPREAD, FRAGMENT_SPREAD, float(i) / (wall_split_count - 1))
+		fragment.rotation = bounce_angle + offset
+		fragment.global_position = at + normal * hit_radius * 2.0
+		add_sibling(fragment)
 
 ## sweeps a circle from the previous to the current position so fast
 ## projectiles can't tunnel through small hurtboxes

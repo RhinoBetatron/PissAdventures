@@ -11,6 +11,10 @@ var last_position: Vector2
 var attack_type: Global.AttackType
 
 var crit_chance: float
+var crit_explosion_ratio: float = 0.0
+var price_tag_bonus: float = 0.0
+## splash damage never triggers further splashes
+var is_splash: bool = false
 var crit_modifier: float = 1.0
 
 func _ready() -> void:

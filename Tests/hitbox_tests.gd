@@ -25,6 +25,9 @@ func _ready() -> void:
 	await run("fish sticks on enemy hit and splashes", test_fish)
 	await run("homing bee turns onto a target", test_homing)
 	await run("ricochet off an enemy retargets the next", test_enemy_ricochet)
+	await run("duct tape splits projectiles on walls", test_duct_tape)
+	await run("expired coupon crits splash nearby enemies", test_crit_splash)
+	await run("price tag makes later hits deal more", test_price_tag)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -167,3 +170,39 @@ func test_enemy_ricochet() -> bool:
 	arena.add_child(a)
 	await frames(90)
 	return hp(first) == 85 and hp(second) == 85
+
+func count_projectiles() -> int:
+	return arena.get_children().filter(func(n): return n is ProjectileAttack and !n.is_queued_for_deletion()).size()
+
+func test_duct_tape() -> bool:
+	wall(600)
+	var a: ProjectileAttack = shoot(NINJA, Vector2(500, 0), Vector2(700, 0))
+	a.wall_split_count = 3
+	arena.add_child(a)
+	await frames(45)
+	var fragments: Array = arena.get_children().filter(func(n): return n is ProjectileAttack and n.is_fragment)
+	# fragments fly back away from the wall
+	return fragments.size() == 3 and fragments.all(func(f): return f.directional_speed.x < 0)
+
+func test_crit_splash() -> bool:
+	var target := blob(Vector2(300, 0))
+	var bystander := blob(Vector2(300, 12))
+	var a := shoot(NINJA, Vector2(280, -3), Vector2(300, -3))
+	a.crit_chance = 1.0
+	a.crit_explosion_ratio = 0.5
+	arena.add_child(a)
+	await frames(20)
+	# target takes the 30 crit, bystander gets 50% of that from the splash
+	return hp(target) == 70 and hp(bystander) == 85
+
+func test_price_tag() -> bool:
+	var b := blob(Vector2(300, 0))
+	var tagger := shoot(NINJA, Vector2(280, -3), Vector2(300, -3))
+	tagger.price_tag_bonus = 0.5
+	arena.add_child(tagger)
+	await frames(20)
+	var after_first: float = hp(b)
+	arena.add_child(shoot(NINJA, Vector2(280, -3), Vector2(300, -3)))
+	await frames(20)
+	# first hit 15, second hit 15 * 1.5 = 22
+	return after_first == 85 and hp(b) == 63

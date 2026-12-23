@@ -23,6 +23,10 @@ func _ready() -> void:
 	await run("enemies ignore dead players", test_dead_players_ignored)
 	await run("weapon pickup goes to the player who touched it", test_pickup_goes_to_toucher)
 	await run("gamepad controller moves and aims from its own sticks", test_gamepad_controller)
+	await run("buy one get one fires a free volley every 7th shot", test_bogo)
+	await run("picking up your own weapon levels it up", test_weapon_level_up)
+	await run("legendary upgrades apply 2.5x their amount", test_rarity_multiplier)
+	await run("rerolls are limited and re-roll the cards", test_reroll)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -184,3 +188,51 @@ func test_gamepad_controller() -> bool:
 	controller.queue_free()
 	keyboard.queue_free()
 	return ok
+
+func count_player_attacks() -> int:
+	return main.get_children().filter(func(n): return n is Attack and n.is_player_attack).size()
+
+func test_bogo() -> bool:
+	var p := player()
+	p.active = false
+	p.stats.projectile_count = 1
+	p.stats.bogo_stacks = 1
+	var before: int = count_player_attacks()
+	for i in 7:
+		p.weapon.spawn_attack(p.stats)
+	await frames(1)
+	return p.stats.get_bogo_interval() == 7 and count_player_attacks() - before == 8
+
+func test_weapon_level_up() -> bool:
+	var p := player()
+	var manager: WeaponManager = p.weapon_manager
+	var weapon := p.weapon
+	manager.assign_weapon(manager.current_type)
+	await frames(2)
+	var same_weapon: bool = p.weapon == weapon and weapon.level == 2
+	for i in 10:
+		manager.assign_weapon(manager.current_type)
+	return same_weapon and weapon.level == Weapon.MAX_LEVEL
+
+func test_rarity_multiplier() -> bool:
+	var card: UpgradeSelectionUIContainer = main.get_node("UpgradeOverlay/Control/ColorRect/UpgradeContainer/Content1")
+	var stats: PlayerStats = main.get_node("PlayerStats")
+	card.data = load("res://CustomResources/UpgradeData/crit_chance_upgrade.tres")
+	card.rarity = UpgradeData.Rarity.LEGENDARY
+	var before: float = stats.crit_chance
+	card.apply_upgrade()
+	await frames(1)
+	main.get_node("UpgradeOverlay").is_paused = false
+	get_tree().paused = false
+	return is_equal_approx(stats.crit_chance - before, 0.05 * 2.5)
+
+func test_reroll() -> bool:
+	var ui: UpgradeUI = main.get_node("UpgradeOverlay")
+	var rolls := [0]
+	ui.on_pause.connect(func(): rolls[0] += 1)
+	ui.pause()
+	for i in 5:
+		ui.reroll()
+	var ok: bool = rolls[0] == 1 + ui.rerolls_per_run and ui.rerolls_left == 0 and ui.reroll_button.disabled
+	ui.pause()
+	return ok and !get_tree().paused
