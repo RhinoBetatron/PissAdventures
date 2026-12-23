@@ -16,3 +16,9 @@ func damage(amount: float):
 	if is_instance_valid(health_bar):
 		if health_bar is HealthBar || health_bar is PlayerHealthBar:
 			health_bar._set_health(health)
+
+func heal(amount: float) -> void:
+	health = minf(health + amount, MAX_HEALTH)
+	if is_instance_valid(health_bar):
+		if health_bar is HealthBar || health_bar is PlayerHealthBar:
+			health_bar._set_health(health)

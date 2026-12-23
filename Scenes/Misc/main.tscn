@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Scripts/Menu/DeathMenu.gd" id="1_71d01"]
 [ext_resource type="Script" path="res://Scripts/Misc/FloorManager.gd" id="30_floor"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/Enemies/froggy.tscn" id="31_froggy"]
+[ext_resource type="PackedScene" path="res://Scenes/Entities/Enemies/blob_bot.tscn" id="32_blob_bot"]
 [ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_c8o0w"]
 [ext_resource type="Script" path="res://Scripts/Misc/UpgradeUI.gd" id="1_tdt4q"]
 [ext_resource type="FontFile" uid="uid://csj0cjsokksdy" path="res://Assets/Font/tinypixel.otf" id="1_xofbe"]
@@ -322,7 +324,7 @@ script = ExtResource("6_i33jf")
 [node name="EnemySpawner" parent="." node_paths=PackedStringArray("spawn_positions") instance=ExtResource("4_ku55n")]
 spawn_cooldown = 3
 spawn_stray = 30.0
-enemies = Array[PackedScene]([ExtResource("5_fwlyt"), ExtResource("6_8na5p"), ExtResource("8_1r7r5")])
+enemies = Array[PackedScene]([ExtResource("5_fwlyt"), ExtResource("6_8na5p"), ExtResource("8_1r7r5"), ExtResource("31_froggy"), ExtResource("32_blob_bot")])
 enemy_placeholder = ExtResource("8_uyxux")
 spawn_positions = NodePath("../SpawnPositions")
 

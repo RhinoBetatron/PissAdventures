@@ -10,6 +10,8 @@ const FISH := preload("res://Scenes/Attacks/fish_attack.tscn")
 const BEE := preload("res://Scenes/Attacks/homing_bee_attack.tscn")
 const ENEMY_PROJ := preload("res://Scenes/Attacks/EnemyAttacks/enemy_projectile_attack.tscn")
 const HITBOX := preload("res://Scenes/Components/hitbox_component.tscn")
+const FROGGY := preload("res://Scenes/Entities/Enemies/froggy.tscn")
+const BLOB_BOT := preload("res://Scenes/Entities/Enemies/blob_bot.tscn")
 
 var failures: int = 0
 var arena: Node2D
@@ -28,6 +30,12 @@ func _ready() -> void:
 	await run("duct tape splits projectiles on walls", test_duct_tape)
 	await run("expired coupon crits splash nearby enemies", test_crit_splash)
 	await run("price tag makes later hits deal more", test_price_tag)
+	await run("froggy can't be hit mid-hop, can be on the ground", test_froggy_airborne)
+	await run("blob bot armour halves damage from the front only", test_blob_bot_armour)
+	await run("shielded elites absorb damage with their shield", test_elite_shield)
+	await run("splitter elites split into two on death", test_elite_splitter)
+	await run("regenerating elites heal over time", test_elite_regen)
+	await run("elites are bigger and give double xp", test_elite_basics)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -206,3 +214,72 @@ func test_price_tag() -> bool:
 	await frames(20)
 	# first hit 15, second hit 15 * 1.5 = 22
 	return after_first == 85 and hp(b) == 63
+
+func enemy(scene: PackedScene, pos: Vector2, affix: int = -1) -> Enemy:
+	var e: Enemy = scene.instantiate()
+	if affix >= 0:
+		var elite := EliteAffix.new()
+		elite.affix = affix
+		var spawner := EnemySpawner.new()
+		arena.add_child(spawner)
+		elite.spawner = spawner
+		e.add_child(elite)
+	arena.add_child(e)
+	e.global_position = pos
+	var machine: Node = e.get_node_or_null("StateMachine")
+	if machine != null:
+		machine.process_mode = Node.PROCESS_MODE_DISABLED
+	EnemyStore.enemies[e] = pos
+	return e
+
+func test_froggy_airborne() -> bool:
+	var f: Froggy = enemy(FROGGY, Vector2(300, 0))
+	f.set_physics_process(false)
+	f.start_hop()
+	arena.add_child(shoot(NINJA, Vector2(280, -4), Vector2(300, -4)))
+	await frames(20)
+	var dodged: bool = hp(f) == 80
+	f.land()
+	arena.add_child(shoot(NINJA, Vector2(280, -4), Vector2(300, -4)))
+	await frames(20)
+	return dodged and hp(f) == 65
+
+func test_blob_bot_armour() -> bool:
+	var bot: BlobBot = enemy(BLOB_BOT, Vector2(300, 0))
+	bot.set_process(false)
+	bot.facing = Vector2.LEFT
+	# from the left, flying right: straight into its face
+	arena.add_child(shoot(NINJA, Vector2(270, -6), Vector2(300, -6)))
+	await frames(20)
+	var front: float = 300 - hp(bot)
+	# from the right, flying left: into its back
+	arena.add_child(shoot(NINJA, Vector2(330, -6), Vector2(300, -6)))
+	await frames(20)
+	var back: float = 300 - hp(bot) - front
+	return front == 7 and back == 15
+
+func test_elite_shield() -> bool:
+	var b: Enemy = enemy(BLOB, Vector2(300, 0), EliteAffix.Affix.SHIELDED)
+	var hitbox: HitboxComponent = b.get_node("HitboxComponent")
+	arena.add_child(shoot(NINJA, Vector2(270, -4), Vector2(300, -4)))
+	await frames(20)
+	return hp(b) == 100 and is_equal_approx(hitbox.shield, 35.0)
+
+func test_elite_splitter() -> bool:
+	var b: Enemy = enemy(BLOB, Vector2(300, 0), EliteAffix.Affix.SPLITTER)
+	var original_id: int = b.get_instance_id()
+	b.die()
+	await frames(3)
+	var children: Array = arena.get_children().filter(func(n): return n is Blob and n.get_instance_id() != original_id)
+	return children.size() == 2 and children.all(func(c): return c.get_node("HealthComponent").MAX_HEALTH == 35 and !c.is_elite)
+
+func test_elite_regen() -> bool:
+	var b: Enemy = enemy(BLOB, Vector2(300, 0), EliteAffix.Affix.REGENERATING)
+	b.get_node("HealthComponent").damage(50)
+	await get_tree().create_timer(1.0).timeout
+	return hp(b) > 52 and hp(b) < 100
+
+func test_elite_basics() -> bool:
+	var b: Enemy = enemy(BLOB, Vector2(300, 0), EliteAffix.Affix.SWIFT)
+	var follow: Node = b.get_node("StateMachine/Follow")
+	return b.is_elite and b.experience == 30 and b.scale.is_equal_approx(Vector2.ONE * 1.25) and is_equal_approx(follow.move_speed, 12.0 * 1.6)
