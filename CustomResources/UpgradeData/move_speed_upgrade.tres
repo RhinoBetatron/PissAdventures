@@ -9,4 +9,4 @@ name = "Gotta go fast"
 description = "Increases your move speed."
 texture = ExtResource("2_k4ajb")
 type = 0
-amount = 100.0
+amount = 1.67

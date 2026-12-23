@@ -11,7 +11,7 @@ func _ready() -> void:
 		if health_bar is HealthBar || health_bar is PlayerHealthBar:
 			health_bar.init_health(health)
 
-func damage(amount: int):
+func damage(amount: float):
 	health = health - amount
 	if is_instance_valid(health_bar):
 		if health_bar is HealthBar || health_bar is PlayerHealthBar:

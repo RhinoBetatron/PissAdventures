@@ -22,6 +22,7 @@ signal _die(experience: int)
 signal die_no_args()
 
 func spawn_attack(spawn_offset: Vector2 = Vector2.ZERO) -> void:
+	if !is_instance_valid(Global.player): return
 	is_attack_on_cooldown = true
 	var target_position: Vector2 = Global.player.global_position
 	var attack_starting_point = Vector2(global_position.x, global_position.y)

@@ -1,6 +1,6 @@
 class_name PlayerStats extends Node
 
-@export var base_move_speed: float = 2500
+@export var base_move_speed: float = 41.67
 @export var base_attack_duration: float = 0.8
 @export var base_attack_damage: float = 10.0
 @export var base_crit_chance: float = 0.0
