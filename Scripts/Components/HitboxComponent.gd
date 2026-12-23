@@ -12,6 +12,8 @@ signal damaged(amount: int, is_critical: bool, attack: Attack)
 signal kill
 
 var invincible: bool = false
+## absorbs damage before health, e.g. shielded elites
+var shield: float = 0.0
 ## set by things like dashing, independent of i-frames
 var is_intangible: bool = false
 var is_dead: bool = false
@@ -42,13 +44,21 @@ func take_damage(attack: Attack) -> bool:
 	var amount: float = attack.damage * attack.damage_coefficient
 	if is_critical:
 		amount *= attack.crit_modifier
+	if get_parent() is Enemy:
+		amount = get_parent().modify_incoming_damage(amount, attack)
 	if Time.get_ticks_msec() < price_tag_until_ms:
 		amount *= 1.0 + price_tag_bonus
 	if attack.price_tag_bonus > 0.0:
 		price_tag_bonus = maxf(attack.price_tag_bonus, price_tag_bonus if Time.get_ticks_msec() < price_tag_until_ms else 0.0)
 		price_tag_until_ms = Time.get_ticks_msec() + PRICE_TAG_DURATION_MS
+	if shield > 0.0:
+		var absorbed: float = minf(shield, amount)
+		shield -= absorbed
+		amount -= absorbed
+		if has_damage_numbers:
+			DamageNumbers.display_text(str(int(absorbed)), global_position + Vector2(4, 0), Color("#8cf"))
 	health_component.damage(int(amount))
-	if has_damage_numbers:
+	if has_damage_numbers and amount > 0.0:
 		DamageNumbers.display_damage_number(int(amount), global_position, is_critical)
 	damaged.emit(int(amount), is_critical, attack)
 	if is_critical and attack.crit_explosion_ratio > 0.0 and !attack.is_splash:

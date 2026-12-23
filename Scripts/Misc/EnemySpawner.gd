@@ -19,6 +19,10 @@ signal enemy_spawned(enemy: Enemy)
 signal wave_cleared
 
 const BASE_WAVE_SCORE: int = 10
+## elite chance on floor 1, grows each floor up to the max
+@export var elite_base_chance: float = 0.04
+@export var elite_chance_per_floor: float = 0.04
+@export var elite_max_chance: float = 0.4
 const WAVE_SCORE_PER_FLOOR: int = 15
 
 func _physics_process(_delta: float) -> void:
@@ -68,6 +72,8 @@ func create_enemy_wave() -> void:
 	while current_wave_score < wave_score:
 		var enemy: Enemy = enemies.pick_random().instantiate() as Enemy
 		scale_enemy_for_floor(enemy)
+		if randf() < get_elite_chance():
+			make_elite(enemy, EliteAffix.random_affix())
 		enemy_wave[enemy] = spawn_positions.get_random_spawn_position_centered()
 		enemy.id = current_wave_score
 		# guard against enemies with no score, which would loop forever
@@ -86,6 +92,21 @@ func spawn_placeholders() -> void:
 	for placeholder in enemy_wave_placeholders:
 		add_sibling(placeholder)
 		placeholder.global_position = placeholder.position
+func get_elite_chance() -> float:
+	return minf(elite_base_chance + elite_chance_per_floor * (RunState.current_floor - 1), elite_max_chance)
+
+func make_elite(enemy: Enemy, affix: EliteAffix.Affix) -> void:
+	var elite := EliteAffix.new()
+	elite.affix = affix
+	elite.spawner = self
+	enemy.add_child(elite)
+
+## adds an enemy outside the wave system (e.g. splitter children)
+func spawn_extra_enemy(enemy: Enemy, at: Vector2) -> void:
+	add_sibling(enemy)
+	enemy.global_position = at
+	_bubble_spawn_signal(enemy)
+
 ## enemies on later floors have more health
 func scale_enemy_for_floor(enemy: Enemy) -> void:
 	for child in enemy.get_children():

@@ -11,6 +11,7 @@ class_name Enemy extends CharacterBody2D
 @export var max_knockback: float = 80.0
 
 var knockback: Vector2 = Vector2.ZERO
+var is_elite: bool = false
 var is_attack_on_cooldown: bool
 
 var id: int
@@ -36,6 +37,10 @@ func _on_damaged(_amount: int, is_critical: bool, attack: Attack) -> void:
 		GameFeel.shake(0.12)
 	if is_instance_valid(attack) and attack.knockback > 0.0:
 		apply_knockback(attack.get_knockback_direction(global_position) * attack.knockback)
+
+## override to change damage before it's applied, e.g. armour
+func modify_incoming_damage(amount: float, _attack: Attack) -> float:
+	return amount
 
 func apply_knockback(impulse: Vector2) -> void:
 	knockback = (knockback + impulse * (1.0 - knockback_resistance)).limit_length(max_knockback)

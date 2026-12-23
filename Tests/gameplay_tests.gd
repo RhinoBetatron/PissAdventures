@@ -32,6 +32,8 @@ func _ready() -> void:
 	await run("coupons buy rerolls once free ones are gone", test_coupon_reroll)
 	await run("clearing enough waves opens the portal", test_portal_opens)
 	await run("entering the portal starts a fresh, harder floor", test_next_floor)
+	await run("elites drop guaranteed coupons", test_elite_coupons)
+	await run("elite chance grows with each floor", test_elite_chance)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -202,11 +204,14 @@ func test_bogo() -> bool:
 	p.active = false
 	p.stats.projectile_count = 1
 	p.stats.bogo_stacks = 1
-	var before: int = count_player_attacks()
+	# count attacks as they spawn, some may hit a wall and vanish immediately
+	var spawned := [0]
+	var counter := func(node: Node): if node is Attack and node.is_player_attack: spawned[0] += 1
+	main.child_entered_tree.connect(counter)
 	for i in 7:
 		p.weapon.spawn_attack(p.stats)
-	await frames(1)
-	return p.stats.get_bogo_interval() == 7 and count_player_attacks() - before == 8
+	main.child_entered_tree.disconnect(counter)
+	return p.stats.get_bogo_interval() == 7 and spawned[0] == 8
 
 func test_weapon_level_up() -> bool:
 	var p := player()
@@ -321,3 +326,22 @@ func test_next_floor() -> bool:
 	var hp_scaled: bool = blob.get_node("HealthComponent").MAX_HEALTH == 125
 	blob.free()
 	return new_floor and player_on_floor and cleaned and RunState.coupons == 2 and scaled and hp_scaled
+
+func test_elite_coupons() -> bool:
+	var hook: ExperienceHook = main.get_node("ExperienceHook")
+	var b: Enemy = BLOB.instantiate()
+	main.add_child(b)
+	b.global_position = player().global_position + Vector2(15, 0)
+	b.is_elite = true
+	hook.drop_loot(10, b)
+	await frames(60)
+	return RunState.coupons == hook.elite_coupons
+
+func test_elite_chance() -> bool:
+	var spawner: EnemySpawner = main.get_node("EnemySpawner")
+	var first: float = spawner.get_elite_chance()
+	RunState.current_floor = 5
+	var fifth: float = spawner.get_elite_chance()
+	RunState.current_floor = 50
+	var capped: float = spawner.get_elite_chance()
+	return is_equal_approx(first, 0.04) and is_equal_approx(fifth, 0.2) and is_equal_approx(capped, spawner.elite_max_chance)

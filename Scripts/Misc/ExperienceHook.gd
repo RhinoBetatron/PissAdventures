@@ -50,6 +50,7 @@ func get_lvl_up_exp_increment(n: int) -> int:
 
 ## chance for an enemy to also drop a coupon
 @export var coupon_drop_chance: float = 0.3
+@export var elite_coupons: int = 3
 
 func _on_spawner_enemy_spawned(enemy: Enemy) -> void:
 	enemy._die.connect(drop_loot.bind(enemy))
@@ -59,7 +60,9 @@ func drop_loot(experience: int, enemy: Enemy) -> void:
 	var at: Vector2 = enemy.global_position
 	var parent: Node = enemy.get_parent()
 	spawn_pickup(parent, at, Pickup.create(Pickup.Kind.EXPERIENCE, experience, gain_exp))
-	if randf() < coupon_drop_chance:
+	if enemy.is_elite:
+		spawn_pickup(parent, at, Pickup.create(Pickup.Kind.COUPON, elite_coupons, RunState.add_coupons))
+	elif randf() < coupon_drop_chance:
 		spawn_pickup(parent, at, Pickup.create(Pickup.Kind.COUPON, 1, RunState.add_coupons))
 
 func spawn_pickup(parent: Node, at: Vector2, pickup: Pickup) -> void:
