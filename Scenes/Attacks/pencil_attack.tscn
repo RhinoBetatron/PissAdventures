@@ -44,7 +44,7 @@ _data = {
 [node name="PencilAttack" type="Node2D" node_paths=PackedStringArray("ray", "sprite")]
 z_index = 1
 script = ExtResource("1_epewt")
-speed = 80
+speed = 160
 ray = NodePath("RayCast2D")
 sprite = NodePath("Sprite2D")
 damage = 1

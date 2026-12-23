@@ -10,6 +10,7 @@ var is_static: bool = false:
 		if is_static == value: return
 		is_static = value
 		if is_static:
+			is_stuck = true
 			directional_speed = Vector2.ZERO
 			spawn_aoe()
 var child_damage_coefficient: float = 5.0

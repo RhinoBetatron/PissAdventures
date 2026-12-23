@@ -164,10 +164,13 @@ MAX_HEALTH = 100
 health_bar = NodePath("../PlayerHealthBar")
 
 [node name="HitboxComponent" parent="." node_paths=PackedStringArray("health_component", "collision_shape") instance=ExtResource("4_k75en")]
-collision_layer = 2
-collision_mask = 32
+collision_layer = 64
+collision_mask = 0
+monitoring = false
 health_component = NodePath("../HealthComponent")
 collision_shape = NodePath("DamageArea")
+i_frame_duration = 0.25
+has_i_frames = true
 has_damage_numbers = false
 
 [node name="DamageArea" type="CollisionShape2D" parent="HitboxComponent"]

@@ -97,6 +97,8 @@ escape={
 2d_physics/layer_4="Upgrades"
 2d_physics/layer_5="Weapons"
 2d_physics/layer_6="Attacks"
+2d_physics/layer_7="PlayerHurtbox"
+2d_physics/layer_8="EnemyHurtbox"
 
 [rendering]
 
