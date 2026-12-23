@@ -120,8 +120,9 @@ MAX_HEALTH = 100
 health_bar = NodePath("../HealthBar")
 
 [node name="HitboxComponent" parent="." node_paths=PackedStringArray("health_component", "collision_shape") instance=ExtResource("7_jkbgr")]
-collision_layer = 4
-collision_mask = 32
+collision_layer = 128
+collision_mask = 0
+monitoring = false
 health_component = NodePath("../HealthComponent")
 collision_shape = NodePath("HitBox")
 

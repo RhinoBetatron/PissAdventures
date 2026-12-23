@@ -10,11 +10,11 @@ func reset() -> void:
 func enemy_exists(_enemy: Enemy) -> bool:
 	return enemies.has(_enemy)
 
-func get_nearest_enemy(position: Vector2) -> Enemy:
+func get_nearest_enemy(position: Vector2, exclude: Array = []) -> Enemy:
 	var min_distance_sq: float = INF
 	var result: Enemy = null
 	for enemy in enemies:
-		if !is_instance_valid(enemy): continue
+		if !is_instance_valid(enemy) or exclude.has(enemy): continue
 		var distance_sq: float = position.distance_squared_to(enemy.global_position)
 		if distance_sq < min_distance_sq:
 			min_distance_sq = distance_sq

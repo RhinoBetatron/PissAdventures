@@ -17,6 +17,7 @@ func roll_for_cactus() -> void:
 	if cactus_chance > random.randf():
 		sprite.frame = 1
 		speed = 70
+		set_direction(directional_speed)
 		damage = cactus_damage
 		is_cactus = true
 

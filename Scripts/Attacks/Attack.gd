@@ -9,7 +9,7 @@ var last_position: Vector2
 var attack_type: Global.AttackType
 
 var crit_chance: float
-var crit_modifier: float
+var crit_modifier: float = 1.0
 
 func _ready() -> void:
 	last_position = global_position
