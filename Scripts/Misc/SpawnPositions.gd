@@ -9,6 +9,7 @@ var rng = RandomNumberGenerator.new()
 var spawnable_tiles: Array[Vector2i]
 
 func _on_level_generator_done() -> void:
+	spawnable_tiles.clear()
 	for coord in level_generator.map:
 		spawnable_tiles.append(coord)
 	is_ready.emit()

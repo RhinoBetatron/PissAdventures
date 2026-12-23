@@ -10,12 +10,16 @@ var is_spawn_cooldown: bool = false
 var is_spawn_enabled: bool = false
 
 var initial_wave: bool = true
-var wave_score: int = 10
+var wave_score: int = BASE_WAVE_SCORE
 
 var enemy_wave_placeholders: Array[EnemyPlaceholder]
 var enemy_wave: Dictionary
 
 signal enemy_spawned(enemy: Enemy)
+signal wave_cleared
+
+const BASE_WAVE_SCORE: int = 10
+const WAVE_SCORE_PER_FLOOR: int = 15
 
 func _physics_process(_delta: float) -> void:
 	if is_spawn_enabled:
@@ -48,6 +52,8 @@ func clean_wave() -> void:
 		if !is_instance_valid(enemy):
 			freed_objects.append(true)
 	if freed_objects.size() == enemy_wave.size():
+		if enemy_wave.size() > 0:
+			wave_cleared.emit()
 		EnemyStore.enemies.clear()
 		enemy_wave.clear()
 		enemy_wave_placeholders.clear()
@@ -61,6 +67,7 @@ func create_enemy_wave() -> void:
 	var current_wave_score = 0
 	while current_wave_score < wave_score:
 		var enemy: Enemy = enemies.pick_random().instantiate() as Enemy
+		scale_enemy_for_floor(enemy)
 		enemy_wave[enemy] = spawn_positions.get_random_spawn_position_centered()
 		enemy.id = current_wave_score
 		# guard against enemies with no score, which would loop forever
@@ -79,6 +86,23 @@ func spawn_placeholders() -> void:
 	for placeholder in enemy_wave_placeholders:
 		add_sibling(placeholder)
 		placeholder.global_position = placeholder.position
+## enemies on later floors have more health
+func scale_enemy_for_floor(enemy: Enemy) -> void:
+	for child in enemy.get_children():
+		if child is HealthComponent:
+			child.MAX_HEALTH = roundi(child.MAX_HEALTH * RunState.get_enemy_health_multiplier())
+
+## drops the current wave and waits for the next level to be ready
+func reset_for_floor() -> void:
+	is_spawn_enabled = false
+	for enemy in enemy_wave:
+		# enemies still waiting in a placeholder were never added to the tree
+		if is_instance_valid(enemy) and !enemy.is_inside_tree():
+			enemy.free()
+	enemy_wave.clear()
+	enemy_wave_placeholders.clear()
+	initial_wave = true
+	wave_score = BASE_WAVE_SCORE + WAVE_SCORE_PER_FLOOR * (RunState.current_floor - 1)
 #endregion
 
 func _on_spawn_positions_is_ready() -> void:

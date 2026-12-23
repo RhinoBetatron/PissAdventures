@@ -24,3 +24,4 @@ func reset() -> void:
 	UpgradeStore.reset()
 	EnemyStore.reset()
 	GameFeel.reset()
+	RunState.reset()
