@@ -16,6 +16,7 @@ signal on_pause
 const FONT: Font = preload("res://Assets/Font/tinypixel.otf")
 
 func _ready() -> void:
+	rerolls_per_run += SaveData.get_bonus_rerolls()
 	rerolls_left = rerolls_per_run
 	reroll_cost = reroll_base_cost
 	reroll_button = Button.new()

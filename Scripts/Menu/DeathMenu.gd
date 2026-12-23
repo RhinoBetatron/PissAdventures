@@ -22,3 +22,18 @@ func _on_player_on_death() -> void:
 	visible = true
 	$AnimationPlayer.play("fade_in")
 	try_again_button.grab_focus()
+	show_banked_coupons()
+
+func show_banked_coupons() -> void:
+	var label := Label.new()
+	label.text = "+%d COUPONS BANKED" % SaveData.last_banked
+	label.label_settings = LabelSettings.new()
+	label.label_settings.font = preload("res://Assets/Font/tinypixel.otf")
+	label.label_settings.font_size = 56
+	label.label_settings.font_color = Color("#9be35a")
+	label.label_settings.outline_size = 8
+	label.label_settings.outline_color = Color.BLACK
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.anchor_right = 1.0
+	label.offset_top = 760.0
+	$Control.add_child(label)

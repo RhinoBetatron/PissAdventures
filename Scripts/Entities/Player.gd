@@ -49,6 +49,7 @@ signal revived
 
 func _ready() -> void:
 	PlayerRegistry.register(self)
+	apply_bonus_health(SaveData.get_bonus_max_health())
 	apply_color_row()
 	revive_ring = ReviveRing.new()
 	add_child(revive_ring)
@@ -158,6 +159,14 @@ func animate() -> void:
 		else:
 			if $BodyAnimator.current_animation != &"die":
 				$BodyAnimator.play(&"die")
+
+func apply_bonus_health(bonus: int) -> void:
+	if bonus <= 0: return
+	var health: HealthComponent = hitbox.health_component
+	health.MAX_HEALTH += bonus
+	health.health = health.MAX_HEALTH
+	if is_instance_valid(health.health_bar):
+		health.health_bar.init_health(health.health)
 
 ## limits the sprite sheet to this player's colour row, so the existing
 ## animations (frames 0-7) work for every colour

@@ -25,6 +25,7 @@ UpgradeStore="*res://Scripts/Misc/Singleton/UpgradeStore.gd"
 LoadingManager="*res://Scripts/Misc/Singleton/LoadingManager.gd"
 GameFeel="*res://Scripts/Misc/Singleton/GameFeel.gd"
 RunState="*res://Scripts/Misc/Singleton/RunState.gd"
+SaveData="*res://Scripts/Misc/Singleton/SaveData.gd"
 
 [display]
 
