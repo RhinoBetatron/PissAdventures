@@ -49,9 +49,10 @@ func move_with_knockback(delta: float) -> void:
 	knockback = knockback.move_toward(Vector2.ZERO, knockback_decay * delta)
 
 func spawn_attack(spawn_offset: Vector2 = Vector2.ZERO) -> void:
-	if !is_instance_valid(Global.player): return
+	var target: Player = PlayerRegistry.get_nearest_player(global_position)
+	if target == null: return
 	is_attack_on_cooldown = true
-	var target_position: Vector2 = Global.player.global_position
+	var target_position: Vector2 = target.global_position
 	var attack_starting_point = Vector2(global_position.x, global_position.y)
 	var exit_angle = (target_position - attack_starting_point).angle()
 	var instantiated_attack: Attack = attack_scene.instantiate() as Attack

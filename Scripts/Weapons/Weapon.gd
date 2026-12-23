@@ -8,14 +8,29 @@ class_name Weapon extends Node2D
 
 @export var attack_speed: float = 1.0
 var is_attacking: bool
+## the player holding this weapon
+var holder: Player
 
 signal cooldown(value: bool)
 
 func _ready() -> void:
 	global_position = get_parent().global_position
+	holder = find_holder()
+
+func find_holder() -> Player:
+	var node: Node = get_parent()
+	while node != null and !(node is Player):
+		node = node.get_parent()
+	return node as Player
+
+func get_aim_position() -> Vector2:
+	if holder != null:
+		return holder.get_aim_position()
+	return get_global_mouse_position()
 
 func _process(_delta: float) -> void:
-	look_at(get_global_mouse_position())
+	is_attacking = holder != null and holder.is_attacking
+	look_at(get_aim_position())
 	flip_weapon()
 	if is_continuous_animation:
 		if is_attacking:
@@ -24,7 +39,7 @@ func _process(_delta: float) -> void:
 			animation_player.stop()
 
 func flip_weapon() -> void:
-	if global_position.x > get_global_mouse_position().x:
+	if global_position.x > get_aim_position().x:
 		sprite.scale.y = -1.0
 	else:
 		sprite.scale.y = 1.0
@@ -33,9 +48,9 @@ func spawn_attack(stats: PlayerStats) -> void:
 	if !is_continuous_animation:
 		animate_attack()
 	cooldown.emit(true)
-	var mouse_position = get_global_mouse_position()
+	var aim_position: Vector2 = get_aim_position()
 	var attack_starting_point = Vector2(attack_position.global_position.x, attack_position.global_position.y)
-	var exit_angle = (mouse_position - attack_starting_point).angle()
+	var exit_angle = (aim_position - attack_starting_point).angle()
 	for i in stats.projectile_count:
 		var instantiated_attack: Attack = attack_scene.instantiate() as Attack
 		instantiated_attack.rotation = exit_angle
@@ -54,12 +69,6 @@ func spawn_attack(stats: PlayerStats) -> void:
 		get_parent().get_parent().add_sibling(instantiated_attack)
 	await get_tree().create_timer(maxf(stats.attack_duration, 0.1) * (1 / attack_speed), false).timeout
 	cooldown.emit(false)
-
-func _input(event: InputEvent) -> void:
-	if	event.is_action_pressed("attack"):
-		is_attacking = true
-	if	event.is_action_released("attack"):
-		is_attacking = false
 
 func animate_attack() -> void:
 	if animation_player.is_playing():
