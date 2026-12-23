@@ -1,5 +1,7 @@
 extends Node
 
+const font: Font = preload("res://Assets/Font/tinypixel.otf")
+
 func display_damage_number(value: int, position: Vector2, is_critical: bool = false):
 	var damage_label = Label.new()
 	damage_label.global_position = position
@@ -15,7 +17,7 @@ func display_damage_number(value: int, position: Vector2, is_critical: bool = fa
 		
 	damage_label.label_settings.font_color = color
 	damage_label.label_settings.font_size = 7
-	damage_label.label_settings.font = load("res://Assets/Font/tinypixel.otf")
+	damage_label.label_settings.font = font
 	damage_label.label_settings.outline_color = "#000"
 	damage_label.label_settings.outline_size = 0.1
 	

@@ -1,4 +1,4 @@
-class_name WeaponManger extends Node
+class_name WeaponManager extends Node
 
 var weapons: Dictionary = {
 	Global.WeaponType.REVOLVER: preload("res://Scenes/Weapons/RevolverWeapon/revolver_weapon.tscn") as PackedScene,

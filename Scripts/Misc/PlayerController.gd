@@ -1,5 +1,6 @@
 class_name PlayerController extends Node
 
-func get_velocity(delta: float, movement_speed: float) -> Vector2:
+## move_and_slide() already applies delta, so velocity is in pixels per second
+func get_velocity(_delta: float, movement_speed: float) -> Vector2:
 	var direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	return delta * direction * movement_speed
+	return direction * movement_speed

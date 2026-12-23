@@ -21,7 +21,7 @@ func cast_shot(index: int) -> void:
 	if index > 0:
 		await get_tree().create_timer(0.02).timeout
 		damage *= 1.1
-		crit_chance = 100.0
+		crit_chance = 1.0
 	ray.global_position = shot_position
 	if index > 0 and EnemyStore.get_nearest_enemy(shot_position) != null:
 		if is_homing and EnemyStore.get_nearest_enemy_distance(shot_position) < homing_distance:
@@ -46,7 +46,6 @@ func cast_shot(index: int) -> void:
 	
 
 func deal_damage(target: Node2D) -> void:
-	var collider: Node2D = ray.get_collider() as Node2D
 	if target is Enemy:
 		for node in target.get_children():
 			if !(node is HitboxComponent): continue
