@@ -141,5 +141,10 @@ func calculate_sprite_direction() -> void:
 	apply_sprite_direction(sprite_direction)
 	last_position = global_position
 
+func get_knockback_direction(target_position: Vector2) -> Vector2:
+	if directional_speed != Vector2.ZERO:
+		return directional_speed.normalized()
+	return super(target_position)
+
 func move_projectile(delta: float) -> void:
 	global_position += directional_speed * delta

@@ -4,6 +4,8 @@ class_name Attack extends Node2D
 @export var damage_coefficient: float = 1.0
 @export var lifetime: float
 @export var is_player_attack: bool = false
+## impulse in px/s applied to enemies on hit
+@export var knockback: float = 0.0
 
 var last_position: Vector2
 var attack_type: Global.AttackType
@@ -30,3 +32,6 @@ func is_crit() -> bool:
 	if crit_chance > randf():
 		return true
 	return false
+
+func get_knockback_direction(target_position: Vector2) -> Vector2:
+	return global_position.direction_to(target_position)

@@ -22,6 +22,7 @@ DamageNumbers="*res://Scripts/Misc/Singleton/DamageNumbers.gd"
 EnemyStore="*res://Scripts/Misc/Singleton/EnemyStore.gd"
 UpgradeStore="*res://Scripts/Misc/Singleton/UpgradeStore.gd"
 LoadingManager="*res://Scripts/Misc/Singleton/LoadingManager.gd"
+GameFeel="*res://Scripts/Misc/Singleton/GameFeel.gd"
 
 [display]
 

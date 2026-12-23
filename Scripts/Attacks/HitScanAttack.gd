@@ -60,6 +60,9 @@ func fire() -> void:
 			shot_position += hit.normal * 0.5
 			retarget_homing()
 
+func get_knockback_direction(_target_position: Vector2) -> Vector2:
+	return bullet_direction
+
 func cast(from: Vector2, to: Vector2) -> Dictionary:
 	var query := PhysicsRayQueryParameters2D.create(
 		from, to, CollisionLayers.TERRAIN | CollisionLayers.ENEMY_HURTBOX, excluded)

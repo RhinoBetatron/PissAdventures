@@ -7,10 +7,13 @@ class_name HitboxComponent extends Area2D
 @export var has_damage_numbers: bool = true
 
 signal _on_take_damage
+signal damaged(amount: int, is_critical: bool, attack: Attack)
 
 signal kill
 
 var invincible: bool = false
+## set by things like dashing, independent of i-frames
+var is_intangible: bool = false
 var is_dead: bool = false
 
 func _ready() -> void:
@@ -23,7 +26,7 @@ func _ready() -> void:
 	monitoring = false
 
 func can_take_damage() -> bool:
-	return !invincible and !is_dead and health_component != null
+	return !invincible and !is_intangible and !is_dead and health_component != null
 
 ## returns true if the attack actually dealt damage
 func take_damage(attack: Attack) -> bool:
@@ -36,6 +39,7 @@ func take_damage(attack: Attack) -> bool:
 	health_component.damage(int(amount))
 	if has_damage_numbers:
 		DamageNumbers.display_damage_number(int(amount), global_position, is_critical)
+	damaged.emit(int(amount), is_critical, attack)
 	check_if_dead()
 	if has_i_frames and !is_dead:
 		set_invincible()

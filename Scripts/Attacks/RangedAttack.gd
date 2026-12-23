@@ -18,6 +18,10 @@ enum SpriteDirection {
 }
 var sprite_direction: int = SpriteDirection.RIGHT
 
+func _init() -> void:
+	# ranged attacks push enemies by default, scenes can still override this
+	knockback = 40.0
+
 func update_pierce_count(_pierce_count: int) -> void:
 	pierce_count += _pierce_count
 

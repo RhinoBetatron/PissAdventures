@@ -27,3 +27,4 @@ func reset() -> void:
 	player_stats = null
 	UpgradeStore.reset()
 	EnemyStore.reset()
+	GameFeel.reset()
