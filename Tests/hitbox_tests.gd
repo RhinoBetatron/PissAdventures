@@ -17,6 +17,9 @@ var failures: int = 0
 var arena: Node2D
 
 func _ready() -> void:
+	# never touch the real save file
+	SaveData.persist = false
+	SaveData.wipe()
 	await run("projectile aimed at feet hits the hurtbox", test_feet_shot)
 	await run("pierce hits each enemy exactly once", test_pierce)
 	await run("overkill only kills once", test_overkill)

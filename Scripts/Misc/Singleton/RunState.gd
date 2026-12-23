@@ -25,7 +25,7 @@ func advance_floor() -> void:
 
 ## enemy health multiplier for the current floor
 func get_enemy_health_multiplier() -> float:
-	return 1.0 + 0.25 * (current_floor - 1)
+	return (1.0 + 0.25 * (current_floor - 1)) * SaveData.get_debt_health_multiplier()
 
 func reset() -> void:
 	current_floor = 1

@@ -29,9 +29,10 @@ func spawn_weapon(_position: Vector2) -> void:
 func _on_spawn_positions_is_ready() -> void:
 	is_spawn_enabled = true
 
+## only weapons unlocked in the Pawn Shop can show up (index == WeaponType)
 func roll_weapon() -> WeaponPickup:
-	var weapon_index = randi_range(0, weapon_pickups.size() - 1)
-	return weapon_pickups[weapon_index].instantiate() as WeaponPickup
+	var pool: Array = range(weapon_pickups.size()).filter(func(i): return SaveData.is_weapon_unlocked(i))
+	return weapon_pickups[pool.pick_random()].instantiate() as WeaponPickup
 
 func emit_pick_up(weapon_type: int, player: Player) -> void:
 	if is_instance_valid(player) and player.weapon_manager != null:

@@ -15,6 +15,9 @@ var failures: int = 0
 var main: Node
 
 func _ready() -> void:
+	# never touch the real save file
+	SaveData.persist = false
+	SaveData.wipe()
 	await run("dash moves fast, is intangible, then cools down", test_dash)
 	await run("projectile hits knock enemies back", test_knockback)
 	await run("player damage shakes the screen", test_player_damage_shake)
@@ -42,11 +45,19 @@ func _ready() -> void:
 	await run("tether stops players walking away from the group", test_tether)
 	await run("enemy health scales with player count", test_health_scaling)
 	await run("next floor spawns the group together", test_group_spawn)
+	await run("a team wipe banks coupons and shows them", test_banking)
+	await run("buffs cost more each rank and stop at max", test_buy_buffs)
+	await run("only unlocked weapons drop, unlocks add to the pool", test_weapon_unlocks)
+	await run("permanent buffs apply to new players and stats", test_buffs_apply)
+	await run("debt levels unlock at floor 4 and make enemies tougher", test_debt)
+	await run("meta progress survives a save and load", test_persistence)
+	await run("pawn shop buttons buy things and refresh", test_pawn_shop)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
 func run(name: String, test: Callable) -> void:
 	Global.reset()
+	SaveData.wipe()
 	main = MAIN.instantiate()
 	add_child(main)
 	# wait for level generation and the player to be placed
@@ -448,3 +459,92 @@ func test_group_spawn() -> bool:
 	main.get_node("FloorManager").next_floor()
 	await frames(5)
 	return p.global_position.distance_to(p2.global_position) < 48
+
+func test_banking() -> bool:
+	RunState.add_coupons(20)
+	RunState.current_floor = 3
+	player().die()
+	await get_tree().create_timer(1.0).timeout
+	var overlay: DeathMenu = main.get_node("DeathOverlay")
+	var label_shown: bool = overlay.get_node("Control").get_children().any(func(n): return n is Label and n.text == "+11 COUPONS BANKED")
+	return SaveData.last_banked == 11 and SaveData.banked_coupons == 11 and SaveData.best_floor == 3 and label_shown
+
+func test_buy_buffs() -> bool:
+	SaveData.banked_coupons = 1000
+	var first_cost: int = SaveData.get_buff_cost(SaveData.Buff.DAMAGE)
+	var bought: bool = SaveData.buy_buff(SaveData.Buff.DAMAGE)
+	var second_cost: int = SaveData.get_buff_cost(SaveData.Buff.DAMAGE)
+	for i in 10:
+		SaveData.buy_buff(SaveData.Buff.DAMAGE)
+	SaveData.banked_coupons = 0
+	var broke: bool = !SaveData.buy_buff(SaveData.Buff.PICKUP_RADIUS)
+	return bought and first_cost == 20 and second_cost == 40 and SaveData.get_buff_rank(SaveData.Buff.DAMAGE) == 5 and broke
+
+func test_weapon_unlocks() -> bool:
+	var spawner: WeaponSpawner = main.get_node("WeaponSpawner")
+	var seen: Dictionary = {}
+	for i in 60:
+		var pickup: WeaponPickup = spawner.roll_weapon()
+		seen[pickup.weapon_type] = true
+		pickup.free()
+	var only_starting: bool = seen.keys().all(func(t): return SaveData.STARTING_WEAPONS.has(t))
+	SaveData.banked_coupons = 30
+	var unlocked: bool = SaveData.buy_weapon(Global.WeaponType.BEE_GUN) and SaveData.banked_coupons == 0
+	var bee_seen: bool = false
+	for i in 80:
+		var pickup: WeaponPickup = spawner.roll_weapon()
+		bee_seen = bee_seen or pickup.weapon_type == Global.WeaponType.BEE_GUN
+		pickup.free()
+	return only_starting and unlocked and bee_seen
+
+func test_buffs_apply() -> bool:
+	SaveData.buff_ranks = {SaveData.Buff.DAMAGE: 2, SaveData.Buff.MAX_HEALTH: 3, SaveData.Buff.PICKUP_RADIUS: 1}
+	var stats: PlayerStats = load("res://Scripts/Misc/PlayerStats.gd").new()
+	add_child(stats)
+	var p2 := await joined_player(1)
+	var ok: bool = is_equal_approx(stats.attack_damage, 11.0) and is_equal_approx(stats.pickup_radius, 46.0) \
+		and p2.hitbox.health_component.MAX_HEALTH == 130 and p2.hitbox.health_component.health == 130
+	stats.queue_free()
+	return ok
+
+func test_debt() -> bool:
+	SaveData.bank_run(0, 2)
+	var still_locked: bool = SaveData.max_unlocked_debt == 0
+	SaveData.bank_run(0, 4)
+	SaveData.set_debt_level(3)
+	var clamped: bool = SaveData.debt_level == 1
+	var multiplier: float = RunState.get_enemy_health_multiplier()
+	return still_locked and SaveData.max_unlocked_debt == 1 and clamped and is_equal_approx(multiplier, 1.15)
+
+func test_persistence() -> bool:
+	SaveData.save_path = "user://test_meta.cfg"
+	SaveData.persist = true
+	SaveData.banked_coupons = 77
+	SaveData.unlocked_weapons.append(Global.WeaponType.SNIPER_GUN)
+	SaveData.buff_ranks = {SaveData.Buff.REROLLS: 2}
+	SaveData.save()
+	SaveData.banked_coupons = 0
+	SaveData.unlocked_weapons = []
+	SaveData.buff_ranks = {}
+	SaveData.load_save()
+	var ok: bool = SaveData.banked_coupons == 77 and SaveData.is_weapon_unlocked(Global.WeaponType.SNIPER_GUN) \
+		and SaveData.get_buff_rank(SaveData.Buff.REROLLS) == 2
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_meta.cfg"))
+	SaveData.persist = false
+	SaveData.save_path = "user://meta.cfg"
+	return ok
+
+func test_pawn_shop() -> bool:
+	SaveData.banked_coupons = 50
+	var shop: PawnShop = load("res://Scenes/Menu/pawn_shop.tscn").instantiate()
+	add_child(shop)
+	await frames(1)
+	var bee_button: Button = shop.weapon_buttons[Global.WeaponType.BEE_GUN]
+	var sniper_button: Button = shop.weapon_buttons[Global.WeaponType.SNIPER_GUN]
+	var sniper_locked: bool = sniper_button.disabled
+	bee_button.pressed.emit()
+	await frames(1)
+	var ok: bool = sniper_locked and SaveData.is_weapon_unlocked(Global.WeaponType.BEE_GUN) \
+		and bee_button.disabled and shop.coupons_label.text == "20 COUPONS"
+	shop.queue_free()
+	return ok

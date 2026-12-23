@@ -39,7 +39,7 @@ var price_tag_bonus: float = 0.0
 func _ready() -> void:
 	move_speed = base_move_speed
 	attack_duration = base_attack_duration
-	attack_damage = base_attack_damage
+	attack_damage = base_attack_damage * SaveData.get_damage_multiplier()
 	crit_chance = base_crit_chance
 	crit_modifier = base_crit_modifier
 	projectile_count = base_projectile_count
@@ -49,6 +49,7 @@ func _ready() -> void:
 	ricochet_count = base_ricochet_count
 	has_homing = base_has_homing
 	homing_distance = base_homing_distance
+	pickup_radius *= SaveData.get_pickup_radius_multiplier()
 
 func update_move_speed(modifier: float):
 	move_speed += modifier

@@ -238,11 +238,19 @@ offset_bottom = 520.0
 theme = SubResource("Theme_bxabr")
 text = "Play"
 
-[node name="ExitButton" type="Button" parent="UI Pivot"]
+[node name="PawnShopButton" type="Button" parent="UI Pivot"]
 offset_left = 660.0
 offset_top = 600.0
 offset_right = 1260.0
 offset_bottom = 720.0
+theme = SubResource("Theme_bxabr")
+text = "Pawn Shop"
+
+[node name="ExitButton" type="Button" parent="UI Pivot"]
+offset_left = 660.0
+offset_top = 800.0
+offset_right = 1260.0
+offset_bottom = 920.0
 theme = SubResource("Theme_bxabr")
 text = "Quit
 "
@@ -250,3 +258,4 @@ text = "Quit
 [connection signal="timeout" from="Pivot/MenuBackground/Timer" to="Pivot/MenuBackground" method="animate_sprites"]
 [connection signal="pressed" from="UI Pivot/PlayButton" to="." method="_on_play_button_pressed"]
 [connection signal="pressed" from="UI Pivot/ExitButton" to="." method="_on_exit_button_pressed"]
+[connection signal="pressed" from="UI Pivot/PawnShopButton" to="." method="_on_pawn_shop_button_pressed"]

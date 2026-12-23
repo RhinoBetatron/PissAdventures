@@ -69,7 +69,7 @@ func wave_is_over() -> bool:
 
 func create_enemy_wave() -> void:
 	var current_wave_score = 0
-	while current_wave_score < wave_score:
+	while current_wave_score < wave_score * SaveData.get_debt_wave_multiplier():
 		var enemy: Enemy = enemies.pick_random().instantiate() as Enemy
 		scale_enemy_for_floor(enemy)
 		if randf() < get_elite_chance():
@@ -93,7 +93,7 @@ func spawn_placeholders() -> void:
 		add_sibling(placeholder)
 		placeholder.global_position = placeholder.position
 func get_elite_chance() -> float:
-	return minf(elite_base_chance + elite_chance_per_floor * (RunState.current_floor - 1), elite_max_chance)
+	return minf(elite_base_chance + elite_chance_per_floor * (RunState.current_floor - 1) + SaveData.get_debt_elite_bonus(), elite_max_chance)
 
 func make_elite(enemy: Enemy, affix: EliteAffix.Affix) -> void:
 	var elite := EliteAffix.new()

@@ -1,0 +1,166 @@
+extends Node
+
+## Progress that lasts between runs: banked coupons, unlocks, permanent buffs
+## and Debt (difficulty) levels. Stored in user:// as a ConfigFile.
+
+enum Buff {
+	DAMAGE,
+	MAX_HEALTH,
+	PICKUP_RADIUS,
+	REROLLS,
+}
+
+const BUFF_INFO: Dictionary = {
+	Buff.DAMAGE: {"name": "SHARPER JUNK", "description": "+5% damage", "max_rank": 5, "base_cost": 20},
+	Buff.MAX_HEALTH: {"name": "THICK SKIN", "description": "+10 max health", "max_rank": 5, "base_cost": 20},
+	Buff.PICKUP_RADIUS: {"name": "MAGNET", "description": "+15% pickup radius", "max_rank": 3, "base_cost": 15},
+	Buff.REROLLS: {"name": "SECOND OPINION", "description": "+1 free reroll", "max_rank": 3, "base_cost": 30},
+}
+
+const STARTING_WEAPONS: Array = [Global.WeaponType.REVOLVER, Global.WeaponType.PENCIL_GUN, Global.WeaponType.CACTUS_GUN]
+const WEAPON_PRICE: Dictionary = {
+	Global.WeaponType.BEE_GUN: 30,
+	Global.WeaponType.FISH_GUN: 40,
+	Global.WeaponType.SNIPER_GUN: 60,
+}
+const WEAPON_NAME: Dictionary = {
+	Global.WeaponType.REVOLVER: "REVOLVER",
+	Global.WeaponType.BEE_GUN: "BEE GUN",
+	Global.WeaponType.FISH_GUN: "FISH GUN",
+	Global.WeaponType.PENCIL_GUN: "PENCIL",
+	Global.WeaponType.CACTUS_GUN: "CACTUS GUN",
+	Global.WeaponType.SNIPER_GUN: "SNIPER",
+}
+
+const MAX_DEBT: int = 5
+## reaching this floor on your highest Debt level unlocks the next one
+const DEBT_UNLOCK_FLOOR: int = 4
+## share of a run's coupons that gets banked, plus a bonus per floor reached
+const BANK_SHARE: float = 0.25
+const BANK_PER_FLOOR: int = 2
+
+var save_path: String = "user://meta.cfg"
+## tests turn this off so they never touch the real save
+var persist: bool = true
+
+var banked_coupons: int = 0
+var unlocked_weapons: Array = STARTING_WEAPONS.duplicate()
+var buff_ranks: Dictionary = {}
+var debt_level: int = 0
+var max_unlocked_debt: int = 0
+var best_floor: int = 0
+var last_banked: int = 0
+
+signal changed
+
+func _ready() -> void:
+	load_save()
+	PlayerRegistry.all_players_down.connect(_on_run_ended)
+
+func get_buff_rank(buff: Buff) -> int:
+	return buff_ranks.get(buff, 0)
+
+func get_buff_cost(buff: Buff) -> int:
+	return BUFF_INFO[buff].base_cost * (get_buff_rank(buff) + 1)
+
+func is_buff_maxed(buff: Buff) -> bool:
+	return get_buff_rank(buff) >= BUFF_INFO[buff].max_rank
+
+func buy_buff(buff: Buff) -> bool:
+	if is_buff_maxed(buff) or !spend(get_buff_cost(buff)): return false
+	buff_ranks[buff] = get_buff_rank(buff) + 1
+	save()
+	return true
+
+func is_weapon_unlocked(weapon_type: int) -> bool:
+	return unlocked_weapons.has(weapon_type)
+
+func buy_weapon(weapon_type: int) -> bool:
+	if is_weapon_unlocked(weapon_type) or !WEAPON_PRICE.has(weapon_type): return false
+	if !spend(WEAPON_PRICE[weapon_type]): return false
+	unlocked_weapons.append(weapon_type)
+	save()
+	return true
+
+func set_debt_level(level: int) -> void:
+	debt_level = clampi(level, 0, max_unlocked_debt)
+	save()
+
+func spend(amount: int) -> bool:
+	if banked_coupons < amount: return false
+	banked_coupons -= amount
+	return true
+
+## coupons banked for a finished run
+func get_bank_amount(run_coupons: int, floor_reached: int) -> int:
+	return int(run_coupons * BANK_SHARE) + BANK_PER_FLOOR * floor_reached
+
+func _on_run_ended() -> void:
+	bank_run(RunState.coupons, RunState.current_floor)
+
+func bank_run(run_coupons: int, floor_reached: int) -> void:
+	last_banked = get_bank_amount(run_coupons, floor_reached)
+	banked_coupons += last_banked
+	best_floor = maxi(best_floor, floor_reached)
+	if floor_reached >= DEBT_UNLOCK_FLOOR and debt_level == max_unlocked_debt:
+		max_unlocked_debt = mini(max_unlocked_debt + 1, MAX_DEBT)
+	save()
+
+#region Run modifiers
+func get_damage_multiplier() -> float:
+	return 1.0 + 0.05 * get_buff_rank(Buff.DAMAGE)
+
+func get_bonus_max_health() -> int:
+	return 10 * get_buff_rank(Buff.MAX_HEALTH)
+
+func get_pickup_radius_multiplier() -> float:
+	return 1.0 + 0.15 * get_buff_rank(Buff.PICKUP_RADIUS)
+
+func get_bonus_rerolls() -> int:
+	return get_buff_rank(Buff.REROLLS)
+
+## each Debt level: +15% enemy health, +5% elite chance, +10% wave size
+func get_debt_health_multiplier() -> float:
+	return 1.0 + 0.15 * debt_level
+
+func get_debt_elite_bonus() -> float:
+	return 0.05 * debt_level
+
+func get_debt_wave_multiplier() -> float:
+	return 1.0 + 0.1 * debt_level
+#endregion
+
+#region Persistence
+func save() -> void:
+	changed.emit()
+	if !persist: return
+	var config := ConfigFile.new()
+	config.set_value("meta", "banked_coupons", banked_coupons)
+	config.set_value("meta", "unlocked_weapons", unlocked_weapons)
+	config.set_value("meta", "buff_ranks", buff_ranks)
+	config.set_value("meta", "debt_level", debt_level)
+	config.set_value("meta", "max_unlocked_debt", max_unlocked_debt)
+	config.set_value("meta", "best_floor", best_floor)
+	config.save(save_path)
+
+func load_save() -> void:
+	var config := ConfigFile.new()
+	if config.load(save_path) != OK: return
+	banked_coupons = config.get_value("meta", "banked_coupons", 0)
+	unlocked_weapons = config.get_value("meta", "unlocked_weapons", STARTING_WEAPONS.duplicate())
+	buff_ranks = config.get_value("meta", "buff_ranks", {})
+	debt_level = config.get_value("meta", "debt_level", 0)
+	max_unlocked_debt = config.get_value("meta", "max_unlocked_debt", 0)
+	best_floor = config.get_value("meta", "best_floor", 0)
+
+## back to a fresh save (used by tests)
+func wipe() -> void:
+	banked_coupons = 0
+	unlocked_weapons = STARTING_WEAPONS.duplicate()
+	buff_ranks = {}
+	debt_level = 0
+	max_unlocked_debt = 0
+	best_floor = 0
+	last_banked = 0
+	save()
+#endregion
