@@ -25,6 +25,14 @@ var has_ricochet: bool
 var ricochet_count: int
 var has_homing: bool
 var homing_distance: float
+## projectiles split into this many fragments when they break on a wall
+var wall_split_count: int = 0
+## crits splash this fraction of their damage onto nearby enemies
+var crit_explosion_ratio: float = 0.0
+## every Nth shot fires twice, see get_bogo_interval()
+var bogo_stacks: int = 0
+## enemies you hit take this much extra damage for a few seconds
+var price_tag_bonus: float = 0.0
 
 func _ready() -> void:
 	move_speed = base_move_speed
@@ -77,3 +85,22 @@ func update_homing(modifier: float):
 		homing_distance += modifier
 
 
+
+func update_wall_split_count(modifier: float):
+	# the first pick splits into 2, each further pick adds another fragment
+	var picks: int = maxi(roundi(modifier), 1)
+	wall_split_count = (wall_split_count if wall_split_count > 0 else 1) + picks
+
+func update_crit_explosion_ratio(modifier: float):
+	crit_explosion_ratio += modifier
+
+func update_bogo_stacks(modifier: float):
+	bogo_stacks += maxi(roundi(modifier), 1)
+
+func update_price_tag_bonus(modifier: float):
+	price_tag_bonus += modifier
+
+## 0 = off, otherwise every Nth shot fires twice (7, 5, 3, then every 2nd)
+func get_bogo_interval() -> int:
+	if bogo_stacks <= 0: return 0
+	return maxi(2, 9 - 2 * bogo_stacks)

@@ -15,6 +15,12 @@ var invincible: bool = false
 ## set by things like dashing, independent of i-frames
 var is_intangible: bool = false
 var is_dead: bool = false
+## extra damage taken while price tagged
+var price_tag_bonus: float = 0.0
+var price_tag_until_ms: int = 0
+
+const PRICE_TAG_DURATION_MS: int = 3000
+const CRIT_SPLASH_RADIUS: float = 20.0
 
 func _ready() -> void:
 	# hurtboxes are only ever detected by attacks, they don't detect anything themselves
@@ -36,10 +42,17 @@ func take_damage(attack: Attack) -> bool:
 	var amount: float = attack.damage * attack.damage_coefficient
 	if is_critical:
 		amount *= attack.crit_modifier
+	if Time.get_ticks_msec() < price_tag_until_ms:
+		amount *= 1.0 + price_tag_bonus
+	if attack.price_tag_bonus > 0.0:
+		price_tag_bonus = maxf(attack.price_tag_bonus, price_tag_bonus if Time.get_ticks_msec() < price_tag_until_ms else 0.0)
+		price_tag_until_ms = Time.get_ticks_msec() + PRICE_TAG_DURATION_MS
 	health_component.damage(int(amount))
 	if has_damage_numbers:
 		DamageNumbers.display_damage_number(int(amount), global_position, is_critical)
 	damaged.emit(int(amount), is_critical, attack)
+	if is_critical and attack.crit_explosion_ratio > 0.0 and !attack.is_splash:
+		SplashDamage.deal(self, global_position, amount * attack.crit_explosion_ratio, CRIT_SPLASH_RADIUS, collision_layer)
 	check_if_dead()
 	if has_i_frames and !is_dead:
 		set_invincible()
