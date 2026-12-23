@@ -48,5 +48,20 @@ func get_normalized_exp() -> float:
 func get_lvl_up_exp_increment(n: int) -> int:
 	return base_lvl_up_exp_increment + (lvl_factor * n)
 
+## chance for an enemy to also drop a coupon
+@export var coupon_drop_chance: float = 0.3
+
 func _on_spawner_enemy_spawned(enemy: Enemy) -> void:
-	enemy._die.connect(gain_exp)
+	enemy._die.connect(drop_loot.bind(enemy))
+
+## experience comes as gems the player has to collect
+func drop_loot(experience: int, enemy: Enemy) -> void:
+	var at: Vector2 = enemy.global_position
+	var parent: Node = enemy.get_parent()
+	spawn_pickup(parent, at, Pickup.create(Pickup.Kind.EXPERIENCE, experience, gain_exp))
+	if randf() < coupon_drop_chance:
+		spawn_pickup(parent, at, Pickup.create(Pickup.Kind.COUPON, 1, RunState.add_coupons))
+
+func spawn_pickup(parent: Node, at: Vector2, pickup: Pickup) -> void:
+	parent.add_child.call_deferred(pickup)
+	pickup.position = at

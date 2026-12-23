@@ -27,6 +27,11 @@ func _ready() -> void:
 	await run("picking up your own weapon levels it up", test_weapon_level_up)
 	await run("legendary upgrades apply 2.5x their amount", test_rarity_multiplier)
 	await run("rerolls are limited and re-roll the cards", test_reroll)
+	await run("killed enemies drop xp gems that fly to the player", test_xp_gem)
+	await run("coupons are collected into the run", test_coupon_pickup)
+	await run("coupons buy rerolls once free ones are gone", test_coupon_reroll)
+	await run("clearing enough waves opens the portal", test_portal_opens)
+	await run("entering the portal starts a fresh, harder floor", test_next_floor)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -236,3 +241,83 @@ func test_reroll() -> bool:
 	var ok: bool = rolls[0] == 1 + ui.rerolls_per_run and ui.rerolls_left == 0 and ui.reroll_button.disabled
 	ui.pause()
 	return ok and !get_tree().paused
+
+func test_xp_gem() -> bool:
+	var hook: ExperienceHook = main.get_node("ExperienceHook")
+	var p := player()
+	var b: Enemy = BLOB.instantiate()
+	main.get_node("EnemySpawner").enemy_spawned.emit(b)
+	main.add_child(b)
+	b.global_position = p.global_position + Vector2(20, 0)
+	await frames(1)
+	var before: int = hook.real_exp
+	var xp: int = b.experience
+	b.die()
+	await frames(2)
+	var gem_dropped: bool = main.get_children().any(func(n): return n is Pickup and n.kind == Pickup.Kind.EXPERIENCE)
+	var instant: bool = hook.real_exp != before
+	await frames(60)
+	return gem_dropped and !instant and hook.real_exp == before + xp
+
+func test_coupon_pickup() -> bool:
+	var p := player()
+	var coupon := Pickup.create(Pickup.Kind.COUPON, 3, RunState.add_coupons)
+	main.add_child(coupon)
+	coupon.global_position = p.global_position + Vector2(25, 0)
+	await frames(60)
+	return RunState.coupons == 3 and !is_instance_valid(coupon)
+
+func test_coupon_reroll() -> bool:
+	var ui: UpgradeUI = main.get_node("UpgradeOverlay")
+	var rolls := [0]
+	ui.on_pause.connect(func(): rolls[0] += 1)
+	ui.pause()
+	ui.rerolls_left = 0
+	RunState.add_coupons(12)
+	ui.reroll()
+	var bought: bool = rolls[0] == 2 and RunState.coupons == 2 and ui.reroll_cost == 15
+	ui.reroll()
+	var refused: bool = rolls[0] == 2 and RunState.coupons == 2
+	ui.pause()
+	return bought and refused
+
+func test_portal_opens() -> bool:
+	var floors: FloorManager = main.get_node("FloorManager")
+	var spawner: EnemySpawner = main.get_node("EnemySpawner")
+	var opened := [false]
+	floors.portal_opened.connect(func(_p): opened[0] = true)
+	for i in floors.get_waves_needed():
+		# kill the current wave the moment its enemies exist
+		await frames(1)
+		for enemy in spawner.enemy_wave.keys():
+			if is_instance_valid(enemy):
+				enemy.free()
+		await frames(2)
+	return opened[0] and floors.waves_cleared >= floors.get_waves_needed() and is_instance_valid(floors.portal)
+
+func test_next_floor() -> bool:
+	var floors: FloorManager = main.get_node("FloorManager")
+	var generator: LevelGenerator = main.get_node("LevelGenerator")
+	var spawner: EnemySpawner = main.get_node("EnemySpawner")
+	var p := player()
+	var old_map: Array[Vector2i] = generator.map.duplicate()
+	var leftover := Pickup.create(Pickup.Kind.COUPON, 2, RunState.add_coupons)
+	main.add_child(leftover)
+	leftover.global_position = p.global_position + Vector2(5000, 0)
+	floors.open_portal()
+	await frames(2)
+	floors.portal.global_position = p.global_position
+	await frames(5)
+	var tile: Vector2i = Vector2i((p.global_position / 16.0).floor())
+	var new_floor: bool = RunState.current_floor == 2 and generator.map != old_map
+	var player_on_floor: bool = generator.map_lookup.has(tile)
+	var cleaned: bool = !main.get_children().any(func(n): return n is Portal or n is Enemy and !n.is_queued_for_deletion())
+	# wait for the new wave and check enemies got tougher
+	await frames(10)
+	var scaled: bool = spawner.enemy_wave.keys().all(func(e): return e.get_node("HealthComponent").MAX_HEALTH > 0) \
+		and spawner.wave_score == EnemySpawner.BASE_WAVE_SCORE + EnemySpawner.WAVE_SCORE_PER_FLOOR + 20
+	var blob: Enemy = BLOB.instantiate()
+	spawner.scale_enemy_for_floor(blob)
+	var hp_scaled: bool = blob.get_node("HealthComponent").MAX_HEALTH == 125
+	blob.free()
+	return new_floor and player_on_floor and cleaned and RunState.coupons == 2 and scaled and hp_scaled

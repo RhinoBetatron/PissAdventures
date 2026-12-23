@@ -24,6 +24,7 @@ EnemyStore="*res://Scripts/Misc/Singleton/EnemyStore.gd"
 UpgradeStore="*res://Scripts/Misc/Singleton/UpgradeStore.gd"
 LoadingManager="*res://Scripts/Misc/Singleton/LoadingManager.gd"
 GameFeel="*res://Scripts/Misc/Singleton/GameFeel.gd"
+RunState="*res://Scripts/Misc/Singleton/RunState.gd"
 
 [display]
 

@@ -25,6 +25,8 @@ var has_ricochet: bool
 var ricochet_count: int
 var has_homing: bool
 var homing_distance: float
+## distance at which pickups start flying to you
+var pickup_radius: float = 40.0
 ## projectiles split into this many fragments when they break on a wall
 var wall_split_count: int = 0
 ## crits splash this fraction of their damage onto nearby enemies

@@ -1,6 +1,11 @@
 class_name UpgradeUI extends CanvasLayer
 
 @export var rerolls_per_run: int = 2
+## coupon price of a reroll once the free ones are used, rises each purchase
+@export var reroll_base_cost: int = 10
+@export var reroll_cost_increase: int = 5
+
+var reroll_cost: int
 
 var is_paused = false
 var rerolls_left: int
@@ -12,6 +17,7 @@ const FONT: Font = preload("res://Assets/Font/tinypixel.otf")
 
 func _ready() -> void:
 	rerolls_left = rerolls_per_run
+	reroll_cost = reroll_base_cost
 	reroll_button = Button.new()
 	reroll_button.add_theme_font_override("font", FONT)
 	reroll_button.add_theme_font_size_override("font_size", 64)
@@ -31,6 +37,8 @@ func _on_experience_hook_lvl_up() -> void:
 	pause()
 
 func pause():
+	if !is_paused:
+		update_reroll_button()
 	is_paused = !is_paused
 	if is_paused: 
 		show()
@@ -40,11 +48,26 @@ func pause():
 
 ## rolls new upgrade cards, limited per run
 func reroll() -> void:
-	if rerolls_left <= 0 or !is_paused: return
+	if !is_paused: return
+	if rerolls_left <= 0:
+		buy_reroll()
+		return
 	rerolls_left -= 1
 	on_pause.emit()
 	update_reroll_button()
 
+## once the free rerolls are gone, more can be bought with coupons
+func buy_reroll() -> void:
+	if !is_paused or rerolls_left > 0: return
+	if !RunState.spend_coupons(reroll_cost): return
+	reroll_cost += reroll_cost_increase
+	on_pause.emit()
+	update_reroll_button()
+
 func update_reroll_button() -> void:
-	reroll_button.text = "REROLL (%d)" % rerolls_left
-	reroll_button.disabled = rerolls_left <= 0
+	if rerolls_left > 0:
+		reroll_button.text = "REROLL (%d)" % rerolls_left
+		reroll_button.disabled = false
+	else:
+		reroll_button.text = "REROLL (%d COUPONS)" % reroll_cost
+		reroll_button.disabled = RunState.coupons < reroll_cost
