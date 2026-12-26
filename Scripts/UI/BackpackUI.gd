@@ -84,6 +84,12 @@ func try_close() -> bool:
 			held.rotation = held_origin_rotation
 			backpack.place(held, held_origin)
 			held = null
+		elif held.is_weapon() and backpack.get_weapons().is_empty():
+			# your last weapon can't be put away, it goes back in the backpack
+			if !backpack.auto_place(held):
+				show_message("MAKE ROOM FOR YOUR WEAPON FIRST", true)
+				return false
+			held = null
 		elif player.add_to_stash(held):
 			held = null
 		else:

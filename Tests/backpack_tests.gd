@@ -35,6 +35,7 @@ func _ready() -> void:
 	await run("big and L-shaped items rotate and reach their neighbours", test_big_shapes)
 	await run("every item has an icon, a description and a place in a pool", test_catalog)
 	await run("the last weapon can't be sold", test_keep_one_weapon, true)
+	await run("swapping out the last weapon and closing keeps it in the backpack", test_keep_one_weapon_on_close, true)
 	await run("tab opens the backpack and pauses, escape closes it", test_tab_opens, true)
 	await run("level-up lets every player pick and place an item", test_level_up_flow, true)
 	await run("co-op joiners get a different character and their own backpack", test_coop_characters, true)
@@ -444,6 +445,21 @@ func test_catalog() -> bool:
 	var elite_rolls: Array = range(200).map(func(_i): return Catalog.roll_found(true).rarity)
 	var better: bool = elite_rolls.count(ItemData.Rarity.COMMON) < 160
 	return Catalog.items.size() == 37 and found_only and no_weapons and better
+
+func test_keep_one_weapon_on_close() -> bool:
+	var p := player()
+	var ui := backpack_ui()
+	main.get_node("UpgradeOverlay").open_backpack(p)
+	await frames(1)
+	var starter: InventoryItem = p.backpack.items.filter(func(i): return !i.is_weapon())[0]
+	ui.cursor = starter.cell
+	ui.interact()
+	ui.cursor = p.backpack.get_weapons()[0].cell
+	ui.interact()
+	var holding_weapon: bool = ui.held != null and ui.held.is_weapon()
+	var closed: bool = ui.try_close()
+	await frames(1)
+	return holding_weapon and closed and p.backpack.get_weapons().size() == 1 and p.stash.is_empty() and p.weapon != null
 
 func test_tab_opens() -> bool:
 	var tab := InputEventKey.new()
