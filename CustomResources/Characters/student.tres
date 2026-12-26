@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_8tyu0"]
+[ext_resource type="Script" path="res://Scripts/Items/CharacterData.gd" id="2_jgpl5"]
+[ext_resource type="Texture2D" path="res://Assets/Entities/Player/Player_Variations.png" id="3_1brc8"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="4_jxu87"]
+[ext_resource type="Resource" path="res://CustomResources/Items/espresso.tres" id="5_ua162"]
+
+[resource]
+script = ExtResource("2_jgpl5")
+id = &"student"
+name = "STUDENT"
+description = "Up all night. Long, narrow backpack."
+sprite_sheet = ExtResource("3_1brc8")
+sprite_row = 1
+starting_weapon = 3
+starting_items = Array[ExtResource("4_jxu87")]([ExtResource("5_ua162")])
+backpack_size = Vector2i(6, 3)
+modifiers = Array[ExtResource("1_8tyu0")]([])

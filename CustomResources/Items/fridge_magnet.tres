@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_n60qt"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="2_jwtxp"]
+[ext_resource type="Texture2D" path="res://Assets/Upgrades/homing_upgrade.png" id="3_l8p11"]
+
+[sub_resource type="Resource" id="Resource_4o3cn"]
+script = ExtResource("1_n60qt")
+stat = 7
+amount = 20.0
+is_percent = false
+
+[resource]
+script = ExtResource("2_jwtxp")
+id = &"fridge_magnet"
+name = "FRIDGE MAGNET"
+flavor = "Shots curve towards enemies."
+texture = ExtResource("3_l8p11")
+kind = 1
+weapon_type = 0
+shape = Array[Vector2i]([Vector2i(0, 0)])
+target = 0
+condition = 0
+modifiers = Array[ExtResource("1_n60qt")]([SubResource("Resource_4o3cn")])
+is_offered = true

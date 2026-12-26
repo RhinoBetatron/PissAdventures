@@ -1,0 +1,238 @@
+class_name BackpackUI extends CanvasLayer
+
+## Full-screen backpack editor, shown while the game is paused. Move items
+## around, rotate them, drop duplicates onto each other to merge them, sell
+## what you don't want, then close it to get back to the run.
+
+const FONT: Font = preload("res://Assets/Font/tinypixel.otf")
+const GRID_POSITION := Vector2(120, 220)
+const INFO_POSITION := Vector2(1000, 220)
+const HINT_TEXT: String = "GREEN OUTLINE: WHAT IT BOOSTS     ORANGE OUTLINE: WHAT BOOSTS IT\nMOVE: ARROWS / D-PAD / MOUSE     PICK UP / PLACE: ENTER / A / CLICK\nROTATE: R / Y / RIGHT CLICK     SELL HELD ITEM: X     DONE: ESC / B"
+
+var player: Player
+var backpack: Backpack
+var held: InventoryItem
+## where the held item came from, NO_CELL for brand new items
+var held_origin: Vector2i = Backpack.NO_CELL
+var held_origin_rotation: int = 0
+var cursor: Vector2i = Vector2i.ZERO
+
+var grid: BackpackGridView
+var title_label: Label
+var name_label: Label
+var info_label: Label
+var message_label: Label
+
+signal closed
+
+func _ready() -> void:
+	layer = 20
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var background := ColorRect.new()
+	background.color = Color(0.08, 0.07, 0.1, 0.94)
+	background.set_anchors_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+	title_label = make_label(Vector2(120, 70), 64, Color("#ffd36b"))
+	grid = BackpackGridView.new()
+	grid.position = GRID_POSITION
+	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(grid)
+	name_label = make_label(INFO_POSITION, 48, Color.WHITE)
+	info_label = make_label(INFO_POSITION + Vector2(0, 70), 32, Color("#ccc"))
+	info_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	info_label.size = Vector2(800, 600)
+	message_label = make_label(Vector2(120, 860), 40, Color("#9be35a"))
+	var hint: Label = make_label(Vector2(120, 920), 28, Color("#888"))
+	hint.text = HINT_TEXT
+	hide()
+
+func make_label(at: Vector2, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.position = at
+	label.label_settings = LabelSettings.new()
+	label.label_settings.font = FONT
+	label.label_settings.font_size = font_size
+	label.label_settings.font_color = color
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(label)
+	return label
+
+## shows the backpack of `_player`, optionally with a new item in hand
+func open(_player: Player, new_item: InventoryItem = null) -> void:
+	player = _player
+	backpack = player.backpack
+	grid.set_backpack(backpack)
+	held = new_item
+	held_origin = Backpack.NO_CELL
+	cursor = Vector2i.ZERO
+	if held != null:
+		var spot: Vector2i = backpack.find_free_spot(held)
+		cursor = spot if spot != Backpack.NO_CELL else Vector2i.ZERO
+	message_label.text = ""
+	show()
+	refresh()
+
+## closes unless a new item still needs a home
+func try_close() -> bool:
+	if held != null:
+		if held_origin != Backpack.NO_CELL:
+			held.rotation = held_origin_rotation
+			backpack.place(held, held_origin)
+			held = null
+		else:
+			show_message("PLACE IT OR SELL IT (X) FIRST", true)
+			return false
+	hide()
+	closed.emit()
+	return true
+
+func refresh() -> void:
+	if backpack == null: return
+	var index: int = PlayerRegistry.players.find(player) + 1
+	title_label.text = "P%d  %s'S BACKPACK      %d COUPONS" % [index, player.character.name, RunState.coupons]
+	grid.cursor = cursor
+	grid.held = held
+	grid.focus = held if held != null else backpack.item_at(cursor)
+	grid.queue_redraw()
+	show_info(grid.focus)
+
+func show_info(item: InventoryItem) -> void:
+	if item == null:
+		name_label.text = ""
+		info_label.text = "Empty slot."
+		return
+	name_label.text = item.get_display_name()
+	name_label.label_settings.font_color = ItemData.RARITY_HIGHLIGHT[item.rarity].lightened(0.3)
+	var lines: PackedStringArray = []
+	if item.is_weapon():
+		var weapon: Weapon = player.weapon_manager.get_weapon(item)
+		var stats: WeaponStats = weapon.stats if weapon != null else WeaponStats.build(item.level, StatSum.new())
+		lines.append_array(stats.describe())
+		var sources: Array = backpack.get_sources(item).map(func(s: InventoryItem): return s.data.name) if backpack.items.has(item) else []
+		if !sources.is_empty():
+			lines.append("")
+			lines.append("Boosted by: " + ", ".join(sources))
+	else:
+		var multiplier: float = backpack.get_potency(item) if backpack.items.has(item) else item.get_multiplier()
+		var rarity_for_text: ItemData.Rarity = item.rarity
+		lines.append(item.data.get_description(rarity_for_text))
+		if backpack.items.has(item) and !is_equal_approx(multiplier, item.get_multiplier()):
+			lines.append("Boosted to %d%% strength." % roundi(multiplier / item.get_multiplier() * 100.0))
+		if backpack.items.has(item) and backpack.get_condition_factor(item) <= 0.0:
+			lines.append("INACTIVE")
+	lines.append("")
+	lines.append("Sells for %d coupons." % item.get_sell_value())
+	info_label.text = "\n".join(lines)
+
+func show_message(text: String, is_warning: bool = false) -> void:
+	message_label.text = text
+	message_label.label_settings.font_color = Color("#f66") if is_warning else Color("#9be35a")
+
+#region Actions
+## pick up, place, swap or merge at the cursor
+func interact() -> void:
+	if held == null:
+		var item: InventoryItem = backpack.item_at(cursor)
+		if item != null:
+			held = item
+			held_origin = item.cell
+			held_origin_rotation = item.rotation
+			backpack.remove(item)
+		refresh()
+		return
+	var overlapping: Array[InventoryItem] = backpack.get_overlapping(held, cursor)
+	if overlapping.size() == 1 and overlapping[0].can_merge(held):
+		var target: InventoryItem = overlapping[0]
+		target.merge(held)
+		held = null
+		backpack.changed.emit()
+		show_message("MERGED INTO %s" % target.get_display_name())
+	elif backpack.can_place(held, cursor):
+		backpack.place(held, cursor)
+		held = null
+		message_label.text = ""
+	elif overlapping.size() == 1 and backpack.fits_inside(held, cursor):
+		swap(overlapping[0])
+	else:
+		show_message("DOESN'T FIT THERE", true)
+	refresh()
+
+## puts the held item down and picks up the one it lands on
+func swap(other: InventoryItem) -> void:
+	backpack.remove(other)
+	if !backpack.can_place(held, cursor):
+		backpack.place(other, other.cell)
+		show_message("DOESN'T FIT THERE", true)
+		return
+	backpack.place(held, cursor)
+	held = other
+	held_origin = Backpack.NO_CELL
+
+func rotate_held() -> void:
+	if held == null: return
+	held.rotate()
+	refresh()
+
+func sell_held() -> void:
+	if held == null:
+		show_message("PICK SOMETHING UP TO SELL IT", true)
+		return
+	if held.is_weapon() and backpack.get_weapons().is_empty():
+		show_message("YOU NEED AT LEAST ONE WEAPON", true)
+		return
+	var value: int = held.get_sell_value()
+	RunState.add_coupons(value)
+	show_message("SOLD %s FOR %d COUPONS" % [held.data.name, value])
+	held = null
+	# selling can remove a weapon that was in the backpack before it was picked up
+	backpack.changed.emit()
+	refresh()
+
+func move_cursor(direction: Vector2i) -> void:
+	var next: Vector2i = cursor + direction
+	if backpack.is_inside(next):
+		cursor = next
+		refresh()
+#endregion
+
+func _input(event: InputEvent) -> void:
+	if !visible: return
+	var handled: bool = true
+	if event is InputEventMouseMotion:
+		var c: Vector2i = grid.cell_at(grid.get_local_mouse_position())
+		if c != Backpack.NO_CELL and c != cursor:
+			cursor = c
+			refresh()
+		handled = false
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT and grid.cell_at(grid.get_local_mouse_position()) != Backpack.NO_CELL:
+			interact()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			rotate_held()
+	elif event.is_action_pressed("ui_left"):
+		move_cursor(Vector2i.LEFT)
+	elif event.is_action_pressed("ui_right"):
+		move_cursor(Vector2i.RIGHT)
+	elif event.is_action_pressed("ui_up"):
+		move_cursor(Vector2i.UP)
+	elif event.is_action_pressed("ui_down"):
+		move_cursor(Vector2i.DOWN)
+	elif is_key(event, [KEY_R]) or is_joy_button(event, [JOY_BUTTON_Y]):
+		rotate_held()
+	elif is_key(event, [KEY_X, KEY_DELETE, KEY_BACKSPACE]) or is_joy_button(event, [JOY_BUTTON_X]):
+		sell_held()
+	elif is_key(event, [KEY_ESCAPE, KEY_TAB, KEY_I]) or is_joy_button(event, [JOY_BUTTON_B, JOY_BUTTON_START, JOY_BUTTON_BACK]):
+		try_close()
+	elif event.is_action_pressed("ui_accept"):
+		interact()
+	else:
+		handled = false
+	if handled:
+		get_viewport().set_input_as_handled()
+
+static func is_key(event: InputEvent, keys: Array) -> bool:
+	return event is InputEventKey and event.pressed and !event.echo and keys.has(event.keycode)
+
+static func is_joy_button(event: InputEvent, buttons: Array) -> bool:
+	return event is InputEventJoypadButton and event.pressed and buttons.has(event.button_index)

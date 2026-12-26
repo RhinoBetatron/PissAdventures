@@ -8,10 +8,9 @@ class_name Weapon extends Node2D
 
 @export var attack_speed: float = 1.0
 var is_attacking: bool
-var level: int = 1
-const MAX_LEVEL: int = 5
-## each level above 1 adds this much damage
-const DAMAGE_PER_LEVEL: float = 0.25
+var is_on_cooldown: bool = false
+## set by the WeaponManager from the backpack
+var stats: WeaponStats = WeaponStats.new()
 var shots_fired: int = 0
 ## small angle offset of the free Buy One Get One volley
 const BOGO_SPREAD: float = 0.08
@@ -37,6 +36,8 @@ func get_aim_position() -> Vector2:
 
 func _process(_delta: float) -> void:
 	is_attacking = holder != null and holder.is_attacking
+	if is_attacking and !is_on_cooldown:
+		spawn_attack(stats)
 	look_at(get_aim_position())
 	flip_weapon()
 	if is_continuous_animation:
@@ -51,9 +52,10 @@ func flip_weapon() -> void:
 	else:
 		sprite.scale.y = 1.0
 
-func spawn_attack(stats: PlayerStats) -> void:
+func spawn_attack(stats: WeaponStats) -> void:
 	if !is_continuous_animation:
 		animate_attack()
+	is_on_cooldown = true
 	cooldown.emit(true)
 	var aim_position: Vector2 = get_aim_position()
 	var attack_starting_point = Vector2(attack_position.global_position.x, attack_position.global_position.y)
@@ -64,9 +66,10 @@ func spawn_attack(stats: PlayerStats) -> void:
 	if bogo_interval > 0 and shots_fired % bogo_interval == 0:
 		fire_volley(stats, attack_starting_point, exit_angle + randf_range(-BOGO_SPREAD, BOGO_SPREAD))
 	await get_tree().create_timer(maxf(stats.attack_duration, 0.1) * (1 / attack_speed), false).timeout
+	is_on_cooldown = false
 	cooldown.emit(false)
 
-func fire_volley(stats: PlayerStats, attack_starting_point: Vector2, exit_angle: float) -> void:
+func fire_volley(stats: WeaponStats, attack_starting_point: Vector2, exit_angle: float) -> void:
 	for i in stats.projectile_count:
 		var instantiated_attack: Attack = attack_scene.instantiate() as Attack
 		instantiated_attack.rotation = exit_angle
@@ -76,24 +79,15 @@ func fire_volley(stats: PlayerStats, attack_starting_point: Vector2, exit_angle:
 		instantiated_attack.set_damage(stats.attack_damage)
 		instantiated_attack.set_crit_chance(stats.crit_chance)
 		instantiated_attack.set_crit_modifier(stats.crit_modifier)
-		instantiated_attack.damage_coefficient *= 1.0 + DAMAGE_PER_LEVEL * (level - 1)
 		instantiated_attack.crit_explosion_ratio = stats.crit_explosion_ratio
 		instantiated_attack.price_tag_bonus = stats.price_tag_bonus
 		if instantiated_attack is ProjectileAttack:
 			instantiated_attack.wall_split_count = stats.wall_split_count
 		if instantiated_attack is RangedAttack:
-			if stats.has_ricochet:
-				instantiated_attack.set_is_ricochet()
 			instantiated_attack.update_ricochet_count(stats.ricochet_count)
 			instantiated_attack.update_pierce_count(stats.pierce_count)
 			instantiated_attack.update_homing(stats.homing_distance)
 		get_parent().get_parent().add_sibling(instantiated_attack)
-
-## returns false if already at max level
-func level_up() -> bool:
-	if level >= MAX_LEVEL: return false
-	level += 1
-	return true
 
 func animate_attack() -> void:
 	if animation_player.is_playing():

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_na2jy"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="2_pe0tv"]
+[ext_resource type="Texture2D" path="res://Assets/Upgrades/duct_tape_upgrade.png" id="3_criib"]
+
+[sub_resource type="Resource" id="Resource_vv57u"]
+script = ExtResource("1_na2jy")
+stat = 8
+amount = 1.0
+is_percent = false
+
+[resource]
+script = ExtResource("2_pe0tv")
+id = &"duct_tape"
+name = "DUCT TAPE"
+flavor = "Shots that break on a wall split into pieces."
+texture = ExtResource("3_criib")
+kind = 1
+weapon_type = 0
+shape = Array[Vector2i]([Vector2i(0, 0)])
+target = 0
+condition = 0
+modifiers = Array[ExtResource("1_na2jy")]([SubResource("Resource_vv57u")])
+is_offered = true

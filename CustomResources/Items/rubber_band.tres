@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_8bfuh"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="2_3r5yo"]
+[ext_resource type="Texture2D" path="res://Assets/Upgrades/ricochet_upgrade.png" id="3_8xkgg"]
+
+[sub_resource type="Resource" id="Resource_vrtaa"]
+script = ExtResource("1_8bfuh")
+stat = 6
+amount = 1.0
+is_percent = false
+
+[resource]
+script = ExtResource("2_3r5yo")
+id = &"rubber_band"
+name = "RUBBER BAND"
+flavor = "Shots bounce to another enemy."
+texture = ExtResource("3_8xkgg")
+kind = 1
+weapon_type = 0
+shape = Array[Vector2i]([Vector2i(0, 0)])
+target = 0
+condition = 0
+modifiers = Array[ExtResource("1_8bfuh")]([SubResource("Resource_vrtaa")])
+is_offered = true

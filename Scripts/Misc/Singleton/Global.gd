@@ -21,7 +21,7 @@ enum AttackType {
 
 func reset() -> void:
 	PlayerRegistry.reset()
-	UpgradeStore.reset()
+	Catalog.reset()
 	EnemyStore.reset()
 	GameFeel.reset()
 	RunState.reset()

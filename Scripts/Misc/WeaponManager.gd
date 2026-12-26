@@ -1,36 +1,50 @@
 class_name WeaponManager extends Node
 
-var weapons: Dictionary = {
-	Global.WeaponType.REVOLVER: preload("res://Scenes/Weapons/RevolverWeapon/revolver_weapon.tscn") as PackedScene,
-	Global.WeaponType.BEE_GUN: preload("res://Scenes/Weapons/BeeWeapon/bee_weapon.tscn") as PackedScene,
-	Global.WeaponType.FISH_GUN: preload("res://Scenes/Weapons/FishWeapon/fish_weapon.tscn") as PackedScene,
-	Global.WeaponType.PENCIL_GUN: preload("res://Scenes/Weapons/PencilWeapon/pencil_weapon.tscn") as PackedScene,
-	Global.WeaponType.CACTUS_GUN: preload("res://Scenes/Weapons/CactusWeapon/cactus_weapon.tscn") as PackedScene,
-	Global.WeaponType.SNIPER_GUN: preload("res://Scenes/Weapons/SniperWeapon/sniper_weapon.tscn") as PackedScene,
-	}
+## Keeps one Weapon node for every weapon in the player's backpack, fanned
+## out around the weapon slot, and hands each one its stats.
+
+const WEAPON_SCENES: Dictionary = {
+	Global.WeaponType.REVOLVER: preload("res://Scenes/Weapons/RevolverWeapon/revolver_weapon.tscn"),
+	Global.WeaponType.BEE_GUN: preload("res://Scenes/Weapons/BeeWeapon/bee_weapon.tscn"),
+	Global.WeaponType.FISH_GUN: preload("res://Scenes/Weapons/FishWeapon/fish_weapon.tscn"),
+	Global.WeaponType.PENCIL_GUN: preload("res://Scenes/Weapons/PencilWeapon/pencil_weapon.tscn"),
+	Global.WeaponType.CACTUS_GUN: preload("res://Scenes/Weapons/CactusWeapon/cactus_weapon.tscn"),
+	Global.WeaponType.SNIPER_GUN: preload("res://Scenes/Weapons/SniperWeapon/sniper_weapon.tscn"),
+}
+## gap between weapons when holding several
+const FAN_SPACING: float = 5.0
 
 @export var player: Player
-@export var start_weapon: Global.WeaponType
 
-signal is_picking_up(value: bool)
-signal weapon_leveled_up(level: int)
-
-var current_type: int = -1
+## InventoryItem -> Weapon
+var weapons: Dictionary = {}
 
 func _ready() -> void:
 	player.weapon_manager = self
-	assign_weapon(start_weapon)
-	
-func assign_weapon(weapon_type: int):
-	if weapon_type == current_type and is_instance_valid(player.weapon):
-		if player.weapon.level_up():
-			weapon_leveled_up.emit(player.weapon.level)
-			DamageNumbers.display_text("LV %d" % player.weapon.level, player.global_position + Vector2(0, -16), Color("#7cf"))
-		return
-	current_type = weapon_type
-	is_picking_up.emit(true)
-	var weapon: Weapon = weapons[weapon_type].instantiate() as Weapon
-	add_sibling.call_deferred(weapon)
-	await weapon.ready
-	player.set_weapon(weapon)
-	is_picking_up.emit(false)
+
+## adds and removes Weapon nodes to match the backpack and updates their stats
+func sync(result: Backpack.Result) -> void:
+	var items: Array[InventoryItem] = player.backpack.get_weapons()
+	for item in weapons.keys():
+		if !items.has(item):
+			weapons[item].queue_free()
+			weapons.erase(item)
+	for item in items:
+		if !weapons.has(item):
+			var weapon: Weapon = WEAPON_SCENES[item.data.weapon_type].instantiate()
+			weapons[item] = weapon
+			get_parent().add_child(weapon)
+		weapons[item].stats = WeaponStats.build(item.level, result.get_weapon_mods(item))
+	arrange(items)
+
+func arrange(items: Array[InventoryItem]) -> void:
+	for i in items.size():
+		weapons[items[i]].position = Vector2(0, (i - (items.size() - 1) / 2.0) * FAN_SPACING)
+
+func get_weapon(item: InventoryItem) -> Weapon:
+	return weapons.get(item)
+
+## the first weapon in the backpack
+func get_primary() -> Weapon:
+	var items: Array[InventoryItem] = player.backpack.get_weapons() if player.backpack != null else []
+	return weapons.get(items[0]) if !items.is_empty() else null

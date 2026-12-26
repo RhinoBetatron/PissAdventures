@@ -7,7 +7,6 @@ const BLOB := preload("res://Scenes/Entities/Enemies/blob.tscn")
 const NINJA := preload("res://Scenes/Attacks/ninja_star_attack.tscn")
 const ENEMY_PROJ := preload("res://Scenes/Attacks/EnemyAttacks/enemy_projectile_attack.tscn")
 const PLAYER := preload("res://Scenes/Entities/player.tscn")
-const WEAPON_MANAGER := preload("res://Scripts/Misc/WeaponManager.gd")
 const PENCIL_PICKUP := preload("res://Scenes/Weapons/PencilWeapon/pencil_weapon_pickup.tscn")
 const SNIPER_PICKUP := preload("res://Scenes/Weapons/SniperWeapon/sniper_weapon_pick_up.tscn")
 
@@ -28,7 +27,7 @@ func _ready() -> void:
 	await run("gamepad controller moves and aims from its own sticks", test_gamepad_controller)
 	await run("buy one get one fires a free volley every 7th shot", test_bogo)
 	await run("picking up your own weapon levels it up", test_weapon_level_up)
-	await run("legendary upgrades apply 2.5x their amount", test_rarity_multiplier)
+	await run("level-up cards show the item's rarity and effect", test_rarity_multiplier)
 	await run("rerolls are limited and re-roll the cards", test_reroll)
 	await run("killed enemies drop xp gems that fly to the player", test_xp_gem)
 	await run("coupons are collected into the run", test_coupon_pickup)
@@ -131,18 +130,9 @@ func add_second_player(position: Vector2) -> Player:
 	controller.device = 0
 	main.add_child(controller)
 	var p2: Player = PLAYER.instantiate()
-	p2.stats = main.get_node("PlayerStats")
 	p2.controller = controller
 	p2.spawn_positions = main.get_node("SpawnPositions")
-	var slot := Node2D.new()
-	slot.name = "WeaponSlot"
-	slot.position = Vector2(0, -7)
-	p2.add_child(slot)
-	p2.weapon_slot = slot
-	var manager: WeaponManager = WEAPON_MANAGER.new()
-	manager.player = p2
-	manager.start_weapon = Global.WeaponType.REVOLVER
-	slot.add_child(manager)
+	p2.character = Catalog.get_character(&"clerk")
 	main.add_child(p2)
 	p2.global_position = position
 	await frames(3)
@@ -178,8 +168,15 @@ func test_pickup_goes_to_toucher() -> bool:
 	main.add_child(pickup)
 	pickup.global_position = p2.hitbox.global_position
 	await frames(10)
-	var p1_kept: bool = !p.weapon.scene_file_path.contains("sniper")
-	return p2.weapon.scene_file_path.contains("sniper") and p1_kept and !is_instance_valid(pickup)
+	# the sniper waits in p2's hand on the backpack screen
+	var ui: BackpackUI = main.get_node("UpgradeOverlay").backpack_ui
+	var to_p2: bool = ui.visible and ui.player == p2 and ui.held.data.weapon_type == Global.WeaponType.SNIPER_GUN
+	ui.cursor = p2.backpack.find_free_spot(ui.held)
+	ui.interact()
+	ui.try_close()
+	await frames(1)
+	var p1_kept: bool = p.weapon_manager.weapons.size() == 1
+	return to_p2 and p2.weapon_manager.weapons.size() == 2 and p1_kept and !is_instance_valid(pickup)
 
 func test_gamepad_controller() -> bool:
 	var controller := PlayerController.new()
@@ -221,50 +218,53 @@ func count_player_attacks() -> int:
 func test_bogo() -> bool:
 	var p := player()
 	p.active = false
-	p.stats.projectile_count = 1
-	p.stats.bogo_stacks = 1
+	var stats := WeaponStats.new()
+	stats.bogo_stacks = 1
 	# count attacks as they spawn, some may hit a wall and vanish immediately
 	var spawned := [0]
 	var counter := func(node: Node): if node is Attack and node.is_player_attack: spawned[0] += 1
 	main.child_entered_tree.connect(counter)
 	for i in 7:
-		p.weapon.spawn_attack(p.stats)
+		p.weapon.spawn_attack(stats)
 	main.child_entered_tree.disconnect(counter)
-	return p.stats.get_bogo_interval() == 7 and spawned[0] == 8
+	return stats.get_bogo_interval() == 7 and spawned[0] == 8
 
 func test_weapon_level_up() -> bool:
 	var p := player()
-	var manager: WeaponManager = p.weapon_manager
 	var weapon := p.weapon
-	manager.assign_weapon(manager.current_type)
+	var data: ItemData = p.backpack.get_weapons()[0].data
+	p.receive_item(InventoryItem.create(data))
 	await frames(2)
-	var same_weapon: bool = p.weapon == weapon and weapon.level == 2
+	var same_weapon: bool = p.weapon == weapon and weapon.stats.level == 2
 	for i in 10:
-		manager.assign_weapon(manager.current_type)
-	return same_weapon and weapon.level == Weapon.MAX_LEVEL
+		p.receive_item(InventoryItem.create(data))
+	return same_weapon and weapon.stats.level == InventoryItem.MAX_LEVEL
 
 func test_rarity_multiplier() -> bool:
 	var card: UpgradeSelectionUIContainer = main.get_node("UpgradeOverlay/Control/ColorRect/UpgradeContainer/Content1")
-	var stats: PlayerStats = main.get_node("PlayerStats")
-	card.data = load("res://CustomResources/UpgradeData/crit_chance_upgrade.tres")
-	card.rarity = UpgradeData.Rarity.LEGENDARY
-	var before: float = stats.crit_chance
-	card.apply_upgrade()
-	await frames(1)
-	main.get_node("UpgradeOverlay").is_paused = false
-	get_tree().paused = false
-	return is_equal_approx(stats.crit_chance - before, 0.05 * 2.5)
+	card.show_item(InventoryItem.create(Catalog.get_item(&"lucky_penny"), ItemData.Rarity.LEGENDARY))
+	return card.description.get_parsed_text().contains("+20% crit chance") \
+		and card.upgrade_name.get_parsed_text() == "LEGENDARY LUCKY PENNY" and card.color == ItemData.RARITY_COLOR[ItemData.Rarity.LEGENDARY]
 
 func test_reroll() -> bool:
 	var ui: UpgradeUI = main.get_node("UpgradeOverlay")
 	var rolls := [0]
 	ui.on_pause.connect(func(): rolls[0] += 1)
-	ui.pause()
+	ui._on_experience_hook_lvl_up()
 	for i in 5:
 		ui.reroll()
 	var ok: bool = rolls[0] == 1 + ui.rerolls_per_run and ui.rerolls_left == 0 and ui.reroll_button.disabled
-	ui.pause()
+	await finish_level_up(ui)
 	return ok and !get_tree().paused
+
+## picks the first card and places it, closing the level-up
+func finish_level_up(ui: UpgradeUI) -> void:
+	ui.get_cards()[0].choose()
+	var backpack: BackpackUI = ui.backpack_ui
+	backpack.cursor = backpack.backpack.find_free_spot(backpack.held)
+	backpack.interact()
+	backpack.try_close()
+	await frames(1)
 
 func test_xp_gem() -> bool:
 	var hook: ExperienceHook = main.get_node("ExperienceHook")
@@ -295,14 +295,14 @@ func test_coupon_reroll() -> bool:
 	var ui: UpgradeUI = main.get_node("UpgradeOverlay")
 	var rolls := [0]
 	ui.on_pause.connect(func(): rolls[0] += 1)
-	ui.pause()
+	ui._on_experience_hook_lvl_up()
 	ui.rerolls_left = 0
 	RunState.add_coupons(12)
 	ui.reroll()
 	var bought: bool = rolls[0] == 2 and RunState.coupons == 2 and ui.reroll_cost == 15
 	ui.reroll()
 	var refused: bool = rolls[0] == 2 and RunState.coupons == 2
-	ui.pause()
+	await finish_level_up(ui)
 	return bought and refused
 
 func test_portal_opens() -> bool:
@@ -499,10 +499,11 @@ func test_weapon_unlocks() -> bool:
 
 func test_buffs_apply() -> bool:
 	SaveData.buff_ranks = {SaveData.Buff.DAMAGE: 2, SaveData.Buff.MAX_HEALTH: 3, SaveData.Buff.PICKUP_RADIUS: 1}
-	var stats: PlayerStats = load("res://Scripts/Misc/PlayerStats.gd").new()
+	var stats := PlayerStats.new()
 	add_child(stats)
 	var p2 := await joined_player(1)
-	var ok: bool = is_equal_approx(stats.attack_damage, 11.0) and is_equal_approx(stats.pickup_radius, 46.0) \
+	var damage: float = WeaponStats.build(1, StatSum.new()).attack_damage
+	var ok: bool = is_equal_approx(damage, 11.0) and is_equal_approx(stats.pickup_radius, 46.0) \
 		and p2.hitbox.health_component.MAX_HEALTH == 130 and p2.hitbox.health_component.health == 130
 	stats.queue_free()
 	return ok

@@ -1,15 +1,12 @@
 class_name CoopManager extends Node
 
 ## Drop-in local co-op: press START on a gamepad during a run to join.
-## All players share the team's stats, XP and upgrades.
+## Players share XP but each has their own character, backpack and stats.
 
 const PLAYER_SCENE: PackedScene = preload("res://Scenes/Entities/player.tscn")
-const WEAPON_MANAGER: Script = preload("res://Scripts/Misc/WeaponManager.gd")
 const MAX_PLAYERS: int = 4
 
-@export var stats: PlayerStats
 @export var spawn_positions: SpawnPositions
-@export var start_weapon: Global.WeaponType = Global.WeaponType.REVOLVER
 
 var join_label: Label
 
@@ -54,22 +51,13 @@ func join(device: int) -> Player:
 	controller.device = device
 	add_child(controller)
 	var player: Player = PLAYER_SCENE.instantiate()
-	player.stats = stats
 	player.controller = controller
 	player.spawn_positions = spawn_positions
-	player.color_row = PlayerRegistry.players.size() % 4
-	var slot := Node2D.new()
-	slot.name = "WeaponSlot"
-	slot.position = Vector2(0, -7)
-	player.add_child(slot)
-	player.weapon_slot = slot
-	var manager: WeaponManager = WEAPON_MANAGER.new()
-	manager.player = player
-	manager.start_weapon = start_weapon
-	slot.add_child(manager)
+	var taken: Array = PlayerRegistry.players.filter(func(p): return is_instance_valid(p)).map(func(p): return p.character)
+	player.character = Catalog.get_free_character(taken)
 	get_parent().add_child(player)
 	var leader: Player = PlayerRegistry.players[0]
 	player.global_position = spawn_positions.get_spawn_position_near(leader.global_position + Vector2(12, 0))
-	DamageNumbers.display_text("P%d JOINED" % PlayerRegistry.players.size(), player.global_position + Vector2(0, -18), Color.WHITE)
+	DamageNumbers.display_text("P%d %s JOINED" % [PlayerRegistry.players.size(), player.character.name], player.global_position + Vector2(0, -18), Color.WHITE)
 	player_joined.emit(player)
 	return player

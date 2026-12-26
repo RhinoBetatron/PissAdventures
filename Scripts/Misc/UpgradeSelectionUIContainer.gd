@@ -1,55 +1,42 @@
 class_name UpgradeSelectionUIContainer extends ColorRect
 
+## One level-up card offering an item for the backpack.
+
 @export var sprite: Sprite2D
 @export var upgrade_name: RichTextLabel
 @export var description: RichTextLabel
 @export var button: Button
-@export var stats: PlayerStats
 
-var data: UpgradeData
-var rarity: UpgradeData.Rarity = UpgradeData.Rarity.COMMON
+## size of the icon on the card in pixels
+const ICON_SIZE: float = 160.0
 
-signal button_pressed
+var item: InventoryItem
+
+signal chosen(item: InventoryItem)
 
 func _ready() -> void:
-	button.pressed.connect(apply_upgrade)
+	button.pressed.connect(choose)
 
-func apply_upgrade() -> void:
-	var amount: float = data.amount * UpgradeData.RARITY_MULTIPLIER[rarity]
-	match data.type:
-		UpgradeData.UpgradeType.MoveSpeed:
-			stats.update_move_speed(amount)
-		UpgradeData.UpgradeType.AttackDuration:
-			stats.update_attack_duration(amount)
-		UpgradeData.UpgradeType.AttackDamage:
-			stats.update_attack_damage(amount)
-		UpgradeData.UpgradeType.CritChance:
-			stats.update_crit_chance(amount)
-		UpgradeData.UpgradeType.ProjectileCount:
-			stats.update_projectile_count(amount)
-		UpgradeData.UpgradeType.PierceCount:
-			stats.update_pierce_count(amount)
-		UpgradeData.UpgradeType.Ricochet:
-			stats.update_ricochet_count(amount)
-		UpgradeData.UpgradeType.Homing:
-			stats.update_homing(amount)
-		UpgradeData.UpgradeType.DuctTape:
-			stats.update_wall_split_count(amount)
-		UpgradeData.UpgradeType.ExpiredCoupon:
-			stats.update_crit_explosion_ratio(amount)
-		UpgradeData.UpgradeType.BuyOneGetOne:
-			stats.update_bogo_stacks(amount)
-		UpgradeData.UpgradeType.PriceTag:
-			stats.update_price_tag_bonus(amount)
-	# emitted last: closing the overlay can re-roll this card's data
-	button_pressed.emit()
-	
+func choose() -> void:
+	if item == null: return
+	var picked: InventoryItem = item
+	# cleared first: closing the overlay can roll a new item onto this card
+	item = null
+	chosen.emit(picked)
+
 func _on_upgrade_canvas_on_pause() -> void:
-	data = UpgradeStore.get_random_upgrade()
-	rarity = UpgradeStore.roll_rarity()
-	color = UpgradeData.RARITY_COLOR[rarity]
-	sprite.texture = data.texture
+	show_item(Catalog.roll_offer())
+
+func show_item(_item: InventoryItem) -> void:
+	item = _item
+	color = ItemData.RARITY_COLOR[item.rarity]
+	sprite.texture = item.data.texture
+	var texture_size: Vector2 = sprite.texture.get_size()
+	sprite.scale = Vector2.ONE * floorf(ICON_SIZE / maxf(texture_size.x, texture_size.y))
 	description.clear()
-	description.add_text(data.description)
+	description.add_text(item.data.get_description(item.rarity))
+	var cells: int = item.data.shape.size()
+	if cells > 1:
+		description.add_text("\nTakes up %d slots." % cells)
 	upgrade_name.clear()
-	upgrade_name.add_text(UpgradeData.RARITY_PREFIX[rarity] + data.name)
+	upgrade_name.add_text(item.get_display_name())

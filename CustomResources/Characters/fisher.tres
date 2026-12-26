@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_vn6ir"]
+[ext_resource type="Script" path="res://Scripts/Items/CharacterData.gd" id="2_whb44"]
+[ext_resource type="Texture2D" path="res://Assets/Entities/Player/Player_Variations.png" id="3_tnjnd"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="4_350oa"]
+[ext_resource type="Resource" path="res://CustomResources/Items/whetstone.tres" id="5_wrsuq"]
+
+[sub_resource type="Resource" id="Resource_2rts2"]
+script = ExtResource("1_vn6ir")
+stat = 13
+amount = 0.3
+is_percent = true
+
+[resource]
+script = ExtResource("2_whb44")
+id = &"fisher"
+name = "FISHER"
+description = "Patient. Reels in everything nearby."
+sprite_sheet = ExtResource("3_tnjnd")
+sprite_row = 0
+starting_weapon = 2
+starting_items = Array[ExtResource("4_350oa")]([ExtResource("5_wrsuq")])
+backpack_size = Vector2i(5, 4)
+modifiers = Array[ExtResource("1_vn6ir")]([SubResource("Resource_2rts2")])

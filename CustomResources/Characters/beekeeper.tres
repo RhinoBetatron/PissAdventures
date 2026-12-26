@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_ik3a6"]
+[ext_resource type="Script" path="res://Scripts/Items/CharacterData.gd" id="2_squy7"]
+[ext_resource type="Texture2D" path="res://Assets/Entities/Player/Player_Variations.png" id="3_t3b8m"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="4_ed78i"]
+[ext_resource type="Resource" path="res://CustomResources/Items/fridge_magnet.tres" id="5_3vaox"]
+
+[resource]
+script = ExtResource("2_squy7")
+id = &"beekeeper"
+name = "BEEKEEPER"
+description = "The bees know where to go."
+sprite_sheet = ExtResource("3_t3b8m")
+sprite_row = 3
+starting_weapon = 1
+starting_items = Array[ExtResource("4_ed78i")]([ExtResource("5_3vaox")])
+backpack_size = Vector2i(5, 4)
+modifiers = Array[ExtResource("1_ik3a6")]([])
