@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_6c7fj"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="2_whhsm"]
+[ext_resource type="Texture2D" path="res://Assets/Upgrades/glue_stick_upgrade.png" id="3_ac0pe"]
+
+[sub_resource type="Resource" id="Resource_qtidi"]
+script = ExtResource("1_6c7fj")
+stat = 1
+amount = 0.05
+is_percent = true
+
+[resource]
+script = ExtResource("2_whhsm")
+id = &"glue_stick"
+name = "GLUE STICK"
+flavor = "The more crammed in, the better."
+texture = ExtResource("3_ac0pe")
+kind = 1
+weapon_type = 0
+shape = Array[Vector2i]([Vector2i(0, 0)])
+target = 0
+condition = 3
+modifiers = Array[ExtResource("1_6c7fj")]([SubResource("Resource_qtidi")])
+is_offered = true

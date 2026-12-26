@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_67wun"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="2_77ra3"]
+[ext_resource type="Texture2D" path="res://Assets/Upgrades/projectile_upgrade.png" id="3_o6lq8"]
+
+[sub_resource type="Resource" id="Resource_xf1wo"]
+script = ExtResource("1_67wun")
+stat = 4
+amount = 1.0
+is_percent = false
+
+[resource]
+script = ExtResource("2_77ra3")
+id = &"photocopier"
+name = "PHOTOCOPIER"
+flavor = "Out of toner, somehow still works."
+texture = ExtResource("3_o6lq8")
+kind = 1
+weapon_type = 0
+shape = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1)])
+target = 0
+condition = 0
+modifiers = Array[ExtResource("1_67wun")]([SubResource("Resource_xf1wo")])
+is_offered = true

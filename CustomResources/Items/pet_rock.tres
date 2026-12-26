@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_7066c"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="2_lxt77"]
+[ext_resource type="Texture2D" path="res://Assets/Upgrades/pet_rock_upgrade.png" id="3_04tsf"]
+
+[sub_resource type="Resource" id="Resource_286ct"]
+script = ExtResource("1_7066c")
+stat = 0
+amount = 0.3
+is_percent = true
+
+[resource]
+script = ExtResource("2_lxt77")
+id = &"pet_rock"
+name = "PET ROCK"
+flavor = "Likes its personal space."
+texture = ExtResource("3_04tsf")
+kind = 1
+weapon_type = 0
+shape = Array[Vector2i]([Vector2i(0, 0)])
+target = 3
+condition = 1
+modifiers = Array[ExtResource("1_7066c")]([SubResource("Resource_286ct")])
+is_offered = true

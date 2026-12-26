@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_iri0h"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="2_aw0wj"]
+[ext_resource type="Texture2D" path="res://Assets/Weapons/SniperWeapon/sniper.png" id="3_e64gi"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bkf3b"]
+atlas = ExtResource("3_e64gi")
+region = Rect2(0, 4, 24, 8)
+
+[resource]
+script = ExtResource("2_aw0wj")
+id = &"sniper"
+name = "SNIPER"
+flavor = ""
+texture = SubResource("AtlasTexture_bkf3b")
+kind = 0
+weapon_type = 5
+shape = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+target = 0
+condition = 0
+modifiers = Array[ExtResource("1_iri0h")]([])
+is_offered = false

@@ -5,8 +5,9 @@ class_name Player extends CharacterBody2D
 @export var sprite: Sprite2D
 @export var hitbox: HitboxComponent
 @export var spawn_positions: SpawnPositions
-@export var weapon: Weapon
 @export var weapon_slot: Node2D
+## who this player is playing; the selected character if left empty
+@export var character: CharacterData
 
 @export_group("Dash")
 @export var dash_speed: float = 160.0
@@ -15,8 +16,6 @@ class_name Player extends CharacterBody2D
 @export var afterimage_interval: float = 0.03
 
 @export_group("Co-op")
-## which row of Player_Variations.png to use (0 blue, 1 orange, 2 green, 3 dark)
-@export var color_row: int = 0
 @export var revive_time: float = 3.0
 @export var revive_distance: float = 20.0
 @export var downed_speed_multiplier: float = 0.3
@@ -27,12 +26,19 @@ const FRAME_SIZE: int = 16
 const DOWNED_FRAME: int = 7
 
 var is_attacking: bool = false
-var is_on_cooldown: bool = false
 var alive: bool = true
 var active: bool = true
 
 var is_moving: bool = false
 var weapon_manager: WeaponManager
+var backpack: Backpack
+## the first weapon in the backpack
+var weapon: Weapon:
+	get: return weapon_manager.get_primary() if weapon_manager != null else null
+## row of the character's sprite sheet in use
+var color_row: int = 0
+## max health bonus currently added on top of the base
+var applied_bonus_health: int = 0
 ## down but not out: crawls, can't shoot, can be revived by a teammate
 var is_downed: bool = false
 var revive_progress: float = 0.0
@@ -46,10 +52,19 @@ signal on_death
 signal dashed
 signal downed
 signal revived
+signal stats_changed
 
 func _ready() -> void:
 	PlayerRegistry.register(self)
-	apply_bonus_health(SaveData.get_bonus_max_health())
+	if stats == null:
+		stats = PlayerStats.new()
+		add_child(stats)
+	if character == null:
+		character = Catalog.get_selected_character()
+	ensure_weapon_manager()
+	backpack = character.create_backpack()
+	backpack.changed.connect(refresh_stats)
+	refresh_stats()
 	apply_color_row()
 	revive_ring = ReviveRing.new()
 	add_child(revive_ring)
@@ -72,8 +87,6 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	read_input()
 	animate()
-	if	(is_attacking and !is_on_cooldown):
-		attack()
 
 func handle_movement(delta: float) -> void:
 	velocity = controller.get_velocity(delta, stats.move_speed)
@@ -160,17 +173,68 @@ func animate() -> void:
 			if $BodyAnimator.current_animation != &"die":
 				$BodyAnimator.play(&"die")
 
-func apply_bonus_health(bonus: int) -> void:
-	if bonus <= 0: return
-	var health: HealthComponent = hitbox.health_component
-	health.MAX_HEALTH += bonus
-	health.health = health.MAX_HEALTH
-	if is_instance_valid(health.health_bar):
-		health.health_bar.init_health(health.health)
+#region Backpack
+## players added from code (co-op, tests) get their weapon slot made here
+func ensure_weapon_manager() -> void:
+	if weapon_slot == null:
+		weapon_slot = Node2D.new()
+		weapon_slot.name = "WeaponSlot"
+		weapon_slot.position = Vector2(0, -7)
+		add_child(weapon_slot)
+	if weapon_manager == null:
+		for child in weapon_slot.get_children():
+			if child is WeaponManager:
+				weapon_manager = child
+	if weapon_manager == null:
+		var manager := WeaponManager.new()
+		manager.name = "WeaponManager"
+		manager.player = self
+		weapon_slot.add_child(manager)
 
-## limits the sprite sheet to this player's colour row, so the existing
-## animations (frames 0-7) work for every colour
+## recalculates everything the backpack and character give this player
+func refresh_stats() -> void:
+	var result: Backpack.Result = backpack.compute()
+	for modifier in character.modifiers:
+		result.player_mods.add(modifier)
+	stats.apply(result.player_mods)
+	set_bonus_health(stats.bonus_max_health)
+	weapon_manager.sync(result)
+	stats_changed.emit()
+
+## a new item for this player: duplicates merge straight away, anything
+## else opens the backpack so the player can place it
+func receive_item(item: InventoryItem) -> void:
+	var target: InventoryItem = backpack.find_merge_target(item)
+	if target != null:
+		target.merge(item)
+		backpack.changed.emit()
+		DamageNumbers.display_text(target.get_display_name(), global_position + Vector2(0, -16), Color("#7cf"))
+		return
+	var flow: Node = get_tree().get_first_node_in_group(UpgradeUI.GROUP)
+	if flow != null:
+		flow.open_backpack(self, item)
+	elif !backpack.auto_place(item):
+		DamageNumbers.display_text("BACKPACK FULL", global_position + Vector2(0, -16), Color("#f66"))
+
+## gaining max health heals by the same amount, losing it caps your health
+func set_bonus_health(bonus: int) -> void:
+	var difference: int = bonus - applied_bonus_health
+	if difference == 0: return
+	applied_bonus_health = bonus
+	var health: HealthComponent = hitbox.health_component
+	health.MAX_HEALTH += difference
+	health.health = clampf(health.health + maxi(difference, 0), 1.0 if health.health > 0.0 else 0.0, health.MAX_HEALTH)
+	if is_instance_valid(health.health_bar):
+		health.health_bar.max_value = health.MAX_HEALTH
+		health.health_bar.damage_bar.max_value = health.MAX_HEALTH
+		health.health_bar._set_health(health.health)
+#endregion
+
+## limits the sprite sheet to this character's row, so the existing
+## animations (frames 0-7) work for every character
 func apply_color_row() -> void:
+	color_row = character.sprite_row
+	sprite.texture = character.sprite_sheet
 	sprite.region_enabled = true
 	sprite.region_rect = Rect2(0, color_row * FRAME_SIZE, FRAMES_PER_ROW * FRAME_SIZE, FRAME_SIZE)
 	sprite.hframes = FRAMES_PER_ROW
@@ -196,24 +260,9 @@ func move_player_to_spawnable_position() -> void:
 		var index: int = PlayerRegistry.players.find(self)
 		global_position = spawn_positions.get_spawn_position_near(leader.global_position + Vector2(12 * index, 0))
 
-func attack() -> void:
-	await weapon.spawn_attack(stats)
-	
 func point_weapon() -> void:
 	if active:
 		weapon_slot.rotation = (get_aim_position() - weapon_slot.global_position).angle()
-
-func set_weapon(_weapon: Weapon) -> void:
-	if weapon != null:
-		weapon.queue_free()
-	weapon = _weapon
-	weapon.cooldown.connect(set_cooldown)
-
-func set_cooldown(value: bool) -> void:
-	is_on_cooldown = value
-
-func _on_weapon_manager_is_picking_up(value: bool) -> void:
-	is_on_cooldown = value
 
 func emit_death_signal() -> void:
 	on_death.emit()

@@ -50,6 +50,8 @@ var debt_level: int = 0
 var max_unlocked_debt: int = 0
 var best_floor: int = 0
 var last_banked: int = 0
+## id of the character picked on the select screen
+var selected_character: StringName = &"clerk"
 
 signal changed
 
@@ -81,6 +83,10 @@ func buy_weapon(weapon_type: int) -> bool:
 	unlocked_weapons.append(weapon_type)
 	save()
 	return true
+
+func select_character(id: StringName) -> void:
+	selected_character = id
+	save()
 
 func set_debt_level(level: int) -> void:
 	debt_level = clampi(level, 0, max_unlocked_debt)
@@ -141,6 +147,7 @@ func save() -> void:
 	config.set_value("meta", "debt_level", debt_level)
 	config.set_value("meta", "max_unlocked_debt", max_unlocked_debt)
 	config.set_value("meta", "best_floor", best_floor)
+	config.set_value("meta", "selected_character", selected_character)
 	config.save(save_path)
 
 func load_save() -> void:
@@ -152,6 +159,7 @@ func load_save() -> void:
 	debt_level = config.get_value("meta", "debt_level", 0)
 	max_unlocked_debt = config.get_value("meta", "max_unlocked_debt", 0)
 	best_floor = config.get_value("meta", "best_floor", 0)
+	selected_character = config.get_value("meta", "selected_character", &"clerk")
 
 ## back to a fresh save (used by tests)
 func wipe() -> void:
@@ -162,5 +170,6 @@ func wipe() -> void:
 	max_unlocked_debt = 0
 	best_floor = 0
 	last_banked = 0
+	selected_character = &"clerk"
 	save()
 #endregion

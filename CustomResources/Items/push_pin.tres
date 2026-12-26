@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_enddh"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="2_skmri"]
+[ext_resource type="Texture2D" path="res://Assets/Upgrades/piercing_upgrade.png" id="3_aop3s"]
+
+[sub_resource type="Resource" id="Resource_finyi"]
+script = ExtResource("1_enddh")
+stat = 5
+amount = 1.0
+is_percent = false
+
+[resource]
+script = ExtResource("2_skmri")
+id = &"push_pin"
+name = "PUSH PIN"
+flavor = "Goes straight through."
+texture = ExtResource("3_aop3s")
+kind = 1
+weapon_type = 0
+shape = Array[Vector2i]([Vector2i(0, 0)])
+target = 0
+condition = 0
+modifiers = Array[ExtResource("1_enddh")]([SubResource("Resource_finyi")])
+is_offered = true
