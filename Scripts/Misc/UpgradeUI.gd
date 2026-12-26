@@ -105,17 +105,22 @@ func _on_card_chosen(item: InventoryItem) -> void:
 	await backpack_ui.closed
 	next_player()
 
-## opens a player's backpack outside of a level-up, e.g. for a weapon pickup
-func open_backpack(player: Player, item: InventoryItem = null) -> void:
-	if is_paused:
-		# already busy: put new items straight in if they fit
-		if item != null and !player.backpack.auto_place(item):
-			RunState.add_coupons(item.get_sell_value())
-		return
+## opens a player's backpack outside of a level-up to pack found items
+func open_backpack(player: Player) -> void:
+	if is_paused or !is_instance_valid(player): return
 	set_paused(true)
-	backpack_ui.open(player, item)
+	backpack_ui.open(player)
 	await backpack_ui.closed
 	set_paused(false)
+
+## the backpack of whoever plays with keyboard and mouse, else player 1
+func open_keyboard_backpack() -> void:
+	for player in PlayerRegistry.players:
+		if is_instance_valid(player) and player.controller.device == -1:
+			open_backpack(player)
+			return
+	if !PlayerRegistry.players.is_empty():
+		open_backpack(PlayerRegistry.players[0])
 
 func _unhandled_input(event: InputEvent) -> void:
 	if is_paused or LoadingManager.is_loading: return

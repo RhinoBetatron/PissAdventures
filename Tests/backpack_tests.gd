@@ -24,9 +24,16 @@ func _ready() -> void:
 	await run("characters unlock with their weapon", test_character_unlocks)
 	await run("player stats come from the backpack and character", test_player_stats, true)
 	await run("every weapon in the backpack gets its own node and stats", test_weapon_nodes, true)
-	await run("a new weapon pickup opens the backpack to place it", test_pickup_opens_backpack, true)
-	await run("backpack screen places, swaps, merges and sells", test_backpack_ui, true)
-	await run("a new item can't be left in hand when closing", test_cant_close_holding, true)
+	await run("a new weapon pickup waits in found items, a duplicate levels up", test_weapon_pickup_to_stash, true)
+	await run("backpack screen packs found items, swaps, merges and sells", test_backpack_ui, true)
+	await run("closing with an item in hand keeps it in found items", test_close_holding, true)
+	await run("walking over a found item puts it in found items", test_item_pickup, true)
+	await run("found items row: full ones sell, cursor moves in and out", test_stash_limits, true)
+	await run("elites always drop an item, every floor has items lying around", test_item_sources, true)
+	await run("items left on the floor are collected on the way out", test_leftover_items, true)
+	await run("the backpack button opens the backpack and counts found items", test_backpack_button, true)
+	await run("big and L-shaped items rotate and reach their neighbours", test_big_shapes)
+	await run("every item has an icon, a description and a place in a pool", test_catalog)
 	await run("the last weapon can't be sold", test_keep_one_weapon, true)
 	await run("tab opens the backpack and pauses, escape closes it", test_tab_opens, true)
 	await run("level-up lets every player pick and place an item", test_level_up_flow, true)
@@ -235,31 +242,31 @@ func test_weapon_nodes() -> bool:
 	var slot_weapons: int = p.weapon_slot.get_children().filter(func(n): return n is Weapon and !n.is_queued_for_deletion()).size()
 	return two and fanned and sniper_damage > first_damage and removed and slot_weapons == 1
 
-func test_pickup_opens_backpack() -> bool:
+func test_weapon_pickup_to_stash() -> bool:
 	var p := player()
 	var spawner: WeaponSpawner = main.get_node("WeaponSpawner")
 	spawner.emit_pick_up(Global.WeaponType.SNIPER_GUN, p)
 	await frames(1)
-	var ui := backpack_ui()
-	var opened: bool = ui.visible and get_tree().paused and ui.held != null and ui.held.data.weapon_type == Global.WeaponType.SNIPER_GUN
-	ui.cursor = p.backpack.find_free_spot(ui.held)
-	ui.interact()
-	ui.try_close()
-	await frames(2)
-	var placed: bool = !ui.visible and !get_tree().paused and p.weapon_manager.weapons.size() == 2
-	# picking up the same weapon again levels it up without opening anything
-	spawner.emit_pick_up(Global.WeaponType.SNIPER_GUN, p)
-	var sniper: InventoryItem = p.backpack.get_weapons().filter(func(w): return w.data.weapon_type == Global.WeaponType.SNIPER_GUN)[0]
-	return opened and placed and sniper.level == 2 and !ui.visible
+	var stashed: bool = !backpack_ui().visible and !get_tree().paused and p.stash.size() == 1 \
+		and p.stash[0].data.weapon_type == Global.WeaponType.SNIPER_GUN
+	# picking up a weapon you already carry levels it up on the spot
+	var revolver: InventoryItem = p.backpack.get_weapons()[0]
+	spawner.emit_pick_up(revolver.data.weapon_type, p)
+	return stashed and revolver.level == 2 and p.stash.size() == 1
 
 func test_backpack_ui() -> bool:
 	var p := player()
 	var ui := backpack_ui()
 	var flow: UpgradeUI = main.get_node("UpgradeOverlay")
-	flow.open_backpack(p, item(&"whetstone"))
+	p.receive_item(item(&"whetstone"))
+	flow.open_backpack(p)
 	await frames(1)
+	# take the whetstone out of the found items row
+	ui.cursor = Vector2i(0, p.backpack.height)
+	ui.interact()
+	var taken: bool = ui.held != null and ui.held.data.id == &"whetstone" and p.stash.is_empty()
 	var weapon: InventoryItem = p.backpack.get_weapons()[0]
-	# place the whetstone above the weapon
+	# place it above the weapon
 	ui.cursor = weapon.cell + Vector2i.UP
 	ui.interact()
 	var placed: bool = ui.held == null and p.backpack.item_at(ui.cursor).data.id == &"whetstone"
@@ -289,25 +296,32 @@ func test_backpack_ui() -> bool:
 	var sold: bool = RunState.coupons == coupons_before + InventoryItem.SELL_VALUE[ItemData.Rarity.RARE] and !p.backpack.items.has(stone)
 	var closed: bool = ui.try_close()
 	await frames(1)
-	return placed and boosted and holding_starter and swapped and merged and sold and closed and !get_tree().paused
+	return taken and placed and boosted and holding_starter and swapped and merged and sold and closed and !get_tree().paused
 
-func test_cant_close_holding() -> bool:
+func test_close_holding() -> bool:
 	var p := player()
 	var flow: UpgradeUI = main.get_node("UpgradeOverlay")
 	var ui := backpack_ui()
-	flow.open_backpack(p, item(&"espresso"))
-	await frames(1)
-	var refused: bool = !ui.try_close() and ui.visible and get_tree().paused
+	# a level-up item you don't place ends up in found items
+	ui.open(p, item(&"espresso"))
+	var closed_new: bool = ui.try_close() and p.stash.size() == 1 and p.stash[0].data.id == &"espresso"
 	# items picked up from the backpack go back where they were
-	ui.cursor = p.backpack.find_free_spot(ui.held)
-	ui.interact()
+	flow.open_backpack(p)
+	await frames(1)
 	var weapon: InventoryItem = p.backpack.get_weapons()[0]
 	var cell: Vector2i = weapon.cell
 	ui.cursor = cell
 	ui.interact()
 	var closed: bool = ui.try_close()
 	await frames(1)
-	return refused and closed and weapon.cell == cell and p.backpack.items.has(weapon) and !get_tree().paused
+	# with found items full, a new item has to be placed or sold first
+	for i in Player.STASH_SIZE - 1:
+		p.add_to_stash(item(&"sneakers"))
+	ui.open(p, item(&"push_pin"))
+	var refused: bool = !ui.try_close() and ui.visible
+	ui.sell_held()
+	ui.try_close()
+	return closed_new and closed and weapon.cell == cell and p.backpack.items.has(weapon) and refused and !ui.visible
 
 func test_keep_one_weapon() -> bool:
 	var p := player()
@@ -322,6 +336,114 @@ func test_keep_one_weapon() -> bool:
 	ui.try_close()
 	await frames(1)
 	return kept and p.backpack.get_weapons().size() == 1 and p.weapon != null
+
+func test_item_pickup() -> bool:
+	var p := player()
+	var found := ItemPickup.create(item(&"hot_sauce", ItemData.Rarity.RARE))
+	main.add_child(found)
+	found.global_position = p.global_position + Vector2(40, 0)
+	await frames(15)
+	var waits: bool = is_instance_valid(found) and p.stash.is_empty()
+	found.global_position = p.global_position
+	await frames(3)
+	return waits and !is_instance_valid(found) and p.stash.size() == 1 and p.stash[0].rarity == ItemData.Rarity.RARE
+
+func test_stash_limits() -> bool:
+	var p := player()
+	for i in Player.STASH_SIZE:
+		p.receive_item(item(&"calculator"))
+	var coupons: int = RunState.coupons
+	p.receive_item(item(&"calculator"))
+	var sold: bool = p.stash.size() == Player.STASH_SIZE and RunState.coupons == coupons + InventoryItem.SELL_VALUE[ItemData.Rarity.COMMON]
+	var ui := backpack_ui()
+	main.get_node("UpgradeOverlay").open_backpack(p)
+	await frames(1)
+	ui.cursor = Vector2i(p.backpack.width - 1, p.backpack.height - 1)
+	ui.move_cursor(Vector2i.DOWN)
+	var in_row: bool = ui.cursor == Vector2i(p.backpack.width - 1, p.backpack.height)
+	for i in 10:
+		ui.move_cursor(Vector2i.RIGHT)
+	var at_end: bool = ui.cursor.x == Player.STASH_SIZE - 1
+	ui.move_cursor(Vector2i.UP)
+	var back_up: bool = ui.cursor == Vector2i(p.backpack.width - 1, p.backpack.height - 1)
+	# found items show their info too
+	ui.cursor = Vector2i(0, p.backpack.height)
+	ui.refresh()
+	var info: bool = ui.name_label.text == "CALCULATOR"
+	ui.try_close()
+	await frames(1)
+	return sold and in_row and at_end and back_up and info
+
+func test_item_sources() -> bool:
+	var floor_items: int = main.get_children().filter(func(n): return n is ItemPickup).size()
+	var hook: ExperienceHook = main.get_node("ExperienceHook")
+	hook.item_drop_chance = 0.0
+	var b: Enemy = load("res://Scenes/Entities/Enemies/blob.tscn").instantiate()
+	main.get_node("EnemySpawner").enemy_spawned.emit(b)
+	main.add_child(b)
+	b.global_position = player().global_position + Vector2(300, 300)
+	b.is_elite = true
+	await frames(1)
+	b.die()
+	await frames(3)
+	var after: int = main.get_children().filter(func(n): return n is ItemPickup).size()
+	return floor_items == main.get_node("FloorManager").items_per_floor and after == floor_items + 1
+
+func test_leftover_items() -> bool:
+	var p := player()
+	var floors: FloorManager = main.get_node("FloorManager")
+	var lying: int = main.get_children().filter(func(n): return n is ItemPickup).size()
+	floors.next_floor()
+	await frames(5)
+	var fresh: int = main.get_children().filter(func(n): return n is ItemPickup and !n.is_queued_for_deletion()).size()
+	return lying > 0 and p.stash.size() == lying and fresh == floors.items_per_floor
+
+func test_backpack_button() -> bool:
+	var p := player()
+	var ui: GameUI = main.get_node("UIOverlay/GameUI")
+	p.receive_item(item(&"receipt"))
+	p.receive_item(item(&"battery"))
+	ui.update_backpack_button()
+	var counted: bool = ui.backpack_button.text.ends_with("+2")
+	ui.backpack_button.pressed.emit()
+	await frames(1)
+	var opened: bool = backpack_ui().visible and get_tree().paused and backpack_ui().player == p
+	backpack_ui().try_close()
+	await frames(1)
+	return counted and opened and !get_tree().paused and ui.backpack_button.focus_mode == Control.FOCUS_NONE
+
+func test_big_shapes() -> bool:
+	var backpack := Backpack.new(5, 4)
+	var revolver := item(&"revolver")
+	backpack.place(revolver, Vector2i(0, 0))
+	var cart := item(&"shopping_cart")
+	# a 2x2 under the revolver touches both of its cells
+	backpack.place(cart, Vector2i(0, 1))
+	var cart_damage: float = weapon_stats(backpack, revolver).attack_damage
+	var scanner := item(&"barcode_scanner")
+	var l_cells: bool = scanner.get_cells(Vector2i.ZERO) == [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]
+	scanner.rotate()
+	var turned: Array[Vector2i] = scanner.get_cells(Vector2i.ZERO)
+	turned.sort()
+	var l_turned: bool = turned == [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1)]
+	var receipt := item(&"receipt")
+	receipt.rotate()
+	var tall: bool = receipt.get_size() == Vector2i(1, 3) and backpack.can_place(receipt, Vector2i(4, 1)) \
+		and !backpack.can_place(receipt, Vector2i(4, 2))
+	return is_equal_approx(cart_damage, 11.5) and l_cells and l_turned and tall
+
+func test_catalog() -> bool:
+	for id in Catalog.items:
+		var data: ItemData = Catalog.items[id]
+		if data.texture == null or (!data.is_weapon() and data.get_description().count("\n") < 1):
+			print("    incomplete item: ", id)
+			return false
+	var ticket: ItemData = Catalog.get_item(&"golden_ticket")
+	var found_only: bool = !Catalog.offer_pool.has(ticket) and Catalog.found_pool.has(ticket)
+	var no_weapons: bool = Catalog.found_pool.all(func(d): return !d.is_weapon())
+	var elite_rolls: Array = range(200).map(func(_i): return Catalog.roll_found(true).rarity)
+	var better: bool = elite_rolls.count(ItemData.Rarity.COMMON) < 160
+	return Catalog.items.size() == 37 and found_only and no_weapons and better
 
 func test_tab_opens() -> bool:
 	var tab := InputEventKey.new()

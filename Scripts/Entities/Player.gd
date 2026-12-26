@@ -24,6 +24,8 @@ class_name Player extends CharacterBody2D
 const FRAMES_PER_ROW: int = 8
 const FRAME_SIZE: int = 16
 const DOWNED_FRAME: int = 7
+## found items you can carry before packing them
+const STASH_SIZE: int = 8
 
 var is_attacking: bool = false
 var alive: bool = true
@@ -32,6 +34,8 @@ var active: bool = true
 var is_moving: bool = false
 var weapon_manager: WeaponManager
 var backpack: Backpack
+## found items waiting to be packed into the backpack
+var stash: Array[InventoryItem] = []
 ## the first weapon in the backpack
 var weapon: Weapon:
 	get: return weapon_manager.get_primary() if weapon_manager != null else null
@@ -53,6 +57,7 @@ signal dashed
 signal downed
 signal revived
 signal stats_changed
+signal stash_changed
 
 func _ready() -> void:
 	PlayerRegistry.register(self)
@@ -201,20 +206,35 @@ func refresh_stats() -> void:
 	weapon_manager.sync(result)
 	stats_changed.emit()
 
-## a new item for this player: duplicates merge straight away, anything
-## else opens the backpack so the player can place it
+## an item found during the run: a weapon you already carry levels up
+## straight away, anything else waits in the stash until you pack it
 func receive_item(item: InventoryItem) -> void:
-	var target: InventoryItem = backpack.find_merge_target(item)
-	if target != null:
-		target.merge(item)
-		backpack.changed.emit()
-		DamageNumbers.display_text(target.get_display_name(), global_position + Vector2(0, -16), Color("#7cf"))
-		return
-	var flow: Node = get_tree().get_first_node_in_group(UpgradeUI.GROUP)
-	if flow != null:
-		flow.open_backpack(self, item)
-	elif !backpack.auto_place(item):
-		DamageNumbers.display_text("BACKPACK FULL", global_position + Vector2(0, -16), Color("#f66"))
+	if item.is_weapon():
+		var target: InventoryItem = backpack.find_merge_target(item)
+		if target != null:
+			target.merge(item)
+			backpack.changed.emit()
+			DamageNumbers.display_text(target.get_display_name(), global_position + Vector2(0, -16), Color("#7cf"))
+			return
+	if add_to_stash(item):
+		DamageNumbers.display_text("+ " + item.get_display_name(), global_position + Vector2(0, -16), ItemData.RARITY_HIGHLIGHT[item.rarity].lightened(0.3))
+	else:
+		RunState.add_coupons(item.get_sell_value())
+		DamageNumbers.display_text("STASH FULL: +%d COUPONS" % item.get_sell_value(), global_position + Vector2(0, -16), Color("#9be35a"))
+
+## false if the stash is already full
+func add_to_stash(item: InventoryItem, at: int = -1) -> bool:
+	if stash.size() >= STASH_SIZE: return false
+	if at < 0 or at > stash.size():
+		stash.append(item)
+	else:
+		stash.insert(at, item)
+	stash_changed.emit()
+	return true
+
+func take_from_stash(item: InventoryItem) -> void:
+	stash.erase(item)
+	stash_changed.emit()
 
 ## gaining max health heals by the same amount, losing it caps your health
 func set_bonus_health(bonus: int) -> void:
