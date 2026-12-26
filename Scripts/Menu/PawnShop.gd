@@ -18,40 +18,41 @@ func _ready() -> void:
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
+	# the container keeps the column centred however wide the button texts get
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
 	var column := VBoxContainer.new()
-	column.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	column.position = Vector2(560, 60)
-	column.custom_minimum_size = Vector2(800, 0)
-	column.add_theme_constant_override("separation", 14)
-	add_child(column)
+	column.add_theme_constant_override("separation", 8)
+	center.add_child(column)
 
-	column.add_child(make_label("PAWN SHOP", 96, Color("#ffd36b")))
-	coupons_label = make_label("", 56, Color("#9be35a"))
+	column.add_child(make_label("PAWN SHOP", 80, Color("#ffd36b")))
+	coupons_label = make_label("", 44, Color("#9be35a"))
 	column.add_child(coupons_label)
 
-	column.add_child(make_label("UPGRADES", 48, Color("#aaa")))
+	column.add_child(make_label("UPGRADES", 36, Color("#aaa")))
 	for buff in SaveData.Buff.values():
 		var button := make_button()
 		button.pressed.connect(func(): SaveData.buy_buff(buff))
 		buff_buttons[buff] = button
 		column.add_child(button)
 
-	column.add_child(make_label("WEAPONS", 48, Color("#aaa")))
+	column.add_child(make_label("WEAPONS", 36, Color("#aaa")))
 	for weapon_type in SaveData.WEAPON_PRICE:
 		var button := make_button()
 		button.pressed.connect(func(): SaveData.buy_weapon(weapon_type))
 		weapon_buttons[weapon_type] = button
 		column.add_child(button)
 
-	column.add_child(make_label("DEBT LEVEL", 48, Color("#aaa")))
+	column.add_child(make_label("DEBT LEVEL", 36, Color("#aaa")))
 	var debt_row := HBoxContainer.new()
 	debt_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var lower := make_button()
 	lower.text = "<"
 	lower.custom_minimum_size = Vector2(120, 0)
 	lower.pressed.connect(func(): SaveData.set_debt_level(SaveData.debt_level - 1))
-	debt_label = make_label("", 48, Color.WHITE)
-	debt_label.custom_minimum_size = Vector2(500, 0)
+	debt_label = make_label("", 40, Color.WHITE)
+	debt_label.custom_minimum_size = Vector2(300, 0)
 	var higher := make_button()
 	higher.text = ">"
 	higher.custom_minimum_size = Vector2(120, 0)
@@ -107,6 +108,6 @@ func make_label(text: String, size: int, color: Color) -> Label:
 func make_button() -> Button:
 	var button := Button.new()
 	button.add_theme_font_override("font", FONT)
-	button.add_theme_font_size_override("font_size", 40)
-	button.custom_minimum_size = Vector2(800, 64)
+	button.add_theme_font_size_override("font_size", 32)
+	button.custom_minimum_size = Vector2(1000, 52)
 	return button
