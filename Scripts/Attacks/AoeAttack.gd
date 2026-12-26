@@ -15,6 +15,8 @@ func _ready() -> void:
 ## damages everything currently inside the area, queried fresh every tick
 ## so freed or teleported targets are never hit by stale references
 func inflict() -> void:
+	# owners can switch the area off for a while (Froggy mid-hop)
+	if !area.monitoring: return
 	for target in area.get_overlapping_areas():
 		if target is HitboxComponent:
 			target.take_damage(self)

@@ -10,9 +10,9 @@ enum Kind {
 
 const COLLECT_DISTANCE: float = 6.0
 const ACCELERATION: float = 400.0
-const COLOR: Dictionary = {
-	Kind.EXPERIENCE: Color("#5fd3ff"),
-	Kind.COUPON: Color("#9be35a"),
+const TEXTURE: Dictionary = {
+	Kind.EXPERIENCE: preload("res://Assets/Entities/Pickups/experience_gem.png"),
+	Kind.COUPON: preload("res://Assets/Entities/Pickups/coupon.png"),
 }
 
 var kind: Kind = Kind.EXPERIENCE
@@ -30,6 +30,9 @@ static func create(_kind: Kind, _value: int, _on_collect: Callable) -> Pickup:
 
 func _ready() -> void:
 	z_index = 1
+	var sprite := Sprite2D.new()
+	sprite.texture = TEXTURE[kind]
+	add_child(sprite)
 	# pop out a little so drops from one enemy don't stack perfectly
 	var tween: Tween = create_tween()
 	tween.tween_property(self, "position", position + Vector2(randf_range(-6, 6), randf_range(-6, 6)), 0.15)
@@ -51,11 +54,3 @@ func collect() -> void:
 	if on_collect.is_valid():
 		on_collect.call(value)
 	queue_free()
-
-func _draw() -> void:
-	match kind:
-		Kind.EXPERIENCE:
-			draw_colored_polygon(PackedVector2Array([Vector2(0, -3), Vector2(2, 0), Vector2(0, 3), Vector2(-2, 0)]), COLOR[kind])
-		Kind.COUPON:
-			draw_rect(Rect2(-3, -2, 6, 4), COLOR[kind])
-			draw_rect(Rect2(-1, -2, 1, 4), Color(0.2, 0.35, 0.1))
