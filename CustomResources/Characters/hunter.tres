@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_t3ap7"]
 [ext_resource type="Script" path="res://Scripts/Items/CharacterData.gd" id="2_yqj8w"]
-[ext_resource type="Texture2D" path="res://Assets/Entities/Player/Player_Variations.png" id="3_g08lx"]
+[ext_resource type="Texture2D" path="res://Assets/Entities/Player/Characters.png" id="3_g08lx"]
 [ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="4_t6cgw"]
 [ext_resource type="Resource" path="res://CustomResources/Items/lucky_penny.tres" id="5_6kmie"]
 
@@ -18,7 +18,7 @@ id = &"hunter"
 name = "HUNTER"
 description = "One shot. Usually enough."
 sprite_sheet = ExtResource("3_g08lx")
-sprite_row = 3
+sprite_row = 5
 starting_weapon = 5
 starting_items = Array[ExtResource("4_t6cgw")]([ExtResource("5_6kmie")])
 backpack_size = Vector2i(5, 4)
