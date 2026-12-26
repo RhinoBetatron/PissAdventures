@@ -1,18 +1,20 @@
 class_name BackpackUI extends CanvasLayer
 
 ## Full-screen backpack editor, shown while the game is paused. Move items
-## around, rotate them, drop duplicates onto each other to merge them, sell
-## what you don't want, then close it to get back to the run.
+## around, rotate them, drop duplicates onto each other to merge them, pack
+## found items from the row below, sell what you don't want, then close it
+## to get back to the run.
 
 const FONT: Font = preload("res://Assets/Font/tinypixel.otf")
 const GRID_POSITION := Vector2(120, 220)
 const INFO_POSITION := Vector2(1000, 220)
-const HINT_TEXT: String = "GREEN OUTLINE: WHAT IT BOOSTS     ORANGE OUTLINE: WHAT BOOSTS IT\nMOVE: ARROWS / D-PAD / MOUSE     PICK UP / PLACE: ENTER / A / CLICK\nROTATE: R / Y / RIGHT CLICK     SELL HELD ITEM: X     DONE: ESC / B"
+const CELL_SIZE: float = 104.0
+const HINT_TEXT: String = "GREEN OUTLINE: WHAT IT BOOSTS     ORANGE OUTLINE: WHAT BOOSTS IT     FOUND ITEMS WAIT IN THE ROW BELOW\nMOVE: ARROWS / D-PAD / MOUSE     PICK UP / PLACE: ENTER / A / CLICK\nROTATE: R / Y / RIGHT CLICK     SELL HELD ITEM: X     DONE: ESC / B"
 
 var player: Player
 var backpack: Backpack
 var held: InventoryItem
-## where the held item came from, NO_CELL for brand new items
+## where in the backpack the held item came from, NO_CELL for new or found items
 var held_origin: Vector2i = Backpack.NO_CELL
 var held_origin_rotation: int = 0
 var cursor: Vector2i = Vector2i.ZERO
@@ -35,6 +37,7 @@ func _ready() -> void:
 	add_child(background)
 	title_label = make_label(Vector2(120, 70), 64, Color("#ffd36b"))
 	grid = BackpackGridView.new()
+	grid.cell_size = CELL_SIZE
 	grid.position = GRID_POSITION
 	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(grid)
@@ -42,7 +45,7 @@ func _ready() -> void:
 	info_label = make_label(INFO_POSITION + Vector2(0, 70), 32, Color("#ccc"))
 	info_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 	info_label.size = Vector2(800, 600)
-	message_label = make_label(Vector2(120, 860), 40, Color("#9be35a"))
+	message_label = make_label(Vector2(120, 850), 40, Color("#9be35a"))
 	var hint: Label = make_label(Vector2(120, 920), 28, Color("#888"))
 	hint.text = HINT_TEXT
 	hide()
@@ -62,7 +65,8 @@ func make_label(at: Vector2, font_size: int, color: Color) -> Label:
 func open(_player: Player, new_item: InventoryItem = null) -> void:
 	player = _player
 	backpack = player.backpack
-	grid.set_backpack(backpack)
+	grid.set_backpack(backpack, Player.STASH_SIZE)
+	grid.stash = player.stash
 	held = new_item
 	held_origin = Backpack.NO_CELL
 	cursor = Vector2i.ZERO
@@ -73,15 +77,23 @@ func open(_player: Player, new_item: InventoryItem = null) -> void:
 	show()
 	refresh()
 
-## closes unless a new item still needs a home
+## puts the held item back (into the backpack or the found items) and closes
 func try_close() -> bool:
 	if held != null:
 		if held_origin != Backpack.NO_CELL:
 			held.rotation = held_origin_rotation
 			backpack.place(held, held_origin)
 			held = null
+		elif held.is_weapon() and backpack.get_weapons().is_empty():
+			# your last weapon can't be put away, it goes back in the backpack
+			if !backpack.auto_place(held):
+				show_message("MAKE ROOM FOR YOUR WEAPON FIRST", true)
+				return false
+			held = null
+		elif player.add_to_stash(held):
+			held = null
 		else:
-			show_message("PLACE IT OR SELL IT (X) FIRST", true)
+			show_message("NO ROOM LEFT: PLACE IT OR SELL IT (X)", true)
 			return false
 	hide()
 	closed.emit()
@@ -93,7 +105,7 @@ func refresh() -> void:
 	title_label.text = "P%d  %s'S BACKPACK      %d COUPONS" % [index, player.character.name, RunState.coupons]
 	grid.cursor = cursor
 	grid.held = held
-	grid.focus = held if held != null else backpack.item_at(cursor)
+	grid.focus = held if held != null else get_item_at_cursor()
 	grid.queue_redraw()
 	show_info(grid.focus)
 
@@ -129,9 +141,17 @@ func show_message(text: String, is_warning: bool = false) -> void:
 	message_label.text = text
 	message_label.label_settings.font_color = Color("#f66") if is_warning else Color("#9be35a")
 
+func get_item_at_cursor() -> InventoryItem:
+	if grid.is_stash_cell(cursor):
+		return player.stash[cursor.x] if cursor.x < player.stash.size() else null
+	return backpack.item_at(cursor)
+
 #region Actions
 ## pick up, place, swap or merge at the cursor
 func interact() -> void:
+	if grid.is_stash_cell(cursor):
+		interact_with_stash()
+		return
 	if held == null:
 		var item: InventoryItem = backpack.item_at(cursor)
 		if item != null:
@@ -156,6 +176,24 @@ func interact() -> void:
 		swap(overlapping[0])
 	else:
 		show_message("DOESN'T FIT THERE", true)
+	refresh()
+
+## takes a found item into your hand, or puts the held one down in the row
+func interact_with_stash() -> void:
+	if held == null:
+		if cursor.x < player.stash.size():
+			held = player.stash[cursor.x]
+			held_origin = Backpack.NO_CELL
+			player.take_from_stash(held)
+		refresh()
+		return
+	if held.is_weapon() and backpack.get_weapons().is_empty():
+		show_message("YOU NEED AT LEAST ONE WEAPON", true)
+	elif player.add_to_stash(held, cursor.x):
+		held = null
+		message_label.text = ""
+	else:
+		show_message("NO ROOM LEFT IN FOUND ITEMS", true)
 	refresh()
 
 ## puts the held item down and picks up the one it lands on
@@ -189,9 +227,14 @@ func sell_held() -> void:
 	backpack.changed.emit()
 	refresh()
 
+## moves within the backpack and down into the found items row
 func move_cursor(direction: Vector2i) -> void:
 	var next: Vector2i = cursor + direction
-	if backpack.is_inside(next):
+	if direction == Vector2i.DOWN and next.y == backpack.height:
+		next.x = mini(next.x, Player.STASH_SIZE - 1)
+	elif direction == Vector2i.UP and grid.is_stash_cell(cursor):
+		next.x = mini(next.x, backpack.width - 1)
+	if backpack.is_inside(next) or grid.is_stash_cell(next):
 		cursor = next
 		refresh()
 #endregion

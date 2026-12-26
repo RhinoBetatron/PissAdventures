@@ -86,6 +86,8 @@ const CONDITION_TEXT: Dictionary = {
 @export var modifiers: Array[StatModifier] = []
 ## false for things that only come from pickups or characters (weapons)
 @export var is_offered: bool = true
+## can turn up lying around or dropped by enemies during a run
+@export var is_found: bool = true
 
 func is_weapon() -> bool:
 	return kind == Kind.WEAPON

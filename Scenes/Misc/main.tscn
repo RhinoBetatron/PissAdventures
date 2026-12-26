@@ -360,4 +360,5 @@ spawn_positions = NodePath("../SpawnPositions")
 [connection signal="lvl_up" from="ExperienceHook" to="WeaponSpawner" method="_on_experience_hook_lvl_up"]
 [connection signal="is_ready" from="SpawnPositions" to="EnemySpawner" method="_on_spawn_positions_is_ready"]
 [connection signal="is_ready" from="SpawnPositions" to="WeaponSpawner" method="_on_spawn_positions_is_ready"]
+[connection signal="is_ready" from="SpawnPositions" to="FloorManager" method="_on_spawn_positions_is_ready"]
 [connection signal="done" from="LevelGenerator" to="SpawnPositions" method="_on_level_generator_done"]

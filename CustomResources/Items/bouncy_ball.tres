@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_3popp"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="2_0rao5"]
+[ext_resource type="Texture2D" path="res://Assets/Upgrades/bouncy_ball_upgrade.png" id="3_8gqi1"]
+
+[sub_resource type="Resource" id="Resource_fm3gr"]
+script = ExtResource("1_3popp")
+stat = 6
+amount = 1.0
+is_percent = false
+
+[sub_resource type="Resource" id="Resource_4q78c"]
+script = ExtResource("1_3popp")
+stat = 7
+amount = 10.0
+is_percent = false
+
+[resource]
+script = ExtResource("2_0rao5")
+id = &"bouncy_ball"
+name = "BOUNCY BALL"
+flavor = "Finds its way to the next one."
+texture = ExtResource("3_8gqi1")
+kind = 1
+weapon_type = 0
+shape = Array[Vector2i]([Vector2i(0, 0)])
+target = 0
+condition = 0
+modifiers = Array[ExtResource("1_3popp")]([SubResource("Resource_fm3gr"), SubResource("Resource_4q78c")])
+is_offered = true
+is_found = true

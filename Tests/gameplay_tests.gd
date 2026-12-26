@@ -168,15 +168,9 @@ func test_pickup_goes_to_toucher() -> bool:
 	main.add_child(pickup)
 	pickup.global_position = p2.hitbox.global_position
 	await frames(10)
-	# the sniper waits in p2's hand on the backpack screen
-	var ui: BackpackUI = main.get_node("UpgradeOverlay").backpack_ui
-	var to_p2: bool = ui.visible and ui.player == p2 and ui.held.data.weapon_type == Global.WeaponType.SNIPER_GUN
-	ui.cursor = p2.backpack.find_free_spot(ui.held)
-	ui.interact()
-	ui.try_close()
-	await frames(1)
-	var p1_kept: bool = p.weapon_manager.weapons.size() == 1
-	return to_p2 and p2.weapon_manager.weapons.size() == 2 and p1_kept and !is_instance_valid(pickup)
+	# the sniper waits in p2's found items, ready to pack
+	var to_p2: bool = p2.stash.size() == 1 and p2.stash[0].data.weapon_type == Global.WeaponType.SNIPER_GUN
+	return to_p2 and p.stash.is_empty() and !is_instance_valid(pickup)
 
 func test_gamepad_controller() -> bool:
 	var controller := PlayerController.new()

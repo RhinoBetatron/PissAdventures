@@ -1,12 +1,15 @@
 extends Node
 
-## Every item and character in the game, and the level-up offer pool.
+## Every item and character in the game, the level-up offer pool and the
+## pool of items found lying around during a run.
 
 const TRINKETS: Array[String] = [
 	"whetstone", "espresso", "lucky_penny", "photocopier", "push_pin", "rubber_band",
 	"fridge_magnet", "sneakers", "duct_tape", "expired_coupon", "buy_one_get_one",
 	"price_tag", "extension_cord", "boombox", "pet_rock", "lunchbox",
-	"magnifying_glass", "glue_stick", "bookend",
+	"magnifying_glass", "glue_stick", "bookend", "shopping_cart", "calculator", "receipt",
+	"barcode_scanner", "coin_purse", "battery", "hot_sauce", "bubble_wrap", "loyalty_card",
+	"clearance_sticker", "bouncy_ball", "golden_ticket",
 ]
 const WEAPONS: Array[String] = ["revolver", "bee_gun", "fish_gun", "pencil", "cactus_gun", "sniper"]
 ## in the order the character select shows them
@@ -17,12 +20,16 @@ const CHARACTER_DIR: String = "res://CustomResources/Characters/"
 
 @export var rare_chance: float = 0.2
 @export var legendary_chance: float = 0.05
+## elites drop better loot
+@export var elite_rare_chance: float = 0.4
+@export var elite_legendary_chance: float = 0.12
 
 var items: Dictionary = {}
 var weapon_items: Dictionary = {}
 var characters: Array[CharacterData] = []
 var offer_pool: Array[ItemData] = []
 var offer_index: int = 0
+var found_pool: Array[ItemData] = []
 
 func _ready() -> void:
 	for id in TRINKETS + WEAPONS:
@@ -30,8 +37,11 @@ func _ready() -> void:
 		items[data.id] = data
 		if data.is_weapon():
 			weapon_items[data.weapon_type] = data
-		elif data.is_offered:
-			offer_pool.append(data)
+		else:
+			if data.is_offered:
+				offer_pool.append(data)
+			if data.is_found:
+				found_pool.append(data)
 	for id in CHARACTERS:
 		characters.append(load(CHARACTER_DIR + id + ".tres"))
 	offer_pool.shuffle()
@@ -55,11 +65,16 @@ func roll_offer() -> InventoryItem:
 	offer_index += 1
 	return InventoryItem.create(data, roll_rarity())
 
-func roll_rarity() -> ItemData.Rarity:
+## a random item to find on the floor or get from an enemy
+func roll_found(is_elite: bool = false) -> InventoryItem:
+	var rarity: ItemData.Rarity = roll_rarity(elite_rare_chance, elite_legendary_chance) if is_elite else roll_rarity()
+	return InventoryItem.create(found_pool.pick_random(), rarity)
+
+func roll_rarity(rare: float = rare_chance, legendary: float = legendary_chance) -> ItemData.Rarity:
 	var roll: float = randf()
-	if roll < legendary_chance:
+	if roll < legendary:
 		return ItemData.Rarity.LEGENDARY
-	if roll < legendary_chance + rare_chance:
+	if roll < legendary + rare:
 		return ItemData.Rarity.RARE
 	return ItemData.Rarity.COMMON
 

@@ -8,6 +8,8 @@ class_name FloorManager extends Node
 @export var spawn_positions: SpawnPositions
 @export var waves_per_floor: int = 3
 @export var floors_per_act: int = 3
+## items lying around on every floor, waiting to be found
+@export var items_per_floor: int = 2
 
 var waves_cleared: int = 0
 var portal: Portal
@@ -48,16 +50,26 @@ func next_floor() -> void:
 	level_generator.generate_level()
 	floor_started.emit(RunState.current_floor)
 
+## scatters a few items over the freshly generated floor
+func _on_spawn_positions_is_ready() -> void:
+	for i in items_per_floor:
+		var pickup := ItemPickup.create(Catalog.roll_found())
+		get_parent().add_child.call_deferred(pickup)
+		pickup.position = spawn_positions.get_random_spawn_position_centered()
+
 ## anything you didn't pick up is collected on the way out
 func collect_leftover_pickups() -> void:
 	for node in get_parent().get_children():
 		if node is Pickup:
 			node.collect()
+		elif node is ItemPickup:
+			var players: Array = PlayerRegistry.get_living_players()
+			node.collect(PlayerRegistry.get_nearest_player(node.global_position) if !players.is_empty() else PlayerRegistry.players[0])
 
 func clear_floor() -> void:
 	for node in get_parent().get_children():
 		if node is Enemy or node is EnemyPlaceholder or node is Attack or node is WeaponPickup \
-				or node is Pickup or node is Portal or node is SplashDamage:
+				or node is Pickup or node is ItemPickup or node is Portal or node is SplashDamage:
 			node.queue_free()
 	portal = null
 	EnemyStore.reset()

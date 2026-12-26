@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_67wun"]
 [ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="2_77ra3"]
-[ext_resource type="Texture2D" path="res://Assets/Upgrades/projectile_upgrade.png" id="3_o6lq8"]
+[ext_resource type="Texture2D" path="res://Assets/Upgrades/photocopier_upgrade.png" id="3_o6lq8"]
 
 [sub_resource type="Resource" id="Resource_xf1wo"]
 script = ExtResource("1_67wun")

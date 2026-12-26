@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_enabj"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="2_mlq8d"]
+[ext_resource type="Texture2D" path="res://Assets/Upgrades/clearance_sticker_upgrade.png" id="3_a7qdg"]
+
+[sub_resource type="Resource" id="Resource_tt6vi"]
+script = ExtResource("1_enabj")
+stat = 4
+amount = 1.0
+is_percent = false
+
+[resource]
+script = ExtResource("2_mlq8d")
+id = &"clearance_sticker"
+name = "CLEARANCE STICKER"
+flavor = "Everything must go."
+texture = ExtResource("3_a7qdg")
+kind = 1
+weapon_type = 0
+shape = Array[Vector2i]([Vector2i(0, 0)])
+target = 3
+condition = 1
+modifiers = Array[ExtResource("1_enabj")]([SubResource("Resource_tt6vi")])
+is_offered = true
+is_found = true

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_8oqjm"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="2_7eten"]
+[ext_resource type="Texture2D" path="res://Assets/Upgrades/loyalty_card_upgrade.png" id="3_bic3x"]
+
+[sub_resource type="Resource" id="Resource_8y5sl"]
+script = ExtResource("1_8oqjm")
+stat = 1
+amount = 0.12
+is_percent = true
+
+[resource]
+script = ExtResource("2_7eten")
+id = &"loyalty_card"
+name = "LOYALTY CARD"
+flavor = "Ten stamps and a free coffee."
+texture = ExtResource("3_bic3x")
+kind = 1
+weapon_type = 0
+shape = Array[Vector2i]([Vector2i(0, 0)])
+target = 3
+condition = 2
+modifiers = Array[ExtResource("1_8oqjm")]([SubResource("Resource_8y5sl")])
+is_offered = true
+is_found = true

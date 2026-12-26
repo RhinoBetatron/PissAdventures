@@ -46,7 +46,7 @@ const STAT_NAME: Dictionary = {
 }
 
 ## flat stats that are fractions and read better as percentages
-const SHOWN_AS_PERCENT: Array = [Stat.CRIT_CHANCE, Stat.CRIT_EXPLOSION, Stat.PRICE_TAG, Stat.POTENCY]
+const SHOWN_AS_PERCENT: Array = [Stat.CRIT_CHANCE, Stat.CRIT_DAMAGE, Stat.CRIT_EXPLOSION, Stat.PRICE_TAG, Stat.POTENCY]
 ## stats that get rounded to whole numbers when a weapon uses them
 const WHOLE_NUMBER_STATS: Array = [Stat.PROJECTILES, Stat.PIERCE, Stat.RICOCHET, Stat.WALL_SPLIT, Stat.BUY_ONE_GET_ONE]
 
