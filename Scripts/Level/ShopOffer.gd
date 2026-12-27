@@ -14,7 +14,9 @@ const MAX_ICON_SIZE: float = 12.0
 var item: InventoryItem
 ## share of max health a heart restores
 var heal_ratio: float = 0.4
+## price before any Security Badge discount, see get_price()
 var price: int = 0
+const BADGE_DISCOUNT: float = 0.75
 var complain_timer: float = 0.0
 
 static func create_item(_item: InventoryItem, _price: int) -> ShopOffer:
@@ -37,8 +39,15 @@ func _ready() -> void:
 	sprite.scale = Vector2.ONE * minf(1.0, MAX_ICON_SIZE / maxf(texture_size.x, texture_size.y))
 	add_child(sprite)
 
+## a Security Badge in anyone's backpack takes 25% off, even mid-floor
+func get_price() -> int:
+	if PlayerRegistry.any_player_has(&"discount"):
+		return maxi(roundi(price * BADGE_DISCOUNT), 1)
+	return price
+
 func _physics_process(delta: float) -> void:
 	complain_timer = maxf(complain_timer - delta, 0.0)
+	queue_redraw()
 	for player in PlayerRegistry.get_living_players():
 		if global_position.distance_to(player.global_position) < COLLECT_DISTANCE:
 			try_buy(player)
@@ -49,8 +58,8 @@ func try_buy(player: Player) -> bool:
 	if item == null and player.hitbox.health_component.health >= player.hitbox.health_component.MAX_HEALTH:
 		complain("FULL HEALTH", player)
 		return false
-	if !RunState.spend_coupons(price):
-		complain("NEED %d COUPONS" % price, player)
+	if !RunState.spend_coupons(get_price()):
+		complain("NEED %d COUPONS" % get_price(), player)
 		return false
 	if item != null:
 		player.receive_item(item)
@@ -69,4 +78,4 @@ func complain(text: String, player: Player) -> void:
 func _draw() -> void:
 	var color: Color = ItemData.RARITY_HIGHLIGHT[item.rarity] if item != null else Color("#d95763")
 	draw_circle(Vector2(0, 4), 5.0, Color(color, 0.35))
-	draw_string(FONT, Vector2(-12, 16), str(price), HORIZONTAL_ALIGNMENT_CENTER, 24, 8, Color("#9be35a"))
+	draw_string(FONT, Vector2(-12, 16), str(get_price()), HORIZONTAL_ALIGNMENT_CENTER, 24, 8, Color("#9be35a"))

@@ -65,6 +65,12 @@ const TARGET_TEXT: Dictionary = {
 	Target.ALL: "All",
 }
 
+## effects that aren't stats, checked by the systems they change
+const SPECIAL_TEXT: Dictionary = {
+	&"reveal_map": "Shows the whole floor on the minimap.",
+	&"discount": "Shop prices -25%.",
+}
+
 const CONDITION_TEXT: Dictionary = {
 	Condition.NONE: "",
 	Condition.ISOLATED: "Only works with nothing next to it.",
@@ -88,6 +94,8 @@ const CONDITION_TEXT: Dictionary = {
 @export var is_offered: bool = true
 ## can turn up lying around or dropped by enemies during a run
 @export var is_found: bool = true
+## a non-stat effect from SPECIAL_TEXT, empty for none
+@export var special: StringName = &""
 
 func is_weapon() -> bool:
 	return kind == Kind.WEAPON
@@ -121,6 +129,8 @@ func get_description(rarity: Rarity = Rarity.COMMON) -> String:
 		lines.append("%s items: %s" % [TARGET_TEXT[target], ", ".join(item_effects)])
 	if !player_effects.is_empty():
 		lines.append("You: %s" % ", ".join(player_effects))
+	if special != &"":
+		lines.append(SPECIAL_TEXT[special])
 	if condition != Condition.NONE:
 		lines.append(CONDITION_TEXT[condition])
 	return "\n".join(lines)

@@ -18,6 +18,7 @@ func _ready() -> void:
 	await run("every room can be reached from the start", test_connected)
 	await run("doors are the only openings in a room's walls", test_doors_seal)
 	await run("rooms get the right roles and never overlap", test_room_roles)
+	await run("aisle rooms have shelf rows with a gap through the middle", test_aisles)
 	await run("bigger floors further in, boss room every third floor", test_progression)
 	await run("the run starts in the start room", test_start_room, true)
 	await run("walking into a fight room locks it and spawns a wave inside", test_lock, true)
@@ -46,6 +47,8 @@ func _ready() -> void:
 	await run("rooms, kills and items are counted for the end screens", test_run_stats, true)
 	await run("beating the floor 9 boss wins the run, banks it and offers endless", test_victory, true)
 	await run("dying in endless after a win only banks what's new", test_endless_banking, true)
+	await run("a store map shows the whole floor on the minimap", test_store_map, true)
+	await run("a security badge takes 25% off in the shop, even mid-floor", test_security_badge, true)
 	await run("the boss room spawns the boss with its health bar", test_boss_spawns, true)
 	await run("the boss fires rings, charges and summons blobs into the fight", test_boss_moves, true)
 	await run("the boss enrages below half health and is armoured in front", test_boss_enrage, true)
@@ -162,6 +165,23 @@ func test_room_roles() -> bool:
 		return types.count(T.START) == 1 and exits == 1 and types.count(T.TREASURE) == 1 \
 			and p.exit_room.depth == deepest and p.start_room.depth == 0 and !overlap \
 			and (p.floor_number >= 2 or (types.count(T.SHOP) == 0 and types.count(T.ELITE) == 0)))
+
+func test_aisles() -> bool:
+	var checked: int = 0
+	for i in 300:
+		var plan := FloorPlan.generate(i * 6151, 5)
+		for room in plan.rooms:
+			if room.shape != FloorPlan.Shape.AISLES: continue
+			checked += 1
+			var walls: int = 0
+			for x in range(room.rect.position.x, room.rect.end.x):
+				for y in range(room.rect.position.y, room.rect.end.y):
+					if !room.has_tile(Vector2i(x, y)): walls += 1
+			# shelves exist, the middle stays walkable
+			if walls == 0 or !room.has_tile(room.get_center()):
+				return false
+		if checked >= 10: break
+	return checked >= 10
 
 func test_progression() -> bool:
 	var small := FloorPlan.generate(99, 1)
@@ -363,6 +383,27 @@ func test_spikes_hurt() -> bool:
 	await frames(3)
 	var safe: bool = field.phase == SpikeField.Phase.DOWN and is_equal_approx(health.health, health.MAX_HEALTH - field.player_damage)
 	return stabbed and enemy_stabbed and once and safe
+
+func test_store_map() -> bool:
+	var minimap: Minimap = main.get_node("UIOverlay/GameUI").minimap
+	await frames(2)
+	var hidden: bool = !plan().rooms.all(func(r): return minimap.is_known(r))
+	player().backpack.auto_place(InventoryItem.create(Catalog.get_item(&"store_map")))
+	var revealed: bool = plan().rooms.all(func(r): return minimap.is_known(r))
+	var text: bool = Catalog.get_item(&"store_map").get_description().contains("whole floor")
+	return hidden and revealed and text
+
+func test_security_badge() -> bool:
+	var floors: FloorManager = main.get_node("FloorManager")
+	var room := shop_room()
+	await frames(2)
+	var offer: ShopOffer = main.get_children().filter(func(n): return n is ShopOffer and n.item != null)[0]
+	var full_price: int = offer.get_price()
+	player().backpack.auto_place(InventoryItem.create(Catalog.get_item(&"security_badge")))
+	var discounted: int = offer.get_price()
+	RunState.add_coupons(discounted)
+	var bought: bool = offer.try_buy(player()) and RunState.coupons == 0
+	return discounted == roundi(full_price * 0.75) and bought
 
 ## rebuilds the current run as floor 3, which ends in the boss
 func go_to_boss_floor(floor_number: int = 3) -> FloorPlan.Room:

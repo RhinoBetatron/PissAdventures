@@ -58,7 +58,7 @@ func to_map(tile: Vector2) -> Vector2:
 
 ## visited rooms and the ones a corridor from them leads to
 func is_known(room: FloorPlan.Room) -> bool:
-	if visited.has(room.id): return true
+	if visited.has(room.id) or PlayerRegistry.any_player_has(&"reveal_map"): return true
 	return room.links.any(func(id): return visited.has(id))
 
 func _draw() -> void:

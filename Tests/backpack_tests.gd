@@ -447,7 +447,7 @@ func test_catalog() -> bool:
 	var no_weapons: bool = Catalog.found_pool.all(func(d): return !d.is_weapon())
 	var elite_rolls: Array = range(200).map(func(_i): return Catalog.roll_found(true).rarity)
 	var better: bool = elite_rolls.count(ItemData.Rarity.COMMON) < 160
-	return Catalog.items.size() == 37 and found_only and no_weapons and better
+	return Catalog.items.size() == 39 and found_only and no_weapons and better
 
 func test_keep_one_weapon_on_close() -> bool:
 	var p := player()

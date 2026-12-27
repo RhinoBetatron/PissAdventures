@@ -213,12 +213,12 @@ func pick_target() -> Vector2i:
 	var health: HealthComponent = player.hitbox.health_component
 	if health.health < health.MAX_HEALTH * 0.6:
 		for offer in main.get_children():
-			if offer is ShopOffer and offer.item == null and RunState.coupons >= offer.price \
+			if offer is ShopOffer and offer.item == null and RunState.coupons >= offer.get_price() \
 					and !ignored.has(SpawnPositions.world_to_tile(offer.global_position)):
 				return SpawnPositions.world_to_tile(offer.global_position)
 	# shops: buy whatever it can afford, like a player with coupons to burn
 	for offer in main.get_children():
-		if offer is ShopOffer and offer.item != null and RunState.coupons >= offer.price \
+		if offer is ShopOffer and offer.item != null and RunState.coupons >= offer.get_price() \
 				and !ignored.has(SpawnPositions.world_to_tile(offer.global_position)):
 			return SpawnPositions.world_to_tile(offer.global_position)
 	for room in plan.get_rooms_of_type(FloorPlan.RoomType.TREASURE):

@@ -25,6 +25,15 @@ func unregister(player: Player) -> void:
 	players.erase(player)
 	player_unregistered.emit(player)
 
+## true if anyone carries an item with this special effect in their backpack
+func any_player_has(special: StringName) -> bool:
+	for player in players:
+		if is_instance_valid(player) and player.backpack != null:
+			for item in player.backpack.items:
+				if item.data.special == special:
+					return true
+	return false
+
 func get_living_players() -> Array[Player]:
 	return players.filter(func(p: Player): return is_instance_valid(p) and p.alive)
 

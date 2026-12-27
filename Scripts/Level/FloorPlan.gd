@@ -20,6 +20,8 @@ enum Shape {
 	CROSS,
 	RING,
 	CAVE,
+	## rows of shelves like a shop floor, with gaps to cut through
+	AISLES,
 }
 
 ## tiles per coarse grid cell; every room fits in one cell with a margin
@@ -219,6 +221,9 @@ func shape_room(room: Room) -> void:
 					room.tiles.erase(Vector2i(x, y))
 		Shape.CAVE:
 			carve_cave(room)
+		Shape.AISLES:
+			carve_rect(room)
+			carve_aisles(room)
 		_:
 			carve_rect(room)
 	# the middle is always open: spawn point, portal, pedestals
@@ -233,13 +238,26 @@ func pick_shape(room: Room) -> Shape:
 		RoomType.BOSS:
 			return Shape.PILLARS if rng.randf() < 0.5 else Shape.RECT
 		RoomType.COMBAT, RoomType.ELITE:
-			var shapes: Array = [Shape.RECT, Shape.PILLARS, Shape.CROSS, Shape.RING, Shape.CAVE]
+			var shapes: Array = [Shape.RECT, Shape.PILLARS, Shape.CROSS, Shape.RING, Shape.CAVE, Shape.AISLES]
 			var shape: Shape = shapes[rng.randi_range(0, shapes.size() - 1)]
 			# a ring needs room for its middle wall
 			if shape == Shape.RING and (room.rect.size.x < 11 or room.rect.size.y < 10):
 				return Shape.PILLARS
 			return shape
 	return Shape.RECT
+
+## shelf rows every third line along the room's long side, leaving a
+## walkway at both ends and a gap in the middle
+func carve_aisles(room: Room) -> void:
+	var across_x: bool = room.rect.size.x >= room.rect.size.y
+	var length: int = room.rect.size.x if across_x else room.rect.size.y
+	var depth: int = room.rect.size.y if across_x else room.rect.size.x
+	var middle: int = length / 2
+	for row in range(2, depth - 2, 3):
+		for along in range(2, length - 2):
+			if absi(along - middle) <= 1: continue
+			var offset := Vector2i(along, row) if across_x else Vector2i(row, along)
+			room.tiles.erase(room.rect.position + offset)
 
 func carve_rect(room: Room) -> void:
 	for x in range(room.rect.position.x, room.rect.end.x):
