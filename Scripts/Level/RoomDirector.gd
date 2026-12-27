@@ -31,6 +31,7 @@ var is_wave_pending: bool = false
 var barrier: DoorBarrier
 var boss: Boss
 var containment_timer: float = 0.0
+var spike_fields: Array[SpikeField] = []
 ## how often enemies that slipped out of a locked room are put back
 const CONTAINMENT_INTERVAL: float = 0.5
 
@@ -62,6 +63,18 @@ func _on_floor_ready() -> void:
 	for room in plan.rooms:
 		if !room.is_fight():
 			cleared[room.id] = true
+	build_spike_fields()
+
+func build_spike_fields() -> void:
+	for field in spike_fields:
+		if is_instance_valid(field):
+			field.queue_free()
+	spike_fields.clear()
+	for room in plan.rooms:
+		if !room.spikes.is_empty():
+			var field := SpikeField.create(room, self)
+			spike_fields.append(field)
+			get_parent().add_child.call_deferred(field)
 
 func is_cleared(room: FloorPlan.Room) -> bool:
 	return cleared.has(room.id)

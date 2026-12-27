@@ -31,6 +31,15 @@ const MARGIN: int = 3
 ## which turns the tree into a map with loops
 const LOOP_CHANCE: float = 0.25
 const SHOP_CHANCE: float = 0.7
+## chance for a fight room (from floor 2) to get a spike pattern
+const SPIKE_CHANCE: float = 0.4
+
+enum SpikePattern {
+	STRIPE,
+	CORNERS,
+	RING,
+	CHECKER,
+}
 const DIRECTIONS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]
 
 ## room sizes in tiles: [min width, max width, min height, max height]
@@ -59,6 +68,10 @@ class Room:
 	var doors: Array[Vector2i] = []
 	## corridor steps from the start room
 	var depth: int = 0
+	## spike trap tiles, only ever in fight rooms
+	var spikes: Array[Vector2i] = []
+	## the middle and the paths from it to every door; never get spikes
+	var safe_tiles: Dictionary = {}
 
 	func get_center() -> Vector2i:
 		return rect.position + rect.size / 2
@@ -97,6 +110,7 @@ static func generate(_seed: int, _floor_number: int, is_boss_floor: bool = false
 		plan.shape_room(room)
 	plan.dig_corridors()
 	for room in plan.rooms:
+		plan.add_spikes(room)
 		for tile in room.tiles:
 			plan.tiles[tile] = true
 	return plan
@@ -212,6 +226,7 @@ func shape_room(room: Room) -> void:
 	for x in range(-1, 2):
 		for y in range(-1, 2):
 			room.tiles[center + Vector2i(x, y)] = true
+			room.safe_tiles[center + Vector2i(x, y)] = true
 
 func pick_shape(room: Room) -> Shape:
 	match room.type:
@@ -300,6 +315,35 @@ func open_path(room: Room, axis: int, from: int, to: int, line: int) -> void:
 	for along in range(mini(from, to), maxi(from, to) + 1):
 		for offset in range(-1, 2):
 			room.tiles[make_tile(axis, along, line + offset)] = true
+			room.safe_tiles[make_tile(axis, along, line + offset)] = true
+#endregion
+
+#region Hazards
+## a spike pattern on some fight rooms; never on the safe paths, so you can
+## always walk from any door to the middle without touching one
+func add_spikes(room: Room) -> void:
+	if floor_number < 2 or !(room.type in [RoomType.COMBAT, RoomType.ELITE]): return
+	if rng.randf() >= SPIKE_CHANCE: return
+	var center: Vector2i = room.get_center()
+	var pattern: SpikePattern = rng.randi_range(0, SpikePattern.size() - 1) as SpikePattern
+	var candidates: Array[Vector2i] = []
+	for tile in room.tiles:
+		var offset: Vector2i = tile - center
+		var ring: int = maxi(absi(offset.x), absi(offset.y))
+		match pattern:
+			SpikePattern.STRIPE:
+				if absi(offset.y) == 3: candidates.append(tile)
+			SpikePattern.CORNERS:
+				var from_edge := Vector2i(mini(tile.x - room.rect.position.x, room.rect.end.x - 1 - tile.x),
+					mini(tile.y - room.rect.position.y, room.rect.end.y - 1 - tile.y))
+				if from_edge.x <= 2 and from_edge.y <= 2: candidates.append(tile)
+			SpikePattern.RING:
+				if ring == 3: candidates.append(tile)
+			SpikePattern.CHECKER:
+				if ring >= 2 and (tile.x + tile.y) % 3 == 0: candidates.append(tile)
+	for tile in candidates:
+		if !room.safe_tiles.has(tile):
+			room.spikes.append(tile)
 #endregion
 
 ## the room a tile belongs to, null for corridors and walls

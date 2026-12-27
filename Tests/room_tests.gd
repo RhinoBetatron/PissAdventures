@@ -39,6 +39,8 @@ func _ready() -> void:
 	await run("floor events change waves, coupons, prices, XP and enemy health", test_event_effects, true)
 	await run("a power cut darkens the floor and lights the players", test_power_cut, true)
 	await run("every floor opens with a banner", test_floor_banner, true)
+	await run("spikes only in fight rooms from floor 2, never on the safe paths", test_spike_generation)
+	await run("spikes hurt players and enemies while the room is locked", test_spikes_hurt, true)
 	await run("the boss room spawns the boss with its health bar", test_boss_spawns, true)
 	await run("the boss fires rings, charges and summons blobs into the fight", test_boss_moves, true)
 	await run("the boss enrages below half health and is armoured in front", test_boss_enrage, true)
@@ -290,6 +292,67 @@ func test_floor_banner() -> bool:
 	await frames(3)
 	var banners: Array = main.get_children().filter(func(n): return n is FloorBanner and n.title == "FLOOR 2")
 	return first and banners.size() == 1
+
+func test_spike_generation() -> bool:
+	# arrays because lambdas capture plain ints by value
+	var rooms_with_spikes := [0]
+	var fight_rooms := [0]
+	var ok: bool = each_plan(func(p: FloorPlan):
+		for room in p.rooms:
+			if room.type in [FloorPlan.RoomType.COMBAT, FloorPlan.RoomType.ELITE] and p.floor_number >= 2:
+				fight_rooms[0] += 1
+			if room.spikes.is_empty(): continue
+			rooms_with_spikes[0] += 1
+			if p.floor_number < 2 or !(room.type in [FloorPlan.RoomType.COMBAT, FloorPlan.RoomType.ELITE]):
+				return false
+			for tile in room.spikes:
+				if room.safe_tiles.has(tile) or !room.has_tile(tile):
+					return false
+			# the middle and the way in are always clear
+			if room.spikes.has(room.get_center()):
+				return false
+		return true)
+	var share: float = float(rooms_with_spikes[0]) / maxf(fight_rooms[0], 1)
+	return ok and share > 0.2 and share < 0.6
+
+func test_spikes_hurt() -> bool:
+	var room := first_fight_room()
+	# give the room a spike right next to the middle, off its safe paths
+	var spike := Vector2i(-1, -1)
+	for tile in room.tiles:
+		if !room.safe_tiles.has(tile):
+			spike = tile
+			break
+	room.spikes.assign([spike])
+	director().build_spike_fields()
+	await frames(2)
+	var field: SpikeField = director().spike_fields[0]
+	player().global_position = SpawnPositions.tile_to_world(room.get_center())
+	await frames(3)
+	var health: HealthComponent = player().hitbox.health_component
+	player().active = false
+	player().global_position = SpawnPositions.tile_to_world(spike)
+	var enemy: Enemy = BLOB.instantiate()
+	main.get_node("EnemySpawner").spawn_extra_enemy(enemy, SpawnPositions.tile_to_world(spike))
+	enemy.set_physics_process(false)
+	enemy.get_node("StateMachine").process_mode = Node.PROCESS_MODE_DISABLED
+	var enemy_health: HealthComponent = enemy.get_node("HealthComponent")
+	var enemy_before: float = enemy_health.health
+	field.set_phase(SpikeField.Phase.UP)
+	await frames(3)
+	var stabbed: bool = is_equal_approx(health.health, health.MAX_HEALTH - field.player_damage)
+	var enemy_stabbed: bool = is_equal_approx(enemy_health.health, enemy_before - field.enemy_damage)
+	# once per cycle, however long you stand there
+	await frames(10)
+	var once: bool = is_equal_approx(health.health, health.MAX_HEALTH - field.player_damage)
+	# cleared rooms are safe
+	director().clear_room(room)
+	await frames(2)
+	field.set_phase(SpikeField.Phase.UP)
+	player().hitbox.invincible = false
+	await frames(3)
+	var safe: bool = field.phase == SpikeField.Phase.DOWN and is_equal_approx(health.health, health.MAX_HEALTH - field.player_damage)
+	return stabbed and enemy_stabbed and once and safe
 
 ## rebuilds the current run as floor 3, which ends in the boss
 func go_to_boss_floor() -> FloorPlan.Room:
