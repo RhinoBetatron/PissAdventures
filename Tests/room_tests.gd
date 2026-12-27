@@ -43,6 +43,9 @@ func _ready() -> void:
 	await run("spikes hurt players and enemies while the room is locked", test_spikes_hurt, true)
 	await run("the second act's boss is King Froggy", test_king_froggy_spawns, true)
 	await run("King Froggy can't be hit mid-leap and sends shockwaves on landing", test_king_froggy_moves, true)
+	await run("rooms, kills and items are counted for the end screens", test_run_stats, true)
+	await run("beating the floor 9 boss wins the run, banks it and offers endless", test_victory, true)
+	await run("dying in endless after a win only banks what's new", test_endless_banking, true)
 	await run("the boss room spawns the boss with its health bar", test_boss_spawns, true)
 	await run("the boss fires rings, charges and summons blobs into the fight", test_boss_moves, true)
 	await run("the boss enrages below half health and is armoured in front", test_boss_enrage, true)
@@ -404,6 +407,49 @@ func test_king_froggy_moves() -> bool:
 	await get_tree().create_timer(0.3).timeout
 	var still_big: bool = king.sprite.scale.is_equal_approx(Vector2(3, 3))
 	return untouchable and bullets == 10 and summoned and landed and king.is_enraged and king.shockwave_bullets == 14 and still_big
+
+func test_run_stats() -> bool:
+	var room := first_fight_room()
+	director().clear_room(room)
+	var b: Enemy = BLOB.instantiate()
+	main.get_node("EnemySpawner").enemy_spawned.emit(b)
+	main.add_child(b)
+	b.global_position = player().global_position + Vector2(400, 400)
+	await frames(1)
+	b.die()
+	player().receive_item(InventoryItem.create(Catalog.get_item(&"whetstone")))
+	await get_tree().create_timer(0.5).timeout
+	var text: String = RunState.get_stats_text()
+	return RunState.rooms_cleared == 1 and RunState.enemies_killed == 1 and RunState.items_found == 1 \
+		and RunState.run_time > 0.3 and text.contains("ROOMS 1") and text.contains("KILLS 1")
+
+## floor 9, the final boss: clear it without the boss fight
+func win_final_floor() -> FloorManager:
+	await go_to_boss_floor(RunState.FINAL_FLOOR)
+	RunState.add_coupons(40)
+	director().clear_room(plan().exit_room)
+	await frames(2)
+	return main.get_node("FloorManager")
+
+func test_victory() -> bool:
+	var floors: FloorManager = await win_final_floor()
+	var screens: Array = main.get_children().filter(func(n): return n is VictoryScreen)
+	var won: bool = RunState.is_won and SaveData.wins == 1 and get_tree().paused and screens.size() == 1 and floors.portal == null
+	var banked: bool = SaveData.last_banked == SaveData.get_bank_amount(40, RunState.FINAL_FLOOR)
+	screens[0].keep_going_button.pressed.emit()
+	await frames(2)
+	return won and banked and !get_tree().paused and is_instance_valid(floors.portal)
+
+func test_endless_banking() -> bool:
+	var floors: FloorManager = await win_final_floor()
+	main.get_children().filter(func(n): return n is VictoryScreen)[0].keep_going_button.pressed.emit()
+	await frames(2)
+	var after_win: int = SaveData.banked_coupons
+	# two more floors and 20 more coupons, then a death
+	RunState.current_floor = RunState.FINAL_FLOOR + 2
+	RunState.add_coupons(20)
+	SaveData._on_run_ended()
+	return SaveData.banked_coupons - after_win == SaveData.get_bank_amount(20, RunState.FINAL_FLOOR + 2, RunState.FINAL_FLOOR)
 
 func test_boss_spawns() -> bool:
 	var boss: Boss = await enter_boss_room() as Boss

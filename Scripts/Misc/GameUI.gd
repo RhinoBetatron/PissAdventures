@@ -47,8 +47,10 @@ func update_labels() -> void:
 	floor_label.text = "FLOOR %d" % RunState.current_floor
 	coupon_label.text = "%d COUPONS" % RunState.coupons
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	progress_bar.value = experience_hook.get_normalized_exp()
+	# the HUD stops while paused, so menus don't count towards the run time
+	RunState.run_time += delta
 	if minimap.director == null:
 		minimap.director = get_tree().get_first_node_in_group(RoomDirector.GROUP)
 	update_backpack_button()

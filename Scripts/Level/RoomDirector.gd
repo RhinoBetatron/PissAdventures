@@ -208,6 +208,7 @@ func spawn_boss(room: FloorPlan.Room) -> Enemy:
 
 func clear_room(room: FloorPlan.Room) -> void:
 	cleared[room.id] = true
+	RunState.rooms_cleared += 1
 	active_room = null
 	wave.clear()
 	level_generator.set_blocked(room.doors, false)

@@ -20,13 +20,34 @@ var power_cut: PowerCut
 
 signal portal_opened(portal: Portal)
 signal floor_started(current_floor: int)
+signal run_won
 
 func _ready() -> void:
 	room_director.room_cleared.connect(_on_room_cleared)
 
 func _on_room_cleared(room: FloorPlan.Room) -> void:
-	if room == spawn_positions.plan.exit_room and portal == null:
+	if room != spawn_positions.plan.exit_room or portal != null: return
+	if RunState.current_floor >= RunState.FINAL_FLOOR and !RunState.is_won:
+		win()
+	else:
 		open_portal()
+
+## the final boss is down: bank the run, then offer endless or the menu
+func win() -> void:
+	RunState.is_won = true
+	SaveData.bank_run(RunState.coupons, RunState.current_floor)
+	RunState.banked_coupons_mark = RunState.coupons
+	RunState.banked_floor_mark = RunState.current_floor
+	SaveData.record_win()
+	run_won.emit()
+	get_tree().paused = true
+	var screen := VictoryScreen.new()
+	screen.keep_going.connect(_on_keep_going)
+	get_parent().add_child(screen)
+
+func _on_keep_going() -> void:
+	get_tree().paused = false
+	open_portal()
 
 func open_portal() -> void:
 	portal = Portal.new()

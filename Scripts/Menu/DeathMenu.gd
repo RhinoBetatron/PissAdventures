@@ -6,6 +6,8 @@ class_name DeathMenu extends CanvasLayer
 var is_shown: bool = false
 
 func _ready() -> void:
+	# above the floor banner and boss bar, so nothing covers "you died"
+	layer = 30
 	try_again_button.pressed.connect(register_try_again_button_pressed)
 	back_to_menu_button.pressed.connect(register_back_to_menu_button_pressed)
 	PlayerRegistry.all_players_down.connect(_on_player_on_death)
@@ -37,3 +39,14 @@ func show_banked_coupons() -> void:
 	label.anchor_right = 1.0
 	label.offset_top = 760.0
 	$Control.add_child(label)
+	var stats := Label.new()
+	stats.text = RunState.get_stats_text()
+	stats.label_settings = LabelSettings.new()
+	stats.label_settings.font = label.label_settings.font
+	stats.label_settings.font_size = 36
+	stats.label_settings.outline_size = 8
+	stats.label_settings.outline_color = Color.BLACK
+	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stats.anchor_right = 1.0
+	stats.offset_top = 840.0
+	$Control.add_child(stats)

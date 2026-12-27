@@ -59,6 +59,7 @@ func _on_spawner_enemy_spawned(enemy: Enemy) -> void:
 
 ## experience comes as gems the player has to collect
 func drop_loot(experience: int, enemy: Enemy) -> void:
+	RunState.enemies_killed += 1
 	var at: Vector2 = enemy.global_position
 	var parent: Node = enemy.get_parent()
 	spawn_pickup(parent, at, Pickup.create(Pickup.Kind.EXPERIENCE, experience, gain_exp))

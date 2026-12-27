@@ -209,6 +209,7 @@ func refresh_stats() -> void:
 ## an item found during the run: a weapon you already carry levels up
 ## straight away, anything else waits in the stash until you pack it
 func receive_item(item: InventoryItem) -> void:
+	RunState.items_found += 1
 	if item.is_weapon():
 		var target: InventoryItem = backpack.find_merge_target(item)
 		if target != null:

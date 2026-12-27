@@ -5,12 +5,26 @@ extends Node
 
 ## every third floor ends in a boss
 const FLOORS_PER_ACT: int = 3
+## beating this floor's boss (the third act's) wins the run; you can keep
+## going afterwards for fun
+const FINAL_FLOOR: int = 9
 
 var current_floor: int = 1
 var coupons: int = 0
 var run_seed: int = 0
 ## the current floor's twist, picked when the floor is generated
 var floor_event: FloorEvent.Type = FloorEvent.Type.NONE
+
+#region Stats for the end screens
+var run_time: float = 0.0
+var rooms_cleared: int = 0
+var enemies_killed: int = 0
+var items_found: int = 0
+var is_won: bool = false
+## what winning already banked, so dying later in endless doesn't count it twice
+var banked_coupons_mark: int = 0
+var banked_floor_mark: int = 0
+#endregion
 
 signal floor_changed(current_floor: int)
 signal coupons_changed(coupons: int)
@@ -54,3 +68,15 @@ func reset() -> void:
 	coupons = 0
 	run_seed = randi()
 	floor_event = FloorEvent.Type.NONE
+	run_time = 0.0
+	rooms_cleared = 0
+	enemies_killed = 0
+	items_found = 0
+	is_won = false
+	banked_coupons_mark = 0
+	banked_floor_mark = 0
+
+func get_stats_text() -> String:
+	@warning_ignore("integer_division")
+	var time: String = "%d:%02d" % [int(run_time) / 60, int(run_time) % 60]
+	return "FLOOR %d    TIME %s    ROOMS %d    KILLS %d    ITEMS %d" % [current_floor, time, rooms_cleared, enemies_killed, items_found]
