@@ -1,0 +1,161 @@
+class_name RoomDirector extends Node
+
+## Runs the rooms of a floor. Walking into a fight room locks its doors and
+## starts its waves; clearing them opens the doors and drops a reward.
+## Clearing the exit room is what opens the portal to the next floor.
+
+@export var level_generator: LevelGenerator
+@export var spawn_positions: SpawnPositions
+@export var enemy_spawner: EnemySpawner
+
+## enemy score of a room's first wave on floor 1
+@export var base_budget: int = 8
+@export var budget_per_floor: int = 6
+## each wave of a room is a bit bigger than the one before
+@export var budget_per_wave: int = 4
+## pause between one wave dying and the next one's warning
+@export var wave_gap: float = 0.8
+## chance for a cleared combat room to also drop an item
+@export var combat_item_chance: float = 0.3
+
+var plan: FloorPlan
+var cleared: Dictionary = {}
+var active_room: FloorPlan.Room
+var waves_left: int = 0
+var wave: Array[Enemy] = []
+var is_wave_pending: bool = false
+
+signal room_entered(room: FloorPlan.Room)
+signal room_locked(room: FloorPlan.Room)
+signal room_cleared(room: FloorPlan.Room)
+
+func _ready() -> void:
+	# the floor-ready signal is wired in the scene so the first floor isn't missed
+	enemy_spawner.enemy_spawned.connect(_on_enemy_spawned)
+
+## enemies that turn up mid-fight (splitter children, summons) have to die too
+func _on_enemy_spawned(enemy: Enemy) -> void:
+	if active_room != null and !wave.has(enemy):
+		wave.append(enemy)
+
+func _on_floor_ready() -> void:
+	plan = spawn_positions.plan
+	cleared.clear()
+	active_room = null
+	wave.clear()
+	waves_left = 0
+	is_wave_pending = false
+	# rooms without a fight count as cleared from the start
+	for room in plan.rooms:
+		if !room.is_fight():
+			cleared[room.id] = true
+
+func is_cleared(room: FloorPlan.Room) -> bool:
+	return cleared.has(room.id)
+
+## the room a world position is in, null in corridors
+func get_room_at(position: Vector2) -> FloorPlan.Room:
+	if plan == null: return null
+	return plan.get_room_at(SpawnPositions.world_to_tile(position))
+
+func _physics_process(_delta: float) -> void:
+	if plan == null: return
+	if active_room == null:
+		check_for_entry()
+	elif !is_wave_pending and wave.all(func(e): return !is_instance_valid(e)):
+		if waves_left > 0:
+			start_next_wave()
+		else:
+			clear_room(active_room)
+
+## a fight room locks once a living player is properly inside it
+func check_for_entry() -> void:
+	for player in PlayerRegistry.get_living_players():
+		var tile: Vector2i = SpawnPositions.world_to_tile(player.global_position)
+		var room: FloorPlan.Room = plan.get_room_at(tile)
+		if room == null: continue
+		room_entered.emit(room)
+		if room.is_fight() and !is_cleared(room) and room.rect.grow(-1).has_point(tile):
+			lock_room(room)
+			return
+
+func lock_room(room: FloorPlan.Room) -> void:
+	active_room = room
+	waves_left = get_wave_count(room)
+	# teammates still in the corridor get pulled in rather than locked out
+	for player in PlayerRegistry.players:
+		if is_instance_valid(player) and !room.rect.has_point(SpawnPositions.world_to_tile(player.global_position)):
+			player.global_position = spawn_positions.get_random_position_in_room(room)
+	level_generator.set_blocked(room.doors, true)
+	DamageNumbers.display_text("LOCKED", SpawnPositions.tile_to_world(room.get_center()) + Vector2(0, -20), Color("#f66"))
+	GameFeel.shake(0.3)
+	room_locked.emit(room)
+	start_next_wave()
+
+func get_wave_count(room: FloorPlan.Room) -> int:
+	match room.type:
+		FloorPlan.RoomType.ELITE:
+			return 2
+		FloorPlan.RoomType.EXIT, FloorPlan.RoomType.BOSS:
+			return 3
+	@warning_ignore("integer_division")
+	return mini(2 + (RunState.current_floor - 1) / 3, 4)
+
+func get_wave_budget(room: FloorPlan.Room, wave_index: int) -> int:
+	var budget: int = base_budget + budget_per_floor * (RunState.current_floor - 1) + budget_per_wave * wave_index
+	if room.type in [FloorPlan.RoomType.EXIT, FloorPlan.RoomType.BOSS]:
+		budget = roundi(budget * 1.3)
+	return budget
+
+## elite rooms always have one, the exit room's last wave is led by one
+func get_wave_elites(room: FloorPlan.Room) -> int:
+	match room.type:
+		FloorPlan.RoomType.ELITE:
+			return 1
+		FloorPlan.RoomType.EXIT, FloorPlan.RoomType.BOSS:
+			return 1 if waves_left == 1 else 0
+	return 0
+
+func start_next_wave() -> void:
+	is_wave_pending = true
+	var room: FloorPlan.Room = active_room
+	await get_tree().create_timer(wave_gap, false).timeout
+	if active_room != room: return
+	var index: int = get_wave_count(room) - waves_left
+	# anything still alive (summons, splitter children) stays part of the fight
+	var survivors: Array[Enemy] = wave.filter(func(e): return is_instance_valid(e))
+	survivors.append_array(enemy_spawner.spawn_room_wave(room, get_wave_budget(room, index), get_wave_elites(room)))
+	wave = survivors
+	waves_left -= 1
+	is_wave_pending = false
+
+func clear_room(room: FloorPlan.Room) -> void:
+	cleared[room.id] = true
+	active_room = null
+	wave.clear()
+	level_generator.set_blocked(room.doors, false)
+	var center: Vector2 = SpawnPositions.tile_to_world(room.get_center())
+	DamageNumbers.display_text("CLEARED", center + Vector2(0, -20), Color("#9be35a"))
+	drop_reward(room, center)
+	room_cleared.emit(room)
+
+func drop_reward(room: FloorPlan.Room, at: Vector2) -> void:
+	var coupons: int = 2 + RunState.current_floor
+	if room.type == FloorPlan.RoomType.ELITE:
+		coupons *= 2
+	var parent: Node = get_parent()
+	for i in coupons:
+		var coupon := Pickup.create(Pickup.Kind.COUPON, 1, RunState.add_coupons)
+		parent.add_child.call_deferred(coupon)
+		coupon.position = at
+	var gets_item: bool = room.type == FloorPlan.RoomType.ELITE or (room.type == FloorPlan.RoomType.COMBAT and randf() < combat_item_chance)
+	if gets_item:
+		var item := ItemPickup.create(Catalog.roll_found(room.type == FloorPlan.RoomType.ELITE))
+		parent.add_child.call_deferred(item)
+		item.position = at
+
+func get_cleared_count() -> int:
+	return plan.rooms.filter(func(r: FloorPlan.Room): return r.is_fight() and is_cleared(r)).size() if plan != null else 0
+
+func get_fight_count() -> int:
+	return plan.rooms.filter(func(r: FloorPlan.Room): return r.is_fight()).size() if plan != null else 0

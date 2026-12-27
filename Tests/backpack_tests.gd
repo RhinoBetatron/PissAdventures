@@ -29,8 +29,8 @@ func _ready() -> void:
 	await run("closing with an item in hand keeps it in found items", test_close_holding, true)
 	await run("walking over a found item puts it in found items", test_item_pickup, true)
 	await run("found items row: full ones sell, cursor moves in and out", test_stash_limits, true)
-	await run("elites always drop an item, every floor has items lying around", test_item_sources, true)
-	await run("items left on the floor are collected on the way out", test_leftover_items, true)
+	await run("elites always drop an item, the treasure room offers more", test_item_sources, true)
+	await run("dropped items left behind are collected on the way out", test_leftover_items, true)
 	await run("the backpack button opens the backpack and counts found items", test_backpack_button, true)
 	await run("big and L-shaped items rotate and reach their neighbours", test_big_shapes)
 	await run("every item has an icon, a description and a place in a pool", test_catalog)
@@ -388,16 +388,19 @@ func test_item_sources() -> bool:
 	b.die()
 	await frames(3)
 	var after: int = main.get_children().filter(func(n): return n is ItemPickup).size()
-	return floor_items == main.get_node("FloorManager").items_per_floor and after == floor_items + 1
+	return floor_items == main.get_node("FloorManager").treasure_choices and after == floor_items + 1
 
 func test_leftover_items() -> bool:
 	var p := player()
 	var floors: FloorManager = main.get_node("FloorManager")
-	var lying: int = main.get_children().filter(func(n): return n is ItemPickup).size()
+	# an enemy drop left on the floor comes with you, the treasure you didn't pick stays
+	var dropped := ItemPickup.create(item(&"receipt"))
+	main.add_child(dropped)
+	dropped.global_position = p.global_position + Vector2(900, 900)
 	floors.next_floor()
 	await frames(5)
 	var fresh: int = main.get_children().filter(func(n): return n is ItemPickup and !n.is_queued_for_deletion()).size()
-	return lying > 0 and p.stash.size() == lying and fresh == floors.items_per_floor
+	return p.stash.size() == 1 and p.stash[0].data.id == &"receipt" and fresh == floors.treasure_choices
 
 func test_backpack_button() -> bool:
 	var p := player()
@@ -466,12 +469,14 @@ func test_tab_opens() -> bool:
 	tab.keycode = KEY_TAB
 	tab.pressed = true
 	Input.parse_input_event(tab)
+	Input.flush_buffered_events()
 	await frames(2)
 	var opened: bool = backpack_ui().visible and get_tree().paused
 	var escape := InputEventKey.new()
 	escape.keycode = KEY_ESCAPE
 	escape.pressed = true
 	Input.parse_input_event(escape)
+	Input.flush_buffered_events()
 	await frames(2)
 	return opened and !backpack_ui().visible and !get_tree().paused
 

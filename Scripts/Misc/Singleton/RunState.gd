@@ -1,9 +1,14 @@
 extends Node
 
-## State that lasts for one run: which floor you're on and your coupons.
+## State that lasts for one run: which floor you're on, your coupons and
+## the seed every floor of the run is generated from.
+
+## every third floor ends in a boss
+const FLOORS_PER_ACT: int = 3
 
 var current_floor: int = 1
 var coupons: int = 0
+var run_seed: int = 0
 
 signal floor_changed(current_floor: int)
 signal coupons_changed(coupons: int)
@@ -19,6 +24,20 @@ func spend_coupons(amount: int) -> bool:
 	coupons_changed.emit(coupons)
 	return true
 
+func _ready() -> void:
+	run_seed = randi()
+
+## the same run seed and floor always generate the same layout
+func get_floor_seed() -> int:
+	return hash([run_seed, current_floor])
+
+func is_boss_floor() -> bool:
+	return current_floor % FLOORS_PER_ACT == 0
+
+func get_act() -> int:
+	@warning_ignore("integer_division")
+	return (current_floor - 1) / FLOORS_PER_ACT
+
 func advance_floor() -> void:
 	current_floor += 1
 	floor_changed.emit(current_floor)
@@ -30,3 +49,4 @@ func get_enemy_health_multiplier() -> float:
 func reset() -> void:
 	current_floor = 1
 	coupons = 0
+	run_seed = randi()

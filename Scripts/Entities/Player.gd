@@ -274,7 +274,7 @@ func apply_tether() -> void:
 func move_player_to_spawnable_position() -> void:
 	var leader: Player = PlayerRegistry.players[0] if !PlayerRegistry.players.is_empty() else self
 	if leader == self:
-		global_position = spawn_positions.get_random_spawn_position_centered()
+		global_position = spawn_positions.get_player_spawn_position()
 	else:
 		# the rest of the group spawns next to the first player
 		var index: int = PlayerRegistry.players.find(self)

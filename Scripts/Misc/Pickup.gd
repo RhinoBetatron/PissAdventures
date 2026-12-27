@@ -33,9 +33,10 @@ func _ready() -> void:
 	var sprite := Sprite2D.new()
 	sprite.texture = TEXTURE[kind]
 	add_child(sprite)
-	# pop out a little so drops from one enemy don't stack perfectly
+	# pop out a little so drops from one enemy don't stack perfectly; relative,
+	# so it works from wherever the pickup is placed after being added
 	var tween: Tween = create_tween()
-	tween.tween_property(self, "position", position + Vector2(randf_range(-6, 6), randf_range(-6, 6)), 0.15)
+	tween.tween_property(self, "position", Vector2(randf_range(-6, 6), randf_range(-6, 6)), 0.15).as_relative()
 
 func _physics_process(delta: float) -> void:
 	var player: Player = PlayerRegistry.get_nearest_player(global_position)
