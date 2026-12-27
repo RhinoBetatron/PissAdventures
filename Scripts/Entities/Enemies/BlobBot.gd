@@ -12,6 +12,11 @@ class_name BlobBot extends Enemy
 @export var aggro_frame: int = 4
 @export var animation_fps: float = 8.0
 
+## the art fills the left half of each 32px frame, so the sprite is nudged
+## this far right to centre it; flipping mirrors the frame, so the nudge
+## has to mirror too or the body jumps off its shadow and hitbox
+const ART_OFFSET_X: float = 8.0
+
 var facing: Vector2 = Vector2.LEFT
 var animation_time: float = 0.0
 var state_machine: StateMachine
@@ -27,6 +32,7 @@ func _process(delta: float) -> void:
 		facing = Vector2.RIGHT.rotated(rotate_toward(facing.angle(), desired, turn_speed * delta))
 	# the art faces left
 	sprite.flip_h = facing.x > 0.0
+	sprite.offset.x = -ART_OFFSET_X if sprite.flip_h else ART_OFFSET_X
 	animation_time += delta
 	if state_machine.current_state is FollowState:
 		sprite.frame = aggro_frame

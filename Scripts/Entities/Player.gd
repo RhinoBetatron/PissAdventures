@@ -146,6 +146,9 @@ func spawn_afterimages() -> void:
 	while is_dashing:
 		var ghost := Sprite2D.new()
 		ghost.texture = sprite.texture
+		# same crop as the sprite, or the ghost shows every character's row
+		ghost.region_enabled = sprite.region_enabled
+		ghost.region_rect = sprite.region_rect
 		ghost.hframes = sprite.hframes
 		ghost.vframes = sprite.vframes
 		ghost.frame = sprite.frame

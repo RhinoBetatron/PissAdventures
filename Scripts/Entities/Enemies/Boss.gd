@@ -33,8 +33,8 @@ enum Move {
 @export var animation_fps: float = 6.0
 
 const MOVES: Array[Move] = [Move.RING, Move.CHARGE, Move.SUMMON]
-## the head sits this far left of the sprite's middle (x 8) in the art
-const CROWN_OFFSET_X: float = 10.0
+## the head sits this far left of the body's middle in the art
+const CROWN_OFFSET_X: float = 2.0
 
 var facing: Vector2 = Vector2.LEFT
 var is_busy: bool = false
@@ -65,7 +65,8 @@ func _process(delta: float) -> void:
 		facing = Vector2.RIGHT.rotated(rotate_toward(facing.angle(), desired, turn_speed * speed_factor * delta))
 	# the art faces left; the crown follows the head when it turns
 	sprite.flip_h = facing.x > 0.0
-	$BodySprite/Crown.position.x = 8.0 + (CROWN_OFFSET_X if sprite.flip_h else -CROWN_OFFSET_X)
+	sprite.offset.x = -BlobBot.ART_OFFSET_X if sprite.flip_h else BlobBot.ART_OFFSET_X
+	$BodySprite/Crown.position.x = CROWN_OFFSET_X if sprite.flip_h else -CROWN_OFFSET_X
 	animation_time += delta
 	sprite.frame = aggro_frame if is_busy else int(animation_time * animation_fps) % idle_frames
 
