@@ -4,7 +4,12 @@ class_name RoomDirector extends Node
 ## starts its waves; clearing them opens the doors and drops a reward.
 ## Clearing the exit room (or beating the boss) opens the portal.
 
-const BOSS_SCENE: PackedScene = preload("res://Scenes/Entities/Enemies/boss.tscn")
+## one boss per act, taking turns
+const BOSS_SCENES: Array[PackedScene] = [
+	preload("res://Scenes/Entities/Enemies/boss.tscn"),
+	preload("res://Scenes/Entities/Enemies/king_froggy.tscn"),
+]
+const BOSS_NAMES: Array[String] = ["THE REGIONAL MANAGER", "KING FROGGY"]
 
 @export var level_generator: LevelGenerator
 @export var spawn_positions: SpawnPositions
@@ -29,7 +34,8 @@ var waves_left: int = 0
 var wave: Array[Enemy] = []
 var is_wave_pending: bool = false
 var barrier: DoorBarrier
-var boss: Boss
+## the current act's boss once it's spawned (a Boss or a KingFroggy)
+var boss: Enemy
 var containment_timer: float = 0.0
 var spike_fields: Array[SpikeField] = []
 ## how often enemies that slipped out of a locked room are put back
@@ -176,8 +182,14 @@ func start_next_wave() -> void:
 	waves_left -= 1
 	is_wave_pending = false
 
-func spawn_boss(room: FloorPlan.Room) -> Boss:
-	boss = BOSS_SCENE.instantiate()
+static func get_boss_index(act: int) -> int:
+	return act % BOSS_SCENES.size()
+
+static func get_boss_name(act: int) -> String:
+	return BOSS_NAMES[get_boss_index(act)]
+
+func spawn_boss(room: FloorPlan.Room) -> Enemy:
+	boss = BOSS_SCENES[get_boss_index(RunState.get_act())].instantiate()
 	boss.spawner = enemy_spawner
 	boss.spawn_positions = spawn_positions
 	boss.room = room

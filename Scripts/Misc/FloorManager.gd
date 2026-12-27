@@ -86,7 +86,7 @@ func announce_floor() -> void:
 	var subtitle: String = "ACT %d" % (RunState.get_act() + 1)
 	var color: Color = Color.WHITE
 	if RunState.is_boss_floor():
-		subtitle = "THE REGIONAL MANAGER AWAITS"
+		subtitle = "%s AWAITS" % RoomDirector.get_boss_name(RunState.get_act())
 		color = Color("#f66")
 	elif RunState.floor_event != FloorEvent.Type.NONE:
 		subtitle = "%s - %s" % [FloorEvent.NAME[RunState.floor_event], FloorEvent.DESCRIPTION[RunState.floor_event]]

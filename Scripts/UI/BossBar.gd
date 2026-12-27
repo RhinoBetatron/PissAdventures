@@ -1,15 +1,16 @@
 class_name BossBar extends CanvasLayer
 
 ## Big health bar along the bottom of the screen while a boss is alive.
+## Works with any boss that has `boss_name`, `health` and an `enraged` signal.
 
 const FONT: Font = preload("res://Assets/Font/tinypixel.otf")
 const BAR_SIZE := Vector2(1100, 28)
 
-var boss: Boss
+var boss: Enemy
 var bar: ProgressBar
 var label: Label
 
-static func create(_boss: Boss) -> BossBar:
+static func create(_boss: Enemy) -> BossBar:
 	var boss_bar := BossBar.new()
 	boss_bar.boss = _boss
 	return boss_bar

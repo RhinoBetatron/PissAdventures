@@ -41,6 +41,8 @@ func _ready() -> void:
 	await run("every floor opens with a banner", test_floor_banner, true)
 	await run("spikes only in fight rooms from floor 2, never on the safe paths", test_spike_generation)
 	await run("spikes hurt players and enemies while the room is locked", test_spikes_hurt, true)
+	await run("the second act's boss is King Froggy", test_king_froggy_spawns, true)
+	await run("King Froggy can't be hit mid-leap and sends shockwaves on landing", test_king_froggy_moves, true)
 	await run("the boss room spawns the boss with its health bar", test_boss_spawns, true)
 	await run("the boss fires rings, charges and summons blobs into the fight", test_boss_moves, true)
 	await run("the boss enrages below half health and is armoured in front", test_boss_enrage, true)
@@ -355,20 +357,51 @@ func test_spikes_hurt() -> bool:
 	return stabbed and enemy_stabbed and once and safe
 
 ## rebuilds the current run as floor 3, which ends in the boss
-func go_to_boss_floor() -> FloorPlan.Room:
-	RunState.current_floor = 3
+func go_to_boss_floor(floor_number: int = 3) -> FloorPlan.Room:
+	RunState.current_floor = floor_number
 	main.get_node("LevelGenerator").generate_level()
 	await frames(3)
 	return plan().exit_room
 
-func enter_boss_room() -> Boss:
-	var room: FloorPlan.Room = await go_to_boss_floor()
+func enter_boss_room(floor_number: int = 3) -> Enemy:
+	var room: FloorPlan.Room = await go_to_boss_floor(floor_number)
 	player().global_position = SpawnPositions.tile_to_world(room.get_center())
 	await get_tree().create_timer(director().wave_gap + 0.3).timeout
 	return director().boss
 
+func test_king_froggy_spawns() -> bool:
+	var king: Enemy = await enter_boss_room(6)
+	var bar: Array = main.get_children().filter(func(n): return n is BossBar)
+	return king is KingFroggy and bar.size() == 1 and bar[0].label.text == "KING FROGGY" \
+		and RoomDirector.get_boss_name(0) == "THE REGIONAL MANAGER" and RoomDirector.get_boss_name(2) == "THE REGIONAL MANAGER"
+
+func test_king_froggy_moves() -> bool:
+	var king: KingFroggy = await enter_boss_room(6)
+	king.set_physics_process(false)
+	king.start_hop()
+	var untouchable: bool = !king.hitbox.can_take_damage()
+	# counted as they appear: one landing next to a wall can break at once
+	var spawned := [0]
+	var counter := func(node: Node): if node is Attack and !node.is_player_attack: spawned[0] += 1
+	main.child_entered_tree.connect(counter)
+	var wave_before: int = director().wave.size()
+	king.hops = king.summon_every - 1
+	king.land()
+	main.child_entered_tree.disconnect(counter)
+	await frames(2)
+	var bullets: int = spawned[0]
+	var summoned: bool = director().wave.size() == wave_before + king.summon_count
+	var landed: bool = king.hitbox.can_take_damage()
+	king.health.damage(king.health.MAX_HEALTH * 0.55)
+	king.set_physics_process(true)
+	await frames(2)
+	# squash and stretch keep the king king-sized
+	await get_tree().create_timer(0.3).timeout
+	var still_big: bool = king.sprite.scale.is_equal_approx(Vector2(3, 3))
+	return untouchable and bullets == 10 and summoned and landed and king.is_enraged and king.shockwave_bullets == 14 and still_big
+
 func test_boss_spawns() -> bool:
-	var boss: Boss = await enter_boss_room()
+	var boss: Boss = await enter_boss_room() as Boss
 	var room: FloorPlan.Room = plan().exit_room
 	var is_boss_room: bool = room.type == FloorPlan.RoomType.BOSS
 	var spawned: bool = is_instance_valid(boss) and director().wave.has(boss) and room.has_tile(SpawnPositions.world_to_tile(boss.global_position))
@@ -377,7 +410,7 @@ func test_boss_spawns() -> bool:
 	return is_boss_room and spawned and bar.size() == 1 and scaled and director().active_room == room
 
 func test_boss_moves() -> bool:
-	var boss: Boss = await enter_boss_room()
+	var boss: Boss = await enter_boss_room() as Boss
 	boss.set_physics_process(false)
 	var before: int = main.get_children().filter(func(n): return n is Attack and !n.is_player_attack).size()
 	boss.fire_ring(0.0)
@@ -393,7 +426,7 @@ func test_boss_moves() -> bool:
 	return bullets == boss.ring_bullets and summoned and charging and !boss.is_charging
 
 func test_boss_enrage() -> bool:
-	var boss: Boss = await enter_boss_room()
+	var boss: Boss = await enter_boss_room() as Boss
 	var bullets: int = boss.ring_bullets
 	boss.health.damage(boss.health.MAX_HEALTH * 0.55)
 	await frames(2)
@@ -415,7 +448,7 @@ func test_boss_enrage() -> bool:
 	return enraged and is_equal_approx(front, 5.0) and is_equal_approx(back, 10.0)
 
 func test_boss_clear() -> bool:
-	var boss: Boss = await enter_boss_room()
+	var boss: Boss = await enter_boss_room() as Boss
 	var floors: FloorManager = main.get_node("FloorManager")
 	# the boss's XP would level you up and pause the game mid-test
 	main.get_node("ExperienceHook").exp_modifier = 0.0

@@ -21,12 +21,15 @@ var phase_time: float = 0.0
 var rest_time: float = 0.0
 var hop_direction: Vector2 = Vector2.ZERO
 var base_offset: Vector2
+## squash and stretch are relative to this, so a scaled-up froggy stays big
+var base_scale: Vector2
 var hitbox: HitboxComponent
 var contact_attack: AoeAttack
 
 func _ready() -> void:
 	super()
 	base_offset = sprite.offset
+	base_scale = sprite.scale
 	# every froggy wears a random hat
 	sprite.frame = randi() % sprite.hframes
 	for child in get_children():
@@ -45,7 +48,7 @@ func _physics_process(delta: float) -> void:
 				set_phase(Phase.WIND_UP)
 		Phase.WIND_UP:
 			velocity = Vector2.ZERO
-			sprite.scale = Vector2.ONE.lerp(Vector2(1.25, 0.75), minf(phase_time / wind_up_time, 1.0))
+			sprite.scale = base_scale * Vector2.ONE.lerp(Vector2(1.25, 0.75), minf(phase_time / wind_up_time, 1.0))
 			if phase_time >= wind_up_time:
 				start_hop()
 		Phase.AIRBORNE:
@@ -67,7 +70,7 @@ func start_hop() -> void:
 	else:
 		hop_direction = Vector2.RIGHT.rotated(randf() * TAU)
 	sprite.flip_h = hop_direction.x > 0.0
-	sprite.scale = Vector2(0.85, 1.15)
+	sprite.scale = base_scale * Vector2(0.85, 1.15)
 	set_airborne(true)
 	set_phase(Phase.AIRBORNE)
 
@@ -77,8 +80,8 @@ func land() -> void:
 	rest_time = randf_range(rest_time_range.x, rest_time_range.y)
 	set_phase(Phase.REST)
 	var squash: Tween = create_tween()
-	sprite.scale = Vector2(1.3, 0.7)
-	squash.tween_property(sprite, "scale", Vector2.ONE, 0.15)
+	sprite.scale = base_scale * Vector2(1.3, 0.7)
+	squash.tween_property(sprite, "scale", base_scale, 0.15)
 
 func set_airborne(value: bool) -> void:
 	if hitbox != null:
