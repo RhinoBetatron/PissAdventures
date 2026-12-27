@@ -317,13 +317,18 @@ func test_spike_generation() -> bool:
 
 func test_spikes_hurt() -> bool:
 	var room := first_fight_room()
-	# give the room a spike right next to the middle, off its safe paths
+	# two spikes off the safe paths: one for the player, one for an enemy far
+	# enough away that its contact damage can't reach the player mid-test
 	var spike := Vector2i(-1, -1)
+	var enemy_spike := Vector2i(-1, -1)
 	for tile in room.tiles:
-		if !room.safe_tiles.has(tile):
+		if room.safe_tiles.has(tile): continue
+		if spike == Vector2i(-1, -1):
 			spike = tile
+		elif Vector2(tile).distance_to(Vector2(spike)) >= 4.0:
+			enemy_spike = tile
 			break
-	room.spikes.assign([spike])
+	room.spikes.assign([spike, enemy_spike])
 	director().build_spike_fields()
 	await frames(2)
 	var field: SpikeField = director().spike_fields[0]
@@ -333,7 +338,7 @@ func test_spikes_hurt() -> bool:
 	player().active = false
 	player().global_position = SpawnPositions.tile_to_world(spike)
 	var enemy: Enemy = BLOB.instantiate()
-	main.get_node("EnemySpawner").spawn_extra_enemy(enemy, SpawnPositions.tile_to_world(spike))
+	main.get_node("EnemySpawner").spawn_extra_enemy(enemy, SpawnPositions.tile_to_world(enemy_spike))
 	enemy.set_physics_process(false)
 	enemy.get_node("StateMachine").process_mode = Node.PROCESS_MODE_DISABLED
 	var enemy_health: HealthComponent = enemy.get_node("HealthComponent")
