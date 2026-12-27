@@ -13,6 +13,9 @@ class_name EnemySpawner extends Node2D
 @export var spawn_warning_time: float = 1.2
 ## enemies never appear closer than this to a player
 @export var min_spawn_distance: float = 48.0
+## enemies in a locked room notice players this far away, so none of them
+## wander around behind a pillar while the room waits to be cleared
+@export var room_aggro_range: float = 400.0
 
 signal enemy_spawned(enemy: Enemy)
 
@@ -30,6 +33,7 @@ func spawn_room_wave(room: FloorPlan.Room, budget: int, elites: int = 0) -> Arra
 	while score < budget * SaveData.get_debt_wave_multiplier() or wave.size() < elites:
 		var enemy: Enemy = enemies.pick_random().instantiate() as Enemy
 		scale_enemy_for_floor(enemy)
+		make_aggressive(enemy)
 		if wave.size() < elites or randf() < get_elite_chance():
 			make_elite(enemy, EliteAffix.random_affix())
 		enemy.id = score
@@ -38,6 +42,17 @@ func spawn_room_wave(room: FloorPlan.Room, budget: int, elites: int = 0) -> Arra
 		wave.append(enemy)
 		spawn_with_warning(enemy, spawn_positions.get_random_position_in_room(room, avoid, min_spawn_distance))
 	return wave
+
+func make_aggressive(enemy: Enemy) -> void:
+	if "aggro_distance" in enemy:
+		enemy.aggro_distance = maxf(enemy.aggro_distance, room_aggro_range)
+	for child in enemy.get_children():
+		if child is StateMachine:
+			for state in child.get_children():
+				if state is IdleState:
+					state.follow_activation_distance = maxf(state.follow_activation_distance, room_aggro_range)
+				elif state is FollowState:
+					state.deactivation_distance = maxf(state.deactivation_distance, room_aggro_range)
 
 func spawn_with_warning(enemy: Enemy, at: Vector2) -> void:
 	var placeholder: EnemyPlaceholder = enemy_placeholder.instantiate() as EnemyPlaceholder

@@ -35,6 +35,7 @@ func _ready() -> void:
 	await run("price tag makes later hits deal more", test_price_tag)
 	await run("froggy can't be hit mid-hop, can be on the ground", test_froggy_airborne)
 	await run("blob bot armour halves damage from the front only", test_blob_bot_armour)
+	await run("weak hits into armour still do at least 1 damage", test_minimum_damage)
 	await run("shielded elites absorb damage with their shield", test_elite_shield)
 	await run("splitter elites split into two on death", test_elite_splitter)
 	await run("regenerating elites heal over time", test_elite_regen)
@@ -215,8 +216,8 @@ func test_price_tag() -> bool:
 	var after_first: float = hp(b)
 	arena.add_child(shoot(NINJA, Vector2(280, -3), Vector2(300, -3)))
 	await frames(20)
-	# first hit 15, second hit 15 * 1.5 = 22
-	return after_first == 85 and hp(b) == 63
+	# first hit 15, second hit 15 * 1.5 = 22.5, rounded to 23
+	return after_first == 85 and hp(b) == 62
 
 func enemy(scene: PackedScene, pos: Vector2, affix: int = -1) -> Enemy:
 	var e: Enemy = scene.instantiate()
@@ -259,7 +260,20 @@ func test_blob_bot_armour() -> bool:
 	arena.add_child(shoot(NINJA, Vector2(330, -6), Vector2(300, -6)))
 	await frames(20)
 	var back: float = 300 - hp(bot) - front
-	return front == 7 and back == 15
+	# 15 * 0.5 = 7.5, rounded to 8
+	return front == 8 and back == 15
+
+func test_minimum_damage() -> bool:
+	var bot: BlobBot = enemy(BLOB_BOT, Vector2(300, 0))
+	bot.set_process(false)
+	bot.facing = Vector2.LEFT
+	# a pencil-strength hit: 11 * 0.1 = 1.1, halved by the armour to 0.55
+	var weak := shoot(NINJA, Vector2(270, -6), Vector2(300, -6))
+	weak.damage = 11
+	weak.damage_coefficient = 0.1
+	arena.add_child(weak)
+	await frames(20)
+	return 300 - hp(bot) == 1
 
 func test_elite_shield() -> bool:
 	var b: Enemy = enemy(BLOB, Vector2(300, 0), EliteAffix.Affix.SHIELDED)

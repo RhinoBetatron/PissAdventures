@@ -6,6 +6,8 @@ class_name Pickup extends Node2D
 enum Kind {
 	EXPERIENCE,
 	COUPON,
+	## heals whoever picks it up
+	HEART,
 }
 
 const COLLECT_DISTANCE: float = 6.0
@@ -13,7 +15,10 @@ const ACCELERATION: float = 400.0
 const TEXTURE: Dictionary = {
 	Kind.EXPERIENCE: preload("res://Assets/Entities/Pickups/experience_gem.png"),
 	Kind.COUPON: preload("res://Assets/Entities/Pickups/coupon.png"),
+	Kind.HEART: preload("res://Assets/Entities/Pickups/heart.png"),
 }
+## share of max health a heart pickup restores
+const HEART_HEAL: float = 0.2
 
 var kind: Kind = Kind.EXPERIENCE
 var value: int = 1
@@ -43,15 +48,22 @@ func _physics_process(delta: float) -> void:
 	if player == null: return
 	var distance: float = global_position.distance_to(player.global_position)
 	if distance < COLLECT_DISTANCE:
-		collect()
+		collect(player)
 		return
 	if is_attracted or distance < player.stats.pickup_radius:
 		is_attracted = true
 		speed += ACCELERATION * delta
 		global_position = global_position.move_toward(player.global_position, speed * delta)
 
-func collect() -> void:
+## `player` is who picked it up; hearts heal them
+func collect(player: Player = null) -> void:
 	if is_queued_for_deletion(): return
-	if on_collect.is_valid():
+	if kind == Kind.HEART:
+		if player == null:
+			player = PlayerRegistry.get_nearest_player(global_position)
+		if player != null:
+			var health: HealthComponent = player.hitbox.health_component
+			health.heal(health.MAX_HEALTH * HEART_HEAL)
+	elif on_collect.is_valid():
 		on_collect.call(value)
 	queue_free()

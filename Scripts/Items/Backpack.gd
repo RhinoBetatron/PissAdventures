@@ -173,7 +173,10 @@ func preview_targets(item: InventoryItem, at: Vector2i) -> Array[InventoryItem]:
 	item.cell = at
 	if !was_inside:
 		items.append(item)
-	var result: Array[InventoryItem] = get_targets(item) if get_condition_factor(item) > 0.0 else []
+	# a typed empty array: a plain [] here fails at runtime for switched-off items
+	var result: Array[InventoryItem] = []
+	if get_condition_factor(item) > 0.0:
+		result = get_targets(item)
 	if !was_inside:
 		items.erase(item)
 	item.cell = old_cell

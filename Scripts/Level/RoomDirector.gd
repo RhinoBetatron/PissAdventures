@@ -19,6 +19,8 @@ const BOSS_SCENE: PackedScene = preload("res://Scenes/Entities/Enemies/boss.tscn
 @export var wave_gap: float = 0.8
 ## chance for a cleared combat room to also drop an item
 @export var combat_item_chance: float = 0.3
+## chance for a cleared room to drop a heart; elite rooms always do
+@export var heart_chance: float = 0.25
 
 var plan: FloorPlan
 var cleared: Dictionary = {}
@@ -28,6 +30,9 @@ var wave: Array[Enemy] = []
 var is_wave_pending: bool = false
 var barrier: DoorBarrier
 var boss: Boss
+var containment_timer: float = 0.0
+## how often enemies that slipped out of a locked room are put back
+const CONTAINMENT_INTERVAL: float = 0.5
 
 const GROUP: StringName = &"room_director"
 
@@ -66,8 +71,13 @@ func get_room_at(position: Vector2) -> FloorPlan.Room:
 	if plan == null: return null
 	return plan.get_room_at(SpawnPositions.world_to_tile(position))
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if plan == null: return
+	if active_room != null:
+		containment_timer -= delta
+		if containment_timer <= 0.0:
+			containment_timer = CONTAINMENT_INTERVAL
+			keep_enemies_inside()
 	if active_room == null:
 		check_for_entry()
 	elif !is_wave_pending and wave.all(func(e): return !is_instance_valid(e)):
@@ -86,6 +96,15 @@ func check_for_entry() -> void:
 		if room.is_fight() and !is_cleared(room) and room.rect.grow(-1).has_point(tile):
 			lock_room(room)
 			return
+
+## an enemy outside the locked room could never be reached, and the room
+## would stay locked forever; e.g. a splitter child spawned in a door's wall
+## and pushed out into the corridor. Put any such enemy back inside.
+func keep_enemies_inside() -> void:
+	for enemy in wave:
+		if !is_instance_valid(enemy) or !enemy.is_inside_tree(): continue
+		if !active_room.has_tile(SpawnPositions.world_to_tile(enemy.global_position)):
+			enemy.global_position = spawn_positions.get_random_position_in_room(active_room)
 
 func lock_room(room: FloorPlan.Room) -> void:
 	active_room = room
@@ -194,6 +213,10 @@ func drop_reward(room: FloorPlan.Room, at: Vector2) -> void:
 		var coupon := Pickup.create(Pickup.Kind.COUPON, 1, RunState.add_coupons)
 		parent.add_child.call_deferred(coupon)
 		coupon.position = at
+	if room.type == FloorPlan.RoomType.ELITE or randf() < heart_chance:
+		var heart := Pickup.create(Pickup.Kind.HEART, 1, Callable())
+		parent.add_child.call_deferred(heart)
+		heart.position = at + Vector2(-16, 0)
 	var gets_item: bool = room.type == FloorPlan.RoomType.ELITE or (room.type == FloorPlan.RoomType.COMBAT and randf() < combat_item_chance)
 	if gets_item:
 		var item := ItemPickup.create(Catalog.roll_found(room.type == FloorPlan.RoomType.ELITE))

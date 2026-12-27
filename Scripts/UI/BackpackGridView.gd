@@ -81,7 +81,8 @@ func _draw() -> void:
 	if held != null and cursor_in_grid:
 		targets = backpack.preview_targets(held, cursor)
 	elif focus != null and backpack.items.has(focus):
-		targets = backpack.get_targets(focus) if backpack.get_condition_factor(focus) > 0.0 else []
+		if backpack.get_condition_factor(focus) > 0.0:
+			targets = backpack.get_targets(focus)
 		sources = backpack.get_sources(focus)
 	for y in backpack.height:
 		for x in backpack.width:

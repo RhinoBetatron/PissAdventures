@@ -89,7 +89,7 @@ static func generate(_seed: int, _floor_number: int, is_boss_floor: bool = false
 	plan.seed = _seed
 	plan.floor_number = _floor_number
 	plan.rng.seed = _seed
-	plan.place_rooms(clampi(5 + _floor_number, 6, 12))
+	plan.place_rooms(get_room_count(_floor_number))
 	plan.add_loops()
 	plan.measure_depths()
 	plan.assign_types(is_boss_floor)
@@ -100,6 +100,10 @@ static func generate(_seed: int, _floor_number: int, is_boss_floor: bool = false
 		for tile in room.tiles:
 			plan.tiles[tile] = true
 	return plan
+
+## 6 rooms on floor 1, one more per floor up to 10, so late floors don't drag
+static func get_room_count(_floor_number: int) -> int:
+	return clampi(5 + _floor_number, 6, 10)
 
 #region Graph
 func place_rooms(count: int) -> void:

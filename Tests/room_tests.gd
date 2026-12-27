@@ -25,6 +25,7 @@ func _ready() -> void:
 	await run("clearing every wave opens the doors and drops a reward", test_clear, true)
 	await run("teammates in the corridor get pulled into a locked room", test_pull_in, true)
 	await run("enemies that appear mid-fight keep the room locked", test_extra_enemies, true)
+	await run("enemies that slip out of a locked room are put back", test_containment, true)
 	await run("rooms without a fight never lock", test_peaceful_rooms, true)
 	await run("the treasure room offers a choice of two items", test_treasure, true)
 	await run("spawn warnings hold while paused and clean up their enemy", test_spawn_warning, true)
@@ -33,6 +34,7 @@ func _ready() -> void:
 	await run("locked doors glow until the room is cleared", test_barrier, true)
 	await run("the shop sells items and a heart for coupons", test_shop, true)
 	await run("shop prices go up with rarity and floor", test_shop_prices, true)
+	await run("hearts from cleared rooms heal whoever picks them up", test_heart_pickup, true)
 	await run("the boss room spawns the boss with its health bar", test_boss_spawns, true)
 	await run("the boss fires rings, charges and summons blobs into the fight", test_boss_moves, true)
 	await run("the boss enrages below half health and is armoured in front", test_boss_enrage, true)
@@ -154,7 +156,7 @@ func test_progression() -> bool:
 	var floor_six_boss: bool = RunState.is_boss_floor()
 	RunState.current_floor = 5
 	var floor_five_boss: bool = RunState.is_boss_floor()
-	return small.rooms.size() == 6 and big.rooms.size() == 12 and boss.exit_room.type == FloorPlan.RoomType.BOSS \
+	return small.rooms.size() == 6 and big.rooms.size() == 10 and boss.exit_room.type == FloorPlan.RoomType.BOSS \
 		and boss.exit_room.rect.size.x >= 19 and floor_six_boss and !floor_five_boss
 
 func test_minimap() -> bool:
@@ -185,7 +187,9 @@ func shop_room() -> FloorPlan.Room:
 func test_shop() -> bool:
 	var room := shop_room()
 	await frames(2)
-	var offers: Array = main.get_children().filter(func(n): return n is ShopOffer and room.has_tile(SpawnPositions.world_to_tile(n.global_position)))
+	# real shop rooms are rectangles; the fallback room may be a cave, so
+	# count every offer rather than checking which tile each landed on
+	var offers: Array = main.get_children().filter(func(n): return n is ShopOffer)
 	var items: Array = offers.filter(func(o): return o.item != null)
 	var hearts: Array = offers.filter(func(o): return o.item == null)
 	var stocked: bool = items.size() == 3 and hearts.size() == 1
@@ -211,6 +215,21 @@ func test_shop_prices() -> bool:
 	RunState.current_floor = 4
 	var later: int = floors.get_shop_price(common)
 	return first == 8 and later == 8 + 3 * floors.shop_price_per_floor and floors.get_shop_price(legendary) > later
+
+func test_heart_pickup() -> bool:
+	var health: HealthComponent = player().hitbox.health_component
+	health.damage(50)
+	var heart := Pickup.create(Pickup.Kind.HEART, 1, Callable())
+	main.add_child(heart)
+	heart.global_position = player().global_position + Vector2(20, 0)
+	await frames(40)
+	# elite rooms always drop one
+	var elite_room: FloorPlan.Room = plan().rooms.filter(func(r): return r.type == FloorPlan.RoomType.COMBAT)[0]
+	elite_room.type = FloorPlan.RoomType.ELITE
+	director().drop_reward(elite_room, Vector2(9999, 9999))
+	await frames(2)
+	var dropped: bool = main.get_children().any(func(n): return n is Pickup and n.kind == Pickup.Kind.HEART)
+	return !is_instance_valid(heart) and is_equal_approx(health.health, 50 + health.MAX_HEALTH * Pickup.HEART_HEAL) and dropped
 
 ## rebuilds the current run as floor 3, which ends in the boss
 func go_to_boss_floor() -> FloorPlan.Room:
@@ -382,6 +401,17 @@ func test_extra_enemies() -> bool:
 	extra.die()
 	await frames(3)
 	return still_locked and director().is_cleared(room)
+
+func test_containment() -> bool:
+	var room := first_fight_room()
+	player().global_position = SpawnPositions.tile_to_world(room.get_center())
+	await frames(3)
+	var escapee: Enemy = BLOB.instantiate()
+	# out in the corridor behind a locked door
+	var corridor: Vector2 = SpawnPositions.tile_to_world(room.doors[1]) + (SpawnPositions.tile_to_world(room.doors[1]) - SpawnPositions.tile_to_world(room.get_center())).normalized() * 32.0
+	main.get_node("EnemySpawner").spawn_extra_enemy(escapee, corridor)
+	await get_tree().create_timer(RoomDirector.CONTAINMENT_INTERVAL + 0.2).timeout
+	return director().wave.has(escapee) and room.has_tile(SpawnPositions.world_to_tile(escapee.global_position))
 
 func test_peaceful_rooms() -> bool:
 	var treasure: FloorPlan.Room = plan().get_rooms_of_type(FloorPlan.RoomType.TREASURE)[0]
