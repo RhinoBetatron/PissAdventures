@@ -501,12 +501,15 @@ func test_vault_door() -> bool:
 	var door: VaultDoor = director().vault_doors[0]
 	var sealed: bool = room.doors.all(func(d): return is_blocked(d))
 	var refused: bool = !door.try_open(player()) and !door.is_open
+	# counted before and after: the stand-in room may be a cave, where an
+	# item can land on a wall tile, so don't count by tile
+	var items_before: int = main.get_children().filter(func(n): return n is ItemPickup).size()
 	RunState.add_key()
 	player().global_position = SpawnPositions.tile_to_world(room.doors[1]) + (SpawnPositions.tile_to_world(room.doors[1]) - SpawnPositions.tile_to_world(room.get_center())).normalized() * 16.0
 	await frames(3)
 	var opened: bool = !is_instance_valid(door) and RunState.keys == 0 and room.doors.all(func(d): return !is_blocked(d))
 	await frames(2)
-	var loot: int = main.get_children().filter(func(n): return n is ItemPickup and room.has_tile(SpawnPositions.world_to_tile(n.global_position))).size()
+	var loot: int = main.get_children().filter(func(n): return n is ItemPickup).size() - items_before
 	return sealed and refused and opened and loot == VaultDoor.ITEMS
 
 func test_key_sources() -> bool:
