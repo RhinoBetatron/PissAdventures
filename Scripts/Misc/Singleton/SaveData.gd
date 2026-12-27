@@ -52,6 +52,8 @@ var best_floor: int = 0
 var last_banked: int = 0
 ## runs won by beating the final boss
 var wins: int = 0
+## one-time tips this save has already shown
+var seen_hints: Array = []
 ## id of the character picked on the select screen
 var selected_character: StringName = &"clerk"
 
@@ -88,6 +90,14 @@ func buy_weapon(weapon_type: int) -> bool:
 
 func select_character(id: StringName) -> void:
 	selected_character = id
+	save()
+
+func has_seen_hint(id: StringName) -> bool:
+	return seen_hints.has(id)
+
+func mark_hint_seen(id: StringName) -> void:
+	if seen_hints.has(id): return
+	seen_hints.append(id)
 	save()
 
 func record_win() -> void:
@@ -156,6 +166,7 @@ func save() -> void:
 	config.set_value("meta", "best_floor", best_floor)
 	config.set_value("meta", "selected_character", selected_character)
 	config.set_value("meta", "wins", wins)
+	config.set_value("meta", "seen_hints", seen_hints)
 	config.save(save_path)
 
 func load_save() -> void:
@@ -169,6 +180,7 @@ func load_save() -> void:
 	best_floor = config.get_value("meta", "best_floor", 0)
 	selected_character = config.get_value("meta", "selected_character", &"clerk")
 	wins = config.get_value("meta", "wins", 0)
+	seen_hints = config.get_value("meta", "seen_hints", [])
 
 ## back to a fresh save (used by tests)
 func wipe() -> void:
@@ -181,5 +193,6 @@ func wipe() -> void:
 	last_banked = 0
 	selected_character = &"clerk"
 	wins = 0
+	seen_hints = []
 	save()
 #endregion

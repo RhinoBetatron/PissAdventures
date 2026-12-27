@@ -38,6 +38,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
 		if can_join(event.device):
 			join(event.device)
+			# the press that joins mustn't also pause the game
+			get_viewport().set_input_as_handled()
 
 func get_used_devices() -> Array:
 	return PlayerRegistry.players.filter(func(p): return is_instance_valid(p)).map(func(p): return p.controller.device)

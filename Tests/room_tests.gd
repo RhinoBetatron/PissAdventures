@@ -49,6 +49,8 @@ func _ready() -> void:
 	await run("dying in endless after a win only banks what's new", test_endless_banking, true)
 	await run("a store map shows the whole floor on the minimap", test_store_map, true)
 	await run("a security badge takes 25% off in the shop, even mid-floor", test_security_badge, true)
+	await run("escape pauses and resumes; start only pauses for players who joined", test_pause_menu, true)
+	await run("tips show once per save, the first time something happens", test_hints, true)
 	await run("the boss room spawns the boss with its health bar", test_boss_spawns, true)
 	await run("the boss fires rings, charges and summons blobs into the fight", test_boss_moves, true)
 	await run("the boss enrages below half health and is armoured in front", test_boss_enrage, true)
@@ -404,6 +406,56 @@ func test_security_badge() -> bool:
 	RunState.add_coupons(discounted)
 	var bought: bool = offer.try_buy(player()) and RunState.coupons == 0
 	return discounted == roundi(full_price * 0.75) and bought
+
+func press(keycode: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = keycode
+	event.pressed = true
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func test_pause_menu() -> bool:
+	var menu: PauseMenu = main.get_node("PauseMenu")
+	press(KEY_ESCAPE)
+	await render_frames(2)
+	var paused: bool = menu.is_open and get_tree().paused and menu.root.visible
+	press(KEY_ESCAPE)
+	await render_frames(2)
+	var resumed: bool = !menu.is_open and !get_tree().paused
+	# Start on a pad that hasn't joined joins, and that same press doesn't pause
+	var start := InputEventJoypadButton.new()
+	start.device = 3
+	start.button_index = JOY_BUTTON_START
+	start.pressed = true
+	Input.parse_input_event(start)
+	Input.flush_buffered_events()
+	await render_frames(2)
+	var not_for_strangers: bool = !menu.is_open and PlayerRegistry.players.size() == 2 and !get_tree().paused
+	# no pausing over the death screen (everyone, including the new joiner)
+	for p in PlayerRegistry.players:
+		p.alive = false
+	press(KEY_ESCAPE)
+	await render_frames(2)
+	var not_when_dead: bool = !menu.is_open
+	for p in PlayerRegistry.players:
+		p.alive = true
+	return paused and resumed and not_for_strangers and not_when_dead
+
+func test_hints() -> bool:
+	var hints: Hints = main.get_node("Hints")
+	await render_frames(2)
+	var controls: bool = SaveData.has_seen_hint(&"controls") and hints.label.text == Hints.TEXT[&"controls"]
+	var room := first_fight_room()
+	player().global_position = SpawnPositions.tile_to_world(room.get_center())
+	await frames(3)
+	var locked: bool = SaveData.has_seen_hint(&"locked") and hints.queue.has(&"locked")
+	# seen once means never again, even on a fresh run
+	var queued: int = hints.queue.size()
+	hints.show_once(&"locked")
+	var once: bool = hints.queue.size() == queued
+	player().receive_item(InventoryItem.create(Catalog.get_item(&"whetstone")))
+	await render_frames(2)
+	return controls and locked and once and SaveData.has_seen_hint(&"found")
 
 ## rebuilds the current run as floor 3, which ends in the boss
 func go_to_boss_floor(floor_number: int = 3) -> FloorPlan.Room:

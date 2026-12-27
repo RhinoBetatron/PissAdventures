@@ -1,8 +1,10 @@
-[gd_scene load_steps=30 format=3 uid="uid://bghlv31kslpqb"]
+[gd_scene load_steps=32 format=3 uid="uid://bghlv31kslpqb"]
 
 [ext_resource type="Script" path="res://Scripts/Menu/DeathMenu.gd" id="1_71d01"]
 [ext_resource type="Script" path="res://Scripts/Misc/FloorManager.gd" id="30_floor"]
 [ext_resource type="Script" path="res://Scripts/Level/RoomDirector.gd" id="36_rooms"]
+[ext_resource type="Script" path="res://Scripts/Menu/PauseMenu.gd" id="37_pause"]
+[ext_resource type="Script" path="res://Scripts/UI/Hints.gd" id="38_hints"]
 [ext_resource type="Script" path="res://Scripts/Misc/CoopCamera.gd" id="33_camera"]
 [ext_resource type="Script" path="res://Scripts/Misc/CoopManager.gd" id="34_coop"]
 [ext_resource type="PackedScene" path="res://Scenes/Entities/Enemies/froggy.tscn" id="31_froggy"]
@@ -353,6 +355,12 @@ script = ExtResource("30_floor")
 room_director = NodePath("../RoomDirector")
 level_generator = NodePath("../LevelGenerator")
 spawn_positions = NodePath("../SpawnPositions")
+
+[node name="PauseMenu" type="CanvasLayer" parent="."]
+script = ExtResource("37_pause")
+
+[node name="Hints" type="CanvasLayer" parent="."]
+script = ExtResource("38_hints")
 
 [node name="CoopManager" type="Node" parent="." node_paths=PackedStringArray("spawn_positions")]
 script = ExtResource("34_coop")
