@@ -8,6 +8,12 @@ class_name FloorManager extends Node
 @export var spawn_positions: SpawnPositions
 ## items on the treasure room's pedestals; you get to keep one
 @export var treasure_choices: int = 2
+@export_group("Shop")
+@export var shop_items: int = 3
+## coupon price of an item by rarity on floor 1, plus a bit more every floor
+@export var shop_prices: Dictionary = {ItemData.Rarity.COMMON: 8, ItemData.Rarity.RARE: 14, ItemData.Rarity.LEGENDARY: 24}
+@export var shop_price_per_floor: int = 2
+@export var heart_price: int = 6
 
 var portal: Portal
 
@@ -33,6 +39,8 @@ func open_portal() -> void:
 func _on_spawn_positions_is_ready() -> void:
 	for room in spawn_positions.plan.get_rooms_of_type(FloorPlan.RoomType.TREASURE):
 		stock_treasure(room)
+	for room in spawn_positions.plan.get_rooms_of_type(FloorPlan.RoomType.SHOP):
+		stock_shop(room)
 
 func stock_treasure(room: FloorPlan.Room) -> void:
 	var center: Vector2 = SpawnPositions.tile_to_world(room.get_center())
@@ -44,6 +52,21 @@ func stock_treasure(room: FloorPlan.Room) -> void:
 		pickup.choices = group
 		pickup.position = center + Vector2((i - (group.size() - 1) / 2.0) * 32.0, 0)
 		get_parent().add_child.call_deferred(pickup)
+
+## a row of items for coupons and a heart to heal with
+func stock_shop(room: FloorPlan.Room) -> void:
+	var center: Vector2 = SpawnPositions.tile_to_world(room.get_center())
+	var offers: Array[ShopOffer] = []
+	for i in shop_items:
+		var item: InventoryItem = Catalog.roll_found()
+		offers.append(ShopOffer.create_item(item, get_shop_price(item)))
+	offers.append(ShopOffer.create_heart(heart_price + RunState.current_floor))
+	for i in offers.size():
+		offers[i].position = center + Vector2((i - (offers.size() - 1) / 2.0) * 28.0, 0)
+		get_parent().add_child.call_deferred(offers[i])
+
+func get_shop_price(item: InventoryItem) -> int:
+	return shop_prices[item.rarity] + shop_price_per_floor * (RunState.current_floor - 1)
 
 func next_floor() -> void:
 	collect_leftover_pickups()
@@ -67,7 +90,7 @@ func collect_leftover_pickups() -> void:
 func clear_floor() -> void:
 	for node in get_parent().get_children():
 		if node is Enemy or node is EnemyPlaceholder or node is Attack or node is WeaponPickup \
-				or node is Pickup or node is ItemPickup or node is Portal or node is SplashDamage:
+				or node is Pickup or node is ItemPickup or node is ShopOffer or node is Portal or node is SplashDamage:
 			node.queue_free()
 	portal = null
 	EnemyStore.reset()

@@ -31,6 +31,8 @@ func _ready() -> void:
 	await run("taking the portal builds a fresh floor and resets the rooms", test_next_floor, true)
 	await run("the minimap reveals visited rooms and their neighbours", test_minimap, true)
 	await run("locked doors glow until the room is cleared", test_barrier, true)
+	await run("the shop sells items and a heart for coupons", test_shop, true)
+	await run("shop prices go up with rarity and floor", test_shop_prices, true)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -167,6 +169,44 @@ func test_minimap() -> bool:
 	await frames(3)
 	var reset: bool = minimap.plan == plan() and minimap.visited.size() == 1
 	return minimap.director != null and starts_known and far_hidden and visited and reset
+
+## a floor that's sure to have a shop
+func shop_room() -> FloorPlan.Room:
+	var shops: Array = plan().get_rooms_of_type(FloorPlan.RoomType.SHOP)
+	if !shops.is_empty(): return shops[0]
+	var room: FloorPlan.Room = plan().rooms.filter(func(r): return r.type == FloorPlan.RoomType.COMBAT)[0]
+	main.get_node("FloorManager").stock_shop(room)
+	return room
+
+func test_shop() -> bool:
+	var room := shop_room()
+	await frames(2)
+	var offers: Array = main.get_children().filter(func(n): return n is ShopOffer and room.has_tile(SpawnPositions.world_to_tile(n.global_position)))
+	var items: Array = offers.filter(func(o): return o.item != null)
+	var hearts: Array = offers.filter(func(o): return o.item == null)
+	var stocked: bool = items.size() == 3 and hearts.size() == 1
+	var p := player()
+	# broke: nothing happens
+	var refused: bool = !items[0].try_buy(p) and p.stash.is_empty() and is_instance_valid(items[0])
+	RunState.add_coupons(100)
+	var price: int = items[0].price
+	var bought: bool = items[0].try_buy(p) and p.stash.size() == 1 and RunState.coupons == 100 - price
+	# hearts only sell when you're hurt
+	var heart: ShopOffer = hearts[0]
+	var full: bool = !heart.try_buy(p)
+	var health: HealthComponent = p.hitbox.health_component
+	health.damage(60)
+	var healed: bool = heart.try_buy(p) and is_equal_approx(health.health, health.MAX_HEALTH - 60 + health.MAX_HEALTH * heart.heal_ratio)
+	return stocked and refused and bought and full and healed
+
+func test_shop_prices() -> bool:
+	var floors: FloorManager = main.get_node("FloorManager")
+	var common := InventoryItem.create(Catalog.get_item(&"whetstone"))
+	var legendary := InventoryItem.create(Catalog.get_item(&"whetstone"), ItemData.Rarity.LEGENDARY)
+	var first: int = floors.get_shop_price(common)
+	RunState.current_floor = 4
+	var later: int = floors.get_shop_price(common)
+	return first == 8 and later == 8 + 3 * floors.shop_price_per_floor and floors.get_shop_price(legendary) > later
 
 func test_barrier() -> bool:
 	var room := first_fight_room()
