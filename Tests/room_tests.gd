@@ -28,6 +28,7 @@ func _ready() -> void:
 	await run("teammates in the corridor get pulled into a locked room", test_pull_in, true)
 	await run("enemies that appear mid-fight keep the room locked", test_extra_enemies, true)
 	await run("enemies that slip out of a locked room are put back", test_containment, true)
+	await run("no shooting enemies on the first floor", test_no_ranged_on_floor_one, true)
 	await run("rooms without a fight never lock", test_peaceful_rooms, true)
 	await run("the treasure room offers a choice of two items", test_treasure, true)
 	await run("spawn warnings hold while paused and clean up their enemy", test_spawn_warning, true)
@@ -501,12 +502,15 @@ func test_vault_door() -> bool:
 	var door: VaultDoor = director().vault_doors[0]
 	var sealed: bool = room.doors.all(func(d): return is_blocked(d))
 	var refused: bool = !door.try_open(player()) and !door.is_open
+	# counted before and after: the stand-in room may be a cave, where an
+	# item can land on a wall tile, so don't count by tile
+	var items_before: int = main.get_children().filter(func(n): return n is ItemPickup).size()
 	RunState.add_key()
 	player().global_position = SpawnPositions.tile_to_world(room.doors[1]) + (SpawnPositions.tile_to_world(room.doors[1]) - SpawnPositions.tile_to_world(room.get_center())).normalized() * 16.0
 	await frames(3)
 	var opened: bool = !is_instance_valid(door) and RunState.keys == 0 and room.doors.all(func(d): return !is_blocked(d))
 	await frames(2)
-	var loot: int = main.get_children().filter(func(n): return n is ItemPickup and room.has_tile(SpawnPositions.world_to_tile(n.global_position))).size()
+	var loot: int = main.get_children().filter(func(n): return n is ItemPickup).size() - items_before
 	return sealed and refused and opened and loot == VaultDoor.ITEMS
 
 func test_key_sources() -> bool:
@@ -779,6 +783,21 @@ func test_containment() -> bool:
 	main.get_node("EnemySpawner").spawn_extra_enemy(escapee, corridor)
 	await get_tree().create_timer(RoomDirector.CONTAINMENT_INTERVAL + 0.2).timeout
 	return director().wave.has(escapee) and room.has_tile(SpawnPositions.world_to_tile(escapee.global_position))
+
+func test_no_ranged_on_floor_one() -> bool:
+	var spawner: EnemySpawner = main.get_node("EnemySpawner")
+	var first_floor: Array = []
+	for i in 60:
+		var enemy: Enemy = spawner.pick_enemy()
+		first_floor.append(enemy.attack_scene != null)
+		enemy.free()
+	RunState.current_floor = 2
+	var later: Array = []
+	for i in 60:
+		var enemy: Enemy = spawner.pick_enemy()
+		later.append(enemy.attack_scene != null)
+		enemy.free()
+	return !first_floor.has(true) and later.has(true)
 
 func test_peaceful_rooms() -> bool:
 	var treasure: FloorPlan.Room = plan().get_rooms_of_type(FloorPlan.RoomType.TREASURE)[0]

@@ -16,6 +16,9 @@ class_name EnemySpawner extends Node2D
 ## enemies in a locked room notice players this far away, so none of them
 ## wander around behind a pillar while the room waits to be cleared
 @export var room_aggro_range: float = 400.0
+## enemies that shoot (have an attack_scene) only show up from this floor,
+## so the first floor teaches the room loop against melee enemies
+@export var ranged_from_floor: int = 2
 
 signal enemy_spawned(enemy: Enemy)
 
@@ -31,7 +34,7 @@ func spawn_room_wave(room: FloorPlan.Room, budget: int, elites: int = 0) -> Arra
 	var score: int = 0
 	var avoid: Array = PlayerRegistry.get_living_players().map(func(p: Player): return p.global_position)
 	while score < budget * SaveData.get_debt_wave_multiplier() or wave.size() < elites:
-		var enemy: Enemy = enemies.pick_random().instantiate() as Enemy
+		var enemy: Enemy = pick_enemy()
 		scale_enemy_for_floor(enemy)
 		make_aggressive(enemy)
 		if wave.size() < elites or randf() < get_elite_chance():
@@ -53,6 +56,16 @@ func make_aggressive(enemy: Enemy) -> void:
 					state.follow_activation_distance = maxf(state.follow_activation_distance, room_aggro_range)
 				elif state is FollowState:
 					state.deactivation_distance = maxf(state.deactivation_distance, room_aggro_range)
+
+## a random enemy from the pool that's allowed on this floor
+func pick_enemy() -> Enemy:
+	var enemy: Enemy = enemies.pick_random().instantiate() as Enemy
+	var attempts: int = 0
+	while enemy.attack_scene != null and RunState.current_floor < ranged_from_floor and attempts < 20:
+		enemy.free()
+		enemy = enemies.pick_random().instantiate() as Enemy
+		attempts += 1
+	return enemy
 
 func spawn_with_warning(enemy: Enemy, at: Vector2) -> void:
 	var placeholder: EnemyPlaceholder = enemy_placeholder.instantiate() as EnemyPlaceholder
