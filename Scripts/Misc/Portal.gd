@@ -4,8 +4,12 @@ class_name Portal extends Node2D
 
 const TEXTURE: Texture2D = preload("res://Assets/Entities/Portal.png")
 const ENTER_DISTANCE: float = 8.0
+## seconds after opening before it takes anyone, so a player standing on the
+## spot isn't whisked away before grabbing the room's reward
+const ARM_TIME: float = 1.0
 
 var is_used: bool = false
+var arm_timer: float = ARM_TIME
 
 signal entered
 
@@ -21,8 +25,10 @@ func _ready() -> void:
 	pulse.tween_property(sprite, "modulate:a", 0.6, 0.5)
 	pulse.tween_property(sprite, "modulate:a", 1.0, 0.5)
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if is_used: return
+	arm_timer -= delta
+	if arm_timer > 0.0: return
 	for player in PlayerRegistry.get_living_players():
 		if global_position.distance_to(player.global_position) < ENTER_DISTANCE:
 			is_used = true

@@ -70,6 +70,10 @@ func roll_found(is_elite: bool = false) -> InventoryItem:
 	var rarity: ItemData.Rarity = roll_rarity(elite_rare_chance, elite_legendary_chance) if is_elite else roll_rarity()
 	return InventoryItem.create(found_pool.pick_random(), rarity)
 
+## a found item of a fixed rarity, e.g. a boss's legendary drop
+func roll_found_of_rarity(rarity: ItemData.Rarity) -> InventoryItem:
+	return InventoryItem.create(found_pool.pick_random(), rarity)
+
 func roll_rarity(rare: float = rare_chance, legendary: float = legendary_chance) -> ItemData.Rarity:
 	var roll: float = randf()
 	if roll < legendary:

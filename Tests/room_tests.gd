@@ -33,6 +33,10 @@ func _ready() -> void:
 	await run("locked doors glow until the room is cleared", test_barrier, true)
 	await run("the shop sells items and a heart for coupons", test_shop, true)
 	await run("shop prices go up with rarity and floor", test_shop_prices, true)
+	await run("the boss room spawns the boss with its health bar", test_boss_spawns, true)
+	await run("the boss fires rings, charges and summons blobs into the fight", test_boss_moves, true)
+	await run("the boss enrages below half health and is armoured in front", test_boss_enrage, true)
+	await run("beating the boss opens the portal and drops a legendary", test_boss_clear, true)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -207,6 +211,86 @@ func test_shop_prices() -> bool:
 	RunState.current_floor = 4
 	var later: int = floors.get_shop_price(common)
 	return first == 8 and later == 8 + 3 * floors.shop_price_per_floor and floors.get_shop_price(legendary) > later
+
+## rebuilds the current run as floor 3, which ends in the boss
+func go_to_boss_floor() -> FloorPlan.Room:
+	RunState.current_floor = 3
+	main.get_node("LevelGenerator").generate_level()
+	await frames(3)
+	return plan().exit_room
+
+func enter_boss_room() -> Boss:
+	var room: FloorPlan.Room = await go_to_boss_floor()
+	player().global_position = SpawnPositions.tile_to_world(room.get_center())
+	await get_tree().create_timer(director().wave_gap + 0.3).timeout
+	return director().boss
+
+func test_boss_spawns() -> bool:
+	var boss: Boss = await enter_boss_room()
+	var room: FloorPlan.Room = plan().exit_room
+	var is_boss_room: bool = room.type == FloorPlan.RoomType.BOSS
+	var spawned: bool = is_instance_valid(boss) and director().wave.has(boss) and room.has_tile(SpawnPositions.world_to_tile(boss.global_position))
+	var bar: Array = main.get_children().filter(func(n): return n is BossBar)
+	var scaled: bool = boss.health.MAX_HEALTH == roundi(900 * RunState.get_enemy_health_multiplier())
+	return is_boss_room and spawned and bar.size() == 1 and scaled and director().active_room == room
+
+func test_boss_moves() -> bool:
+	var boss: Boss = await enter_boss_room()
+	boss.set_physics_process(false)
+	var before: int = main.get_children().filter(func(n): return n is Attack and !n.is_player_attack).size()
+	boss.fire_ring(0.0)
+	var bullets: int = main.get_children().filter(func(n): return n is Attack and !n.is_player_attack).size() - before
+	var wave_before: int = director().wave.size()
+	await boss.summon()
+	await frames(2)
+	var summoned: bool = director().wave.size() == wave_before + boss.summon_count
+	boss.charge()
+	await get_tree().create_timer(boss.telegraph_time + 0.1).timeout
+	var charging: bool = boss.is_charging
+	await get_tree().create_timer(boss.charge_time + 0.1).timeout
+	return bullets == boss.ring_bullets and summoned and charging and !boss.is_charging
+
+func test_boss_enrage() -> bool:
+	var boss: Boss = await enter_boss_room()
+	var bullets: int = boss.ring_bullets
+	boss.health.damage(boss.health.MAX_HEALTH * 0.55)
+	await frames(2)
+	var enraged: bool = boss.is_enraged and boss.ring_bullets == bullets + 4 and boss.speed_factor > 1.0
+	# a shot flying into its face is halved, one into its back isn't
+	boss.set_process(false)
+	boss.facing = Vector2.RIGHT
+	var front_shot: RangedAttack = load("res://Scenes/Attacks/ninja_star_attack.tscn").instantiate()
+	front_shot.rotation = PI
+	front_shot.position = boss.global_position + Vector2(200, -400)
+	main.add_child(front_shot)
+	var front: float = boss.modify_incoming_damage(10.0, front_shot)
+	var back_shot: RangedAttack = load("res://Scenes/Attacks/ninja_star_attack.tscn").instantiate()
+	back_shot.position = boss.global_position + Vector2(-200, -400)
+	main.add_child(back_shot)
+	var back: float = boss.modify_incoming_damage(10.0, back_shot)
+	front_shot.queue_free()
+	back_shot.queue_free()
+	return enraged and is_equal_approx(front, 5.0) and is_equal_approx(back, 10.0)
+
+func test_boss_clear() -> bool:
+	var boss: Boss = await enter_boss_room()
+	var floors: FloorManager = main.get_node("FloorManager")
+	# the boss's XP would level you up and pause the game mid-test
+	main.get_node("ExperienceHook").exp_modifier = 0.0
+	await boss.summon()
+	await frames(2)
+	for enemy in living_wave():
+		enemy.die()
+	await frames(4)
+	var legendary: Array = main.get_children().filter(func(n): return n is ItemPickup and n.item.rarity == ItemData.Rarity.LEGENDARY)
+	var cleared: bool = director().is_cleared(plan().exit_room) and is_instance_valid(floors.portal)
+	# standing right where the portal opens doesn't whisk you away at once
+	player().global_position = floors.portal.global_position if is_instance_valid(floors.portal) else player().global_position
+	await frames(10)
+	var still_here: bool = RunState.current_floor == 3
+	var bar_gone: bool = !main.get_children().any(func(n): return n is BossBar and !n.is_queued_for_deletion())
+	await get_tree().create_timer(Portal.ARM_TIME + 0.2).timeout
+	return cleared and legendary.size() >= 1 and bar_gone and still_here and RunState.current_floor == 4
 
 func test_barrier() -> bool:
 	var room := first_fight_room()

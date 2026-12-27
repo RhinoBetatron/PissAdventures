@@ -314,7 +314,8 @@ func test_portal_opens() -> bool:
 	var still_closed: bool = !opened[0]
 	director.clear_room(plan.exit_room)
 	var at_exit: bool = is_instance_valid(floors.portal) \
-		and floors.portal.global_position == SpawnPositions.tile_to_world(plan.exit_room.get_center())
+		and floors.portal.global_position == floors.get_portal_position(plan.exit_room) \
+		and plan.exit_room.has_tile(SpawnPositions.world_to_tile(floors.portal.global_position))
 	return still_closed and opened[0] and at_exit
 
 func test_next_floor() -> bool:
@@ -330,7 +331,8 @@ func test_next_floor() -> bool:
 	floors.open_portal()
 	await frames(2)
 	floors.portal.global_position = p.global_position
-	await frames(5)
+	await get_tree().create_timer(Portal.ARM_TIME + 0.2).timeout
+	await frames(3)
 	var tile: Vector2i = Vector2i((p.global_position / 16.0).floor())
 	var new_floor: bool = RunState.current_floor == 2 and generator.map != old_map
 	var player_on_floor: bool = generator.map_lookup.has(tile) and generator.plan.start_room.has_tile(tile)

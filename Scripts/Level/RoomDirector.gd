@@ -2,7 +2,9 @@ class_name RoomDirector extends Node
 
 ## Runs the rooms of a floor. Walking into a fight room locks its doors and
 ## starts its waves; clearing them opens the doors and drops a reward.
-## Clearing the exit room is what opens the portal to the next floor.
+## Clearing the exit room (or beating the boss) opens the portal.
+
+const BOSS_SCENE: PackedScene = preload("res://Scenes/Entities/Enemies/boss.tscn")
 
 @export var level_generator: LevelGenerator
 @export var spawn_positions: SpawnPositions
@@ -25,6 +27,7 @@ var waves_left: int = 0
 var wave: Array[Enemy] = []
 var is_wave_pending: bool = false
 var barrier: DoorBarrier
+var boss: Boss
 
 const GROUP: StringName = &"room_director"
 
@@ -101,9 +104,11 @@ func lock_room(room: FloorPlan.Room) -> void:
 
 func get_wave_count(room: FloorPlan.Room) -> int:
 	match room.type:
+		FloorPlan.RoomType.BOSS:
+			return 1
 		FloorPlan.RoomType.ELITE:
 			return 2
-		FloorPlan.RoomType.EXIT, FloorPlan.RoomType.BOSS:
+		FloorPlan.RoomType.EXIT:
 			return 3
 	@warning_ignore("integer_division")
 	return mini(2 + (RunState.current_floor - 1) / 3, 4)
@@ -131,10 +136,31 @@ func start_next_wave() -> void:
 	var index: int = get_wave_count(room) - waves_left
 	# anything still alive (summons, splitter children) stays part of the fight
 	var survivors: Array[Enemy] = wave.filter(func(e): return is_instance_valid(e))
-	survivors.append_array(enemy_spawner.spawn_room_wave(room, get_wave_budget(room, index), get_wave_elites(room)))
+	if room.type == FloorPlan.RoomType.BOSS:
+		survivors.append(spawn_boss(room))
+	else:
+		survivors.append_array(enemy_spawner.spawn_room_wave(room, get_wave_budget(room, index), get_wave_elites(room)))
 	wave = survivors
 	waves_left -= 1
 	is_wave_pending = false
+
+func spawn_boss(room: FloorPlan.Room) -> Boss:
+	boss = BOSS_SCENE.instantiate()
+	boss.spawner = enemy_spawner
+	boss.spawn_positions = spawn_positions
+	boss.room = room
+	enemy_spawner.scale_enemy_for_floor(boss)
+	var center: Vector2 = SpawnPositions.tile_to_world(room.get_center())
+	# appear on the far side of the room from the players
+	var players: Array = PlayerRegistry.get_living_players()
+	var away: Vector2 = Vector2.ZERO
+	if !players.is_empty():
+		away = (center - players[0].global_position).normalized() * room.rect.size.x * SpawnPositions.TILE_SIZE * 0.25
+	enemy_spawner.spawn_extra_enemy(boss, center + away)
+	get_parent().add_child(BossBar.create(boss))
+	DamageNumbers.display_text(boss.boss_name, boss.global_position + Vector2(0, -40), Color("#fbb954"))
+	GameFeel.shake(0.6)
+	return boss
 
 func clear_room(room: FloorPlan.Room) -> void:
 	cleared[room.id] = true
@@ -156,7 +182,14 @@ func drop_reward(room: FloorPlan.Room, at: Vector2) -> void:
 	var coupons: int = 2 + RunState.current_floor
 	if room.type == FloorPlan.RoomType.ELITE:
 		coupons *= 2
+	elif room.type == FloorPlan.RoomType.BOSS:
+		coupons = 10 + 2 * RunState.current_floor
 	var parent: Node = get_parent()
+	if room.type == FloorPlan.RoomType.BOSS:
+		var legendary := ItemPickup.create(Catalog.roll_found_of_rarity(ItemData.Rarity.LEGENDARY))
+		parent.add_child.call_deferred(legendary)
+		legendary.position = at + Vector2(0, 20)
+		DamageNumbers.display_text("ACT %d CLEAR" % (RunState.get_act() + 1), at + Vector2(0, -36), Color("#fbb954"))
 	for i in coupons:
 		var coupon := Pickup.create(Pickup.Kind.COUPON, 1, RunState.add_coupons)
 		parent.add_child.call_deferred(coupon)

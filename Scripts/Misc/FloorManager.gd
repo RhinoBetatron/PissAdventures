@@ -31,9 +31,14 @@ func open_portal() -> void:
 	portal = Portal.new()
 	portal.entered.connect(next_floor, CONNECT_DEFERRED)
 	get_parent().add_child(portal)
-	portal.global_position = SpawnPositions.tile_to_world(spawn_positions.plan.exit_room.get_center())
+	portal.global_position = get_portal_position(spawn_positions.plan.exit_room)
 	DamageNumbers.display_text("PORTAL OPEN", portal.global_position + Vector2(0, -14), Color("#c9f"))
 	portal_opened.emit(portal)
+
+## two tiles above the middle, out of the way of the reward pile
+func get_portal_position(room: FloorPlan.Room) -> Vector2:
+	var spot: Vector2i = room.get_center() + Vector2i(0, -2)
+	return SpawnPositions.tile_to_world(spot if room.has_tile(spot) else room.get_center())
 
 ## a fresh floor is ready: put the treasure on its pedestals
 func _on_spawn_positions_is_ready() -> void:
