@@ -31,7 +31,7 @@ func level_up() -> void:
 	lvl_up_exp += get_lvl_up_exp_increment(lvl)
 
 func gain_exp(amount: int) -> void:
-	real_exp += int(amount * exp_modifier)
+	real_exp += int(amount * exp_modifier * FloorEvent.xp_multiplier(RunState.floor_event))
 
 func check_for_level_up() -> void:
 	if experience >= lvl_up_exp:

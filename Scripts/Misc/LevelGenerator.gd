@@ -73,6 +73,7 @@ func generate_level() -> void:
 		plan = FloorPlan.generate(randi(), editor_floor)
 	else:
 		plan = FloorPlan.generate(RunState.get_floor_seed(), RunState.current_floor, RunState.is_boss_floor())
+		RunState.floor_event = FloorEvent.pick(RunState.get_floor_seed(), RunState.current_floor, RunState.is_boss_floor())
 	map_lookup = plan.tiles.duplicate()
 	map.assign(map_lookup.keys())
 	populate_tilemap()

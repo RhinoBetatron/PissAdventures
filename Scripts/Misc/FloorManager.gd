@@ -16,6 +16,7 @@ class_name FloorManager extends Node
 @export var heart_price: int = 6
 
 var portal: Portal
+var power_cut: PowerCut
 
 signal portal_opened(portal: Portal)
 signal floor_started(current_floor: int)
@@ -40,8 +41,10 @@ func get_portal_position(room: FloorPlan.Room) -> Vector2:
 	var spot: Vector2i = room.get_center() + Vector2i(0, -2)
 	return SpawnPositions.tile_to_world(spot if room.has_tile(spot) else room.get_center())
 
-## a fresh floor is ready: put the treasure on its pedestals
+## a fresh floor is ready: announce it, set up its event, stock its rooms
 func _on_spawn_positions_is_ready() -> void:
+	announce_floor()
+	set_power_cut(RunState.floor_event == FloorEvent.Type.POWER_CUT)
 	for room in spawn_positions.plan.get_rooms_of_type(FloorPlan.RoomType.TREASURE):
 		stock_treasure(room)
 	for room in spawn_positions.plan.get_rooms_of_type(FloorPlan.RoomType.SHOP):
@@ -65,13 +68,38 @@ func stock_shop(room: FloorPlan.Room) -> void:
 	for i in shop_items:
 		var item: InventoryItem = Catalog.roll_found()
 		offers.append(ShopOffer.create_item(item, get_shop_price(item)))
-	offers.append(ShopOffer.create_heart(heart_price + RunState.current_floor))
+	offers.append(ShopOffer.create_heart(get_heart_price()))
 	for i in offers.size():
 		offers[i].position = center + Vector2((i - (offers.size() - 1) / 2.0) * 28.0, 0)
 		get_parent().add_child.call_deferred(offers[i])
 
 func get_shop_price(item: InventoryItem) -> int:
-	return shop_prices[item.rarity] + shop_price_per_floor * (RunState.current_floor - 1)
+	return apply_sale(shop_prices[item.rarity] + shop_price_per_floor * (RunState.current_floor - 1))
+
+func get_heart_price() -> int:
+	return apply_sale(heart_price + RunState.current_floor)
+
+func apply_sale(price: int) -> int:
+	return maxi(roundi(price * FloorEvent.shop_price_multiplier(RunState.floor_event)), 1)
+
+func announce_floor() -> void:
+	var subtitle: String = "ACT %d" % (RunState.get_act() + 1)
+	var color: Color = Color.WHITE
+	if RunState.is_boss_floor():
+		subtitle = "THE REGIONAL MANAGER AWAITS"
+		color = Color("#f66")
+	elif RunState.floor_event != FloorEvent.Type.NONE:
+		subtitle = "%s - %s" % [FloorEvent.NAME[RunState.floor_event], FloorEvent.DESCRIPTION[RunState.floor_event]]
+		color = Color("#9be35a")
+	get_parent().add_child.call_deferred(FloorBanner.create("FLOOR %d" % RunState.current_floor, subtitle, color))
+
+func set_power_cut(enabled: bool) -> void:
+	if enabled and !is_instance_valid(power_cut):
+		power_cut = PowerCut.new()
+		get_parent().add_child.call_deferred(power_cut)
+	elif !enabled and is_instance_valid(power_cut):
+		power_cut.queue_free()
+		power_cut = null
 
 func next_floor() -> void:
 	collect_leftover_pickups()

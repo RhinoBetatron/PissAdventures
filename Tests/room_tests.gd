@@ -35,6 +35,10 @@ func _ready() -> void:
 	await run("the shop sells items and a heart for coupons", test_shop, true)
 	await run("shop prices go up with rarity and floor", test_shop_prices, true)
 	await run("hearts from cleared rooms heal whoever picks them up", test_heart_pickup, true)
+	await run("floor events: none early or on boss floors, every kind turns up", test_event_pick)
+	await run("floor events change waves, coupons, prices, XP and enemy health", test_event_effects, true)
+	await run("a power cut darkens the floor and lights the players", test_power_cut, true)
+	await run("every floor opens with a banner", test_floor_banner, true)
 	await run("the boss room spawns the boss with its health bar", test_boss_spawns, true)
 	await run("the boss fires rings, charges and summons blobs into the fight", test_boss_moves, true)
 	await run("the boss enrages below half health and is armoured in front", test_boss_enrage, true)
@@ -61,6 +65,10 @@ func run(name: String, test: Callable, needs_main: bool = false) -> void:
 func frames(n: int) -> void:
 	for i in n:
 		await get_tree().physics_frame
+
+func render_frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
 
 func each_plan(check: Callable) -> bool:
 	for i in SEEDS:
@@ -230,6 +238,58 @@ func test_heart_pickup() -> bool:
 	await frames(2)
 	var dropped: bool = main.get_children().any(func(n): return n is Pickup and n.kind == Pickup.Kind.HEART)
 	return !is_instance_valid(heart) and is_equal_approx(health.health, 50 + health.MAX_HEALTH * Pickup.HEART_HEAL) and dropped
+
+func test_event_pick() -> bool:
+	var E := FloorEvent.Type
+	var seen: Dictionary = {}
+	var none_count: int = 0
+	for i in 400:
+		var type: FloorEvent.Type = FloorEvent.pick(i * 31337, 2 + i % 5, false)
+		seen[type] = true
+		if type == E.NONE: none_count += 1
+	var quiet: bool = FloorEvent.pick(5, 1, false) == E.NONE and FloorEvent.pick(5, 3, true) == E.NONE
+	var same: bool = FloorEvent.pick(777, 4, false) == FloorEvent.pick(777, 4, false)
+	return quiet and same and seen.size() == E.size() and none_count > 120 and none_count < 280
+
+func test_event_effects() -> bool:
+	var floors: FloorManager = main.get_node("FloorManager")
+	var hook: ExperienceHook = main.get_node("ExperienceHook")
+	var room := first_fight_room()
+	var item := InventoryItem.create(Catalog.get_item(&"whetstone"))
+	RunState.floor_event = FloorEvent.Type.NONE
+	var budget: int = director().get_wave_budget(room, 0)
+	var price: int = floors.get_shop_price(item)
+	var health: float = RunState.get_enemy_health_multiplier()
+	RunState.floor_event = FloorEvent.Type.RUSH_HOUR
+	var rush: bool = director().get_wave_budget(room, 0) == roundi(budget * 1.4)
+	RunState.floor_event = FloorEvent.Type.CLEARANCE
+	var sale: bool = floors.get_shop_price(item) == roundi(price * 0.5)
+	RunState.floor_event = FloorEvent.Type.OVERTIME
+	var before: int = hook.real_exp
+	hook.gain_exp(100)
+	var overtime: bool = hook.real_exp - before == 150 and is_equal_approx(RunState.get_enemy_health_multiplier(), health * 1.25)
+	RunState.floor_event = FloorEvent.Type.NONE
+	return rush and sale and overtime
+
+func test_power_cut() -> bool:
+	var floors: FloorManager = main.get_node("FloorManager")
+	floors.set_power_cut(true)
+	# lights are added in _process and removed with queue_free, both on
+	# rendered frames, which physics frames can outpace
+	await render_frames(3)
+	var dark: bool = is_instance_valid(floors.power_cut) and floors.power_cut.darkness.color == PowerCut.DARKNESS
+	var lit: bool = player().get_children().any(func(n): return n is PointLight2D)
+	floors.set_power_cut(false)
+	await render_frames(3)
+	var restored: bool = floors.power_cut == null and !player().get_children().any(func(n): return n is PointLight2D and !n.is_queued_for_deletion())
+	return dark and lit and restored
+
+func test_floor_banner() -> bool:
+	var first: bool = main.get_children().any(func(n): return n is FloorBanner)
+	main.get_node("FloorManager").next_floor()
+	await frames(3)
+	var banners: Array = main.get_children().filter(func(n): return n is FloorBanner and n.title == "FLOOR 2")
+	return first and banners.size() == 1
 
 ## rebuilds the current run as floor 3, which ends in the boss
 func go_to_boss_floor() -> FloorPlan.Room:

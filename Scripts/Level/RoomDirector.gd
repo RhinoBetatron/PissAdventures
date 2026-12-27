@@ -136,7 +136,7 @@ func get_wave_budget(room: FloorPlan.Room, wave_index: int) -> int:
 	var budget: int = base_budget + budget_per_floor * (RunState.current_floor - 1) + budget_per_wave * wave_index
 	if room.type in [FloorPlan.RoomType.EXIT, FloorPlan.RoomType.BOSS]:
 		budget = roundi(budget * 1.3)
-	return budget
+	return roundi(budget * FloorEvent.wave_multiplier(RunState.floor_event))
 
 ## elite rooms always have one, the exit room's last wave is led by one
 func get_wave_elites(room: FloorPlan.Room) -> int:
@@ -203,6 +203,7 @@ func drop_reward(room: FloorPlan.Room, at: Vector2) -> void:
 		coupons *= 2
 	elif room.type == FloorPlan.RoomType.BOSS:
 		coupons = 10 + 2 * RunState.current_floor
+	coupons = roundi(coupons * FloorEvent.coupon_multiplier(RunState.floor_event))
 	var parent: Node = get_parent()
 	if room.type == FloorPlan.RoomType.BOSS:
 		var legendary := ItemPickup.create(Catalog.roll_found_of_rarity(ItemData.Rarity.LEGENDARY))
@@ -217,9 +218,12 @@ func drop_reward(room: FloorPlan.Room, at: Vector2) -> void:
 		var heart := Pickup.create(Pickup.Kind.HEART, 1, Callable())
 		parent.add_child.call_deferred(heart)
 		heart.position = at + Vector2(-16, 0)
-	var gets_item: bool = room.type == FloorPlan.RoomType.ELITE or (room.type == FloorPlan.RoomType.COMBAT and randf() < combat_item_chance)
+	var lucky: bool = RunState.floor_event == FloorEvent.Type.LUCKY_DAY
+	var item_chance: float = FloorEvent.item_chance(RunState.floor_event, combat_item_chance)
+	var gets_item: bool = room.type == FloorPlan.RoomType.ELITE or (room.type == FloorPlan.RoomType.COMBAT and randf() < item_chance)
 	if gets_item:
-		var item := ItemPickup.create(Catalog.roll_found(room.type == FloorPlan.RoomType.ELITE))
+		# lucky days roll rarity like an elite drop
+		var item := ItemPickup.create(Catalog.roll_found(room.type == FloorPlan.RoomType.ELITE or lucky))
 		parent.add_child.call_deferred(item)
 		item.position = at
 

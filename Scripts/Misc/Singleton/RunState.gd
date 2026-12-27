@@ -9,6 +9,8 @@ const FLOORS_PER_ACT: int = 3
 var current_floor: int = 1
 var coupons: int = 0
 var run_seed: int = 0
+## the current floor's twist, picked when the floor is generated
+var floor_event: FloorEvent.Type = FloorEvent.Type.NONE
 
 signal floor_changed(current_floor: int)
 signal coupons_changed(coupons: int)
@@ -44,9 +46,11 @@ func advance_floor() -> void:
 
 ## enemy health multiplier for the current floor
 func get_enemy_health_multiplier() -> float:
-	return (1.0 + 0.25 * (current_floor - 1)) * SaveData.get_debt_health_multiplier()
+	return (1.0 + 0.25 * (current_floor - 1)) * SaveData.get_debt_health_multiplier() \
+		* FloorEvent.enemy_health_multiplier(floor_event)
 
 func reset() -> void:
 	current_floor = 1
 	coupons = 0
 	run_seed = randi()
+	floor_event = FloorEvent.Type.NONE
