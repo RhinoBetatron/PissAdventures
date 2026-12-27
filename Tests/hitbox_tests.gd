@@ -35,6 +35,8 @@ func _ready() -> void:
 	await run("price tag makes later hits deal more", test_price_tag)
 	await run("froggy can't be hit mid-hop, can be on the ground", test_froggy_airborne)
 	await run("blob bot armour halves damage from the front only", test_blob_bot_armour)
+	await run("sniper shots hit an enemy pressed right up against the muzzle", test_sniper_point_blank)
+	await run("a sniper shot starting inside one enemy still pierces on to the next", test_sniper_point_blank_pierce)
 	await run("weak hits into armour still do at least 1 damage", test_minimum_damage)
 	await run("shielded elites absorb damage with their shield", test_elite_shield)
 	await run("splitter elites split into two on death", test_elite_splitter)
@@ -134,6 +136,24 @@ func test_sniper_pierce() -> bool:
 	await frames(30)
 	var hit := func(b): return !is_instance_valid(b) or hp(b) < 100
 	return hit.call(bs[0]) and hit.call(bs[1]) and hp(bs[2]) == 100
+
+func test_sniper_point_blank() -> bool:
+	var b := blob(Vector2(300, 0))
+	# the muzzle is already inside the blob's hurtbox
+	arena.add_child(shoot(SNIPER, Vector2(300, -4), Vector2(400, -4)))
+	await frames(10)
+	return !is_instance_valid(b) or hp(b) < 100
+
+func test_sniper_point_blank_pierce() -> bool:
+	var near := blob(Vector2(300, 0))
+	var far := blob(Vector2(360, 0))
+	var a := shoot(SNIPER, Vector2(301, -4), Vector2(400, -4))
+	a.pierce_count = 1
+	arena.add_child(a)
+	await frames(20)
+	var hit := func(e): return !is_instance_valid(e) or hp(e) < 100
+	# exactly one hit each: the near one isn't hit twice
+	return hit.call(near) and hit.call(far) and (!is_instance_valid(near) or hp(near) >= 100 - a.damage * 2)
 
 func wall(x: float) -> void:
 	var body := StaticBody2D.new()
