@@ -24,12 +24,16 @@ var active_room: FloorPlan.Room
 var waves_left: int = 0
 var wave: Array[Enemy] = []
 var is_wave_pending: bool = false
+var barrier: DoorBarrier
+
+const GROUP: StringName = &"room_director"
 
 signal room_entered(room: FloorPlan.Room)
 signal room_locked(room: FloorPlan.Room)
 signal room_cleared(room: FloorPlan.Room)
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	# the floor-ready signal is wired in the scene so the first floor isn't missed
 	enemy_spawner.enemy_spawned.connect(_on_enemy_spawned)
 
@@ -42,6 +46,7 @@ func _on_floor_ready() -> void:
 	plan = spawn_positions.plan
 	cleared.clear()
 	active_room = null
+	remove_barrier()
 	wave.clear()
 	waves_left = 0
 	is_wave_pending = false
@@ -87,6 +92,8 @@ func lock_room(room: FloorPlan.Room) -> void:
 		if is_instance_valid(player) and !room.rect.has_point(SpawnPositions.world_to_tile(player.global_position)):
 			player.global_position = spawn_positions.get_random_position_in_room(room)
 	level_generator.set_blocked(room.doors, true)
+	barrier = DoorBarrier.create(room.doors)
+	get_parent().add_child(barrier)
 	DamageNumbers.display_text("LOCKED", SpawnPositions.tile_to_world(room.get_center()) + Vector2(0, -20), Color("#f66"))
 	GameFeel.shake(0.3)
 	room_locked.emit(room)
@@ -134,10 +141,16 @@ func clear_room(room: FloorPlan.Room) -> void:
 	active_room = null
 	wave.clear()
 	level_generator.set_blocked(room.doors, false)
+	remove_barrier()
 	var center: Vector2 = SpawnPositions.tile_to_world(room.get_center())
 	DamageNumbers.display_text("CLEARED", center + Vector2(0, -20), Color("#9be35a"))
 	drop_reward(room, center)
 	room_cleared.emit(room)
+
+func remove_barrier() -> void:
+	if is_instance_valid(barrier):
+		barrier.queue_free()
+	barrier = null
 
 func drop_reward(room: FloorPlan.Room, at: Vector2) -> void:
 	var coupons: int = 2 + RunState.current_floor

@@ -20,10 +20,13 @@ func _ready() -> void:
 	join_label.label_settings.font_size = 40
 	join_label.label_settings.outline_size = 8
 	join_label.label_settings.outline_color = Color.BLACK
+	# bottom right, out of the minimap's way
 	join_label.anchor_left = 1.0
 	join_label.anchor_right = 1.0
+	join_label.anchor_top = 1.0
+	join_label.anchor_bottom = 1.0
 	join_label.offset_left = -520.0
-	join_label.offset_top = 40.0
+	join_label.offset_top = -90.0
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(join_label)

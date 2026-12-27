@@ -29,6 +29,8 @@ func _ready() -> void:
 	await run("the treasure room offers a choice of two items", test_treasure, true)
 	await run("spawn warnings hold while paused and clean up their enemy", test_spawn_warning, true)
 	await run("taking the portal builds a fresh floor and resets the rooms", test_next_floor, true)
+	await run("the minimap reveals visited rooms and their neighbours", test_minimap, true)
+	await run("locked doors glow until the room is cleared", test_barrier, true)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -148,6 +150,32 @@ func test_progression() -> bool:
 	var floor_five_boss: bool = RunState.is_boss_floor()
 	return small.rooms.size() == 6 and big.rooms.size() == 12 and boss.exit_room.type == FloorPlan.RoomType.BOSS \
 		and boss.exit_room.rect.size.x >= 19 and floor_six_boss and !floor_five_boss
+
+func test_minimap() -> bool:
+	var minimap: Minimap = main.get_node("UIOverlay/GameUI").minimap
+	await frames(2)
+	var start: FloorPlan.Room = plan().start_room
+	var neighbour: FloorPlan.Room = plan().rooms[start.links[0]]
+	var far: Array = plan().rooms.filter(func(r): return r != start and !start.links.has(r.id))
+	var starts_known: bool = minimap.visited.has(start.id) and minimap.is_known(neighbour) and !minimap.visited.has(neighbour.id)
+	# only the start room is visited, so rooms not next to it stay hidden
+	var far_hidden: bool = far.all(func(r): return !minimap.is_known(r))
+	player().global_position = SpawnPositions.tile_to_world(neighbour.get_center())
+	await frames(2)
+	var visited: bool = minimap.visited.has(neighbour.id)
+	main.get_node("FloorManager").next_floor()
+	await frames(3)
+	var reset: bool = minimap.plan == plan() and minimap.visited.size() == 1
+	return minimap.director != null and starts_known and far_hidden and visited and reset
+
+func test_barrier() -> bool:
+	var room := first_fight_room()
+	player().global_position = SpawnPositions.tile_to_world(room.get_center())
+	await frames(3)
+	var glowing: bool = is_instance_valid(director().barrier) and director().barrier.doors == room.doors
+	director().clear_room(room)
+	await frames(1)
+	return glowing and director().barrier == null and !main.get_children().any(func(n): return n is DoorBarrier and !n.is_queued_for_deletion())
 #endregion
 
 #region In game
