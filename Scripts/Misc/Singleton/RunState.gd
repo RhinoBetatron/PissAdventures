@@ -58,9 +58,12 @@ func advance_floor() -> void:
 	current_floor += 1
 	floor_changed.emit(current_floor)
 
+## enemies get this much more health every floor
+const HEALTH_PER_FLOOR: float = 0.2
+
 ## enemy health multiplier for the current floor
 func get_enemy_health_multiplier() -> float:
-	return (1.0 + 0.25 * (current_floor - 1)) * SaveData.get_debt_health_multiplier() \
+	return (1.0 + HEALTH_PER_FLOOR * (current_floor - 1)) * SaveData.get_debt_health_multiplier() \
 		* FloorEvent.enemy_health_multiplier(floor_event)
 
 func reset() -> void:

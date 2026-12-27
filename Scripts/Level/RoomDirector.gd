@@ -17,7 +17,7 @@ const BOSS_NAMES: Array[String] = ["THE REGIONAL MANAGER", "KING FROGGY"]
 
 ## enemy score of a room's first wave on floor 1
 @export var base_budget: int = 8
-@export var budget_per_floor: int = 6
+@export var budget_per_floor: int = 5
 ## each wave of a room is a bit bigger than the one before
 @export var budget_per_wave: int = 4
 ## pause between one wave dying and the next one's warning
@@ -25,7 +25,7 @@ const BOSS_NAMES: Array[String] = ["THE REGIONAL MANAGER", "KING FROGGY"]
 ## chance for a cleared combat room to also drop an item
 @export var combat_item_chance: float = 0.3
 ## chance for a cleared room to drop a heart; elite rooms always do
-@export var heart_chance: float = 0.25
+@export var heart_chance: float = 0.35
 
 var plan: FloorPlan
 var cleared: Dictionary = {}

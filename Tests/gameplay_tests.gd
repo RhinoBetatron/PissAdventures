@@ -340,8 +340,8 @@ func test_next_floor() -> bool:
 	var reseeded: bool = generator.plan.seed != old_seed and generator.plan.floor_number == 2
 	var blob: Enemy = BLOB.instantiate()
 	spawner.scale_enemy_for_floor(blob)
-	# 100 * 1.25 on floor 2, more if the floor rolled the Overtime event
-	var expected_hp: int = roundi(100 * 1.25 * FloorEvent.enemy_health_multiplier(RunState.floor_event))
+	# one floor of health growth on floor 2, more if it rolled the Overtime event
+	var expected_hp: int = roundi(100 * (1.0 + RunState.HEALTH_PER_FLOOR) * FloorEvent.enemy_health_multiplier(RunState.floor_event))
 	var hp_scaled: bool = blob.get_node("HealthComponent").MAX_HEALTH == expected_hp
 	blob.free()
 	return new_floor and player_on_floor and cleaned and RunState.coupons == 2 and reseeded and hp_scaled
