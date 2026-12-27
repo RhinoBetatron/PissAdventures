@@ -11,6 +11,8 @@ const FINAL_FLOOR: int = 9
 
 var current_floor: int = 1
 var coupons: int = 0
+## opens vaults
+var keys: int = 0
 var run_seed: int = 0
 ## the current floor's twist, picked when the floor is generated
 var floor_event: FloorEvent.Type = FloorEvent.Type.NONE
@@ -28,6 +30,7 @@ var banked_floor_mark: int = 0
 
 signal floor_changed(current_floor: int)
 signal coupons_changed(coupons: int)
+signal keys_changed(keys: int)
 
 func add_coupons(amount: int) -> void:
 	coupons += amount
@@ -54,6 +57,17 @@ func get_act() -> int:
 	@warning_ignore("integer_division")
 	return (current_floor - 1) / FLOORS_PER_ACT
 
+func add_key() -> void:
+	keys += 1
+	keys_changed.emit(keys)
+
+## false (and nothing used) if there's no key
+func use_key() -> bool:
+	if keys <= 0: return false
+	keys -= 1
+	keys_changed.emit(keys)
+	return true
+
 func advance_floor() -> void:
 	current_floor += 1
 	floor_changed.emit(current_floor)
@@ -69,6 +83,7 @@ func get_enemy_health_multiplier() -> float:
 func reset() -> void:
 	current_floor = 1
 	coupons = 0
+	keys = 0
 	run_seed = randi()
 	floor_event = FloorEvent.Type.NONE
 	run_time = 0.0

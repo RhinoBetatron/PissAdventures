@@ -10,8 +10,11 @@ const HEART: Texture2D = preload("res://Assets/Entities/Pickups/heart.png")
 const COMPLAIN_COOLDOWN: float = 1.0
 const MAX_ICON_SIZE: float = 12.0
 
-## what's for sale; null means it's a heart
+## what's for sale; null means a heart (or a key, see is_key)
 var item: InventoryItem
+## sells a vault key instead of a heart
+var is_key: bool = false
+const KEY: Texture2D = preload("res://Assets/Entities/Pickups/key.png")
 ## share of max health a heart restores
 var heal_ratio: float = 0.4
 ## price before any Security Badge discount, see get_price()
@@ -31,10 +34,16 @@ static func create_heart(_price: int, _heal_ratio: float = 0.4) -> ShopOffer:
 	offer.heal_ratio = _heal_ratio
 	return offer
 
+static func create_key(_price: int) -> ShopOffer:
+	var offer := ShopOffer.new()
+	offer.price = _price
+	offer.is_key = true
+	return offer
+
 func _ready() -> void:
 	z_index = 1
 	var sprite := Sprite2D.new()
-	sprite.texture = item.data.texture if item != null else HEART
+	sprite.texture = item.data.texture if item != null else (KEY if is_key else HEART)
 	var texture_size: Vector2 = sprite.texture.get_size()
 	sprite.scale = Vector2.ONE * minf(1.0, MAX_ICON_SIZE / maxf(texture_size.x, texture_size.y))
 	add_child(sprite)
@@ -55,7 +64,7 @@ func _physics_process(delta: float) -> void:
 
 func try_buy(player: Player) -> bool:
 	if is_queued_for_deletion(): return false
-	if item == null and player.hitbox.health_component.health >= player.hitbox.health_component.MAX_HEALTH:
+	if item == null and !is_key and player.hitbox.health_component.health >= player.hitbox.health_component.MAX_HEALTH:
 		complain("FULL HEALTH", player)
 		return false
 	if !RunState.spend_coupons(get_price()):
@@ -63,6 +72,9 @@ func try_buy(player: Player) -> bool:
 		return false
 	if item != null:
 		player.receive_item(item)
+	elif is_key:
+		RunState.add_key()
+		DamageNumbers.display_text("+KEY", player.global_position + Vector2(0, -16), Color("#fbf236"))
 	else:
 		var health: HealthComponent = player.hitbox.health_component
 		health.heal(health.MAX_HEALTH * heal_ratio)
@@ -76,6 +88,6 @@ func complain(text: String, player: Player) -> void:
 	DamageNumbers.display_text(text, player.global_position + Vector2(0, -16), Color("#f66"))
 
 func _draw() -> void:
-	var color: Color = ItemData.RARITY_HIGHLIGHT[item.rarity] if item != null else Color("#d95763")
+	var color: Color = ItemData.RARITY_HIGHLIGHT[item.rarity] if item != null else (Color("#fbf236") if is_key else Color("#d95763"))
 	draw_circle(Vector2(0, 4), 5.0, Color(color, 0.35))
 	draw_string(FONT, Vector2(-12, 16), str(get_price()), HORIZONTAL_ALIGNMENT_CENTER, 24, 8, Color("#9be35a"))

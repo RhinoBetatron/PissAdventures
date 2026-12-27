@@ -30,6 +30,7 @@ func _ready() -> void:
 	add_child(minimap)
 	RunState.floor_changed.connect(func(_f): update_labels())
 	RunState.coupons_changed.connect(func(_c): update_labels())
+	RunState.keys_changed.connect(func(_k): update_labels())
 	update_labels()
 
 func create_label(at: Vector2) -> Label:
@@ -46,6 +47,8 @@ func create_label(at: Vector2) -> Label:
 func update_labels() -> void:
 	floor_label.text = "FLOOR %d" % RunState.current_floor
 	coupon_label.text = "%d COUPONS" % RunState.coupons
+	if RunState.keys > 0:
+		coupon_label.text += "   %d KEY%s" % [RunState.keys, "S" if RunState.keys > 1 else ""]
 
 func _process(delta: float) -> void:
 	progress_bar.value = experience_hook.get_normalized_exp()

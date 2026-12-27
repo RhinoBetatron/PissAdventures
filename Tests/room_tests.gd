@@ -19,6 +19,7 @@ func _ready() -> void:
 	await run("doors are the only openings in a room's walls", test_doors_seal)
 	await run("rooms get the right roles and never overlap", test_room_roles)
 	await run("aisle rooms have shelf rows with a gap through the middle", test_aisles)
+	await run("vaults only in dead ends from floor 2, never blocking the exit", test_vault_generation)
 	await run("bigger floors further in, boss room every third floor", test_progression)
 	await run("the run starts in the start room", test_start_room, true)
 	await run("walking into a fight room locks it and spawns a wave inside", test_lock, true)
@@ -51,6 +52,8 @@ func _ready() -> void:
 	await run("a security badge takes 25% off in the shop, even mid-floor", test_security_badge, true)
 	await run("escape pauses and resumes; start only pauses for players who joined", test_pause_menu, true)
 	await run("tips show once per save, the first time something happens", test_hints, true)
+	await run("a vault stays sealed without a key and opens with one", test_vault_door, true)
+	await run("elite rooms drop keys, and the shop sells one when there's a vault", test_key_sources, true)
 	await run("the boss room spawns the boss with its health bar", test_boss_spawns, true)
 	await run("the boss fires rings, charges and summons blobs into the fight", test_boss_moves, true)
 	await run("the boss enrages below half health and is armoured in front", test_boss_enrage, true)
@@ -184,6 +187,31 @@ func test_aisles() -> bool:
 				return false
 		if checked >= 10: break
 	return checked >= 10
+
+func test_vault_generation() -> bool:
+	var vaults := [0]
+	var ok: bool = each_plan(func(p: FloorPlan):
+		for room in p.get_rooms_of_type(FloorPlan.RoomType.VAULT):
+			vaults[0] += 1
+			if p.floor_number < 2 or room.links.size() != 1 or room.is_fight():
+				return false
+			# with the vault sealed, every other room is still reachable
+			var blocked: Dictionary = {}
+			for door in room.doors: blocked[door] = true
+			var seen: Dictionary = {p.start_room.get_center(): true}
+			var queue: Array[Vector2i] = [p.start_room.get_center()]
+			while !queue.is_empty():
+				var tile: Vector2i = queue.pop_back()
+				for o in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					var next: Vector2i = tile + o
+					if p.tiles.has(next) and !blocked.has(next) and !seen.has(next):
+						seen[next] = true
+						queue.append(next)
+			for other in p.rooms:
+				if other != room and !seen.has(other.get_center()):
+					return false
+		return true)
+	return ok and vaults[0] >= 5
 
 func test_progression() -> bool:
 	var small := FloorPlan.generate(99, 1)
@@ -456,6 +484,45 @@ func test_hints() -> bool:
 	player().receive_item(InventoryItem.create(Catalog.get_item(&"whetstone")))
 	await render_frames(2)
 	return controls and locked and once and SaveData.has_seen_hint(&"found")
+
+## a vault on the current floor, made from a plain combat room if the floor
+## has none (not the treasure room, whose pedestals would count as loot)
+func vault_room() -> FloorPlan.Room:
+	var vaults: Array = plan().get_rooms_of_type(FloorPlan.RoomType.VAULT)
+	if !vaults.is_empty(): return vaults[0]
+	var dead_end: FloorPlan.Room = plan().rooms.filter(func(r): return r.type == FloorPlan.RoomType.COMBAT)[0]
+	dead_end.type = FloorPlan.RoomType.VAULT
+	director().seal_vaults()
+	return dead_end
+
+func test_vault_door() -> bool:
+	var room := vault_room()
+	await frames(2)
+	var door: VaultDoor = director().vault_doors[0]
+	var sealed: bool = room.doors.all(func(d): return is_blocked(d))
+	var refused: bool = !door.try_open(player()) and !door.is_open
+	RunState.add_key()
+	player().global_position = SpawnPositions.tile_to_world(room.doors[1]) + (SpawnPositions.tile_to_world(room.doors[1]) - SpawnPositions.tile_to_world(room.get_center())).normalized() * 16.0
+	await frames(3)
+	var opened: bool = !is_instance_valid(door) and RunState.keys == 0 and room.doors.all(func(d): return !is_blocked(d))
+	await frames(2)
+	var loot: int = main.get_children().filter(func(n): return n is ItemPickup and room.has_tile(SpawnPositions.world_to_tile(n.global_position))).size()
+	return sealed and refused and opened and loot == VaultDoor.ITEMS
+
+func test_key_sources() -> bool:
+	var elite_room: FloorPlan.Room = plan().rooms.filter(func(r): return r.type == FloorPlan.RoomType.COMBAT)[0]
+	elite_room.type = FloorPlan.RoomType.ELITE
+	director().drop_reward(elite_room, Vector2(9999, 9999))
+	await frames(2)
+	var key_dropped: bool = main.get_children().any(func(n): return n is Pickup and n.kind == Pickup.Kind.KEY)
+	vault_room()
+	var shop: FloorPlan.Room = plan().rooms.filter(func(r): return r.type == FloorPlan.RoomType.COMBAT)[0]
+	main.get_node("FloorManager").stock_shop(shop)
+	await frames(2)
+	var key_offer: Array = main.get_children().filter(func(n): return n is ShopOffer and n.is_key)
+	RunState.add_coupons(100)
+	var bought: bool = !key_offer.is_empty() and key_offer[0].try_buy(player()) and RunState.keys == 1
+	return key_dropped and bought
 
 ## rebuilds the current run as floor 3, which ends in the boss
 func go_to_boss_floor(floor_number: int = 3) -> FloorPlan.Room:

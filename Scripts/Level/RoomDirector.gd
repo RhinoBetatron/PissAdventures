@@ -38,6 +38,7 @@ var barrier: DoorBarrier
 var boss: Enemy
 var containment_timer: float = 0.0
 var spike_fields: Array[SpikeField] = []
+var vault_doors: Array[VaultDoor] = []
 ## how often enemies that slipped out of a locked room are put back
 const CONTAINMENT_INTERVAL: float = 0.5
 
@@ -70,6 +71,17 @@ func _on_floor_ready() -> void:
 		if !room.is_fight():
 			cleared[room.id] = true
 	build_spike_fields()
+	seal_vaults()
+
+func seal_vaults() -> void:
+	for door in vault_doors:
+		if is_instance_valid(door):
+			door.queue_free()
+	vault_doors.clear()
+	for room in plan.get_rooms_of_type(FloorPlan.RoomType.VAULT):
+		var door := VaultDoor.create(room, self)
+		vault_doors.append(door)
+		get_parent().add_child.call_deferred(door)
 
 func build_spike_fields() -> void:
 	for field in spike_fields:
@@ -240,6 +252,11 @@ func drop_reward(room: FloorPlan.Room, at: Vector2) -> void:
 		var coupon := Pickup.create(Pickup.Kind.COUPON, 1, RunState.add_coupons)
 		parent.add_child.call_deferred(coupon)
 		coupon.position = at
+	# elite rooms and bosses always leave a key for a vault
+	if room.type in [FloorPlan.RoomType.ELITE, FloorPlan.RoomType.BOSS]:
+		var key := Pickup.create(Pickup.Kind.KEY, 1, Callable())
+		parent.add_child.call_deferred(key)
+		key.position = at + Vector2(16, 0)
 	if room.type == FloorPlan.RoomType.ELITE or randf() < heart_chance:
 		var heart := Pickup.create(Pickup.Kind.HEART, 1, Callable())
 		parent.add_child.call_deferred(heart)

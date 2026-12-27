@@ -14,6 +14,7 @@ class_name FloorManager extends Node
 @export var shop_prices: Dictionary = {ItemData.Rarity.COMMON: 8, ItemData.Rarity.RARE: 14, ItemData.Rarity.LEGENDARY: 24}
 @export var shop_price_per_floor: int = 2
 @export var heart_price: int = 6
+@export var key_price: int = 12
 
 var portal: Portal
 var power_cut: PowerCut
@@ -90,6 +91,9 @@ func stock_shop(room: FloorPlan.Room) -> void:
 		var item: InventoryItem = Catalog.roll_found()
 		offers.append(ShopOffer.create_item(item, get_shop_price(item)))
 	offers.append(ShopOffer.create_heart(get_heart_price()))
+	# a key for this floor's vault, if it has one
+	if !spawn_positions.plan.get_rooms_of_type(FloorPlan.RoomType.VAULT).is_empty():
+		offers.append(ShopOffer.create_key(apply_sale(key_price + RunState.current_floor)))
 	for i in offers.size():
 		offers[i].position = center + Vector2((i - (offers.size() - 1) / 2.0) * 28.0, 0)
 		get_parent().add_child.call_deferred(offers[i])

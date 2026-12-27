@@ -12,6 +12,8 @@ enum RoomType {
 	SHOP,
 	EXIT,
 	BOSS,
+	## sealed until someone brings a key; three good items inside
+	VAULT,
 }
 
 enum Shape {
@@ -33,6 +35,8 @@ const MARGIN: int = 3
 ## which turns the tree into a map with loops
 const LOOP_CHANCE: float = 0.25
 const SHOP_CHANCE: float = 0.7
+## chance for a floor (from floor 2) to hide a vault
+const VAULT_CHANCE: float = 0.5
 ## chance for a fight room (from floor 2) to get a spike pattern
 const SPIKE_CHANCE: float = 0.4
 
@@ -53,6 +57,7 @@ const ROOM_SIZE: Dictionary = {
 	RoomType.SHOP: [11, 11, 7, 7],
 	RoomType.EXIT: [11, 15, 10, 13],
 	RoomType.BOSS: [19, 19, 16, 17],
+	RoomType.VAULT: [7, 7, 7, 7],
 }
 
 class Room:
@@ -185,6 +190,10 @@ func assign_types(is_boss_floor: bool) -> void:
 		free_rooms.pop_front().type = RoomType.TREASURE
 	if floor_number >= 2 and !free_rooms.is_empty() and rng.randf() < SHOP_CHANCE:
 		free_rooms.pop_front().type = RoomType.SHOP
+	# only ever a dead end: a sealed room in the middle of the map could cut
+	# the way to the exit off for anyone without a key
+	if floor_number >= 2 and free_rooms.size() >= 2 and free_rooms[0].links.size() == 1 and rng.randf() < VAULT_CHANCE:
+		free_rooms.pop_front().type = RoomType.VAULT
 	if floor_number >= 2:
 		var deep: Array[Room] = free_rooms.filter(func(r: Room): return r.depth >= 2)
 		if !deep.is_empty() and free_rooms.size() >= 2:

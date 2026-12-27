@@ -8,6 +8,8 @@ enum Kind {
 	COUPON,
 	## heals whoever picks it up
 	HEART,
+	## opens a vault
+	KEY,
 }
 
 const COLLECT_DISTANCE: float = 6.0
@@ -16,6 +18,7 @@ const TEXTURE: Dictionary = {
 	Kind.EXPERIENCE: preload("res://Assets/Entities/Pickups/experience_gem.png"),
 	Kind.COUPON: preload("res://Assets/Entities/Pickups/coupon.png"),
 	Kind.HEART: preload("res://Assets/Entities/Pickups/heart.png"),
+	Kind.KEY: preload("res://Assets/Entities/Pickups/key.png"),
 }
 ## share of max health a heart pickup restores
 const HEART_HEAL: float = 0.2
@@ -64,6 +67,9 @@ func collect(player: Player = null) -> void:
 		if player != null:
 			var health: HealthComponent = player.hitbox.health_component
 			health.heal(health.MAX_HEALTH * HEART_HEAL)
+	elif kind == Kind.KEY:
+		RunState.add_key()
+		DamageNumbers.display_text("+KEY", global_position + Vector2(0, -12), Color("#fbf236"))
 	elif on_collect.is_valid():
 		on_collect.call(value)
 	queue_free()
