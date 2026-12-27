@@ -49,6 +49,7 @@ func _ready() -> void:
 ## a stand-in attack for the hitbox system; never added to the tree
 func make_attack(amount: int) -> Attack:
 	var attack := Attack.new()
+	attack.name = "Spikes"
 	attack.damage = amount
 	attack.lifetime = -1.0
 	return attack

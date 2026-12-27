@@ -55,7 +55,7 @@ func play(index: int, strategy: BotController.Strategy, max_floor: int) -> Dicti
 		var source: String = "?"
 		if is_instance_valid(attack):
 			var owner: Node = attack.get_parent() if attack.get_parent() is Enemy else attack
-			source = owner.scene_file_path.get_file().get_basename() if owner.scene_file_path != "" else owner.get_class()
+			source = owner.scene_file_path.get_file().get_basename() if owner.scene_file_path != "" else String(owner.name)
 		damage_taken[source] = damage_taken.get(source, 0) + amount)
 
 	var time: float = 0.0
@@ -84,6 +84,9 @@ func play(index: int, strategy: BotController.Strategy, max_floor: int) -> Dicti
 			last_progress = time
 		if PlayerRegistry.get_living_players().is_empty():
 			reason = "died"
+			break
+		if RunState.is_won:
+			reason = "won the run"
 			break
 		if RunState.current_floor > max_floor:
 			reason = "won"

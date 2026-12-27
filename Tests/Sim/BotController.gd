@@ -121,6 +121,7 @@ func fight() -> void:
 		for threat in threats:
 			score += minf(next.distance_to(threat), THREAT_RANGE) * 0.5
 		score -= get_bullet_danger(candidate.normalized(), bullets) * 20.0
+		score -= get_spike_danger(next)
 		# stay away from walls so there's always somewhere to go
 		for probe in DIRECTIONS:
 			if !is_walkable(next + probe * 16.0):
@@ -133,6 +134,15 @@ func fight() -> void:
 	var about_to_be_hit: bool = get_bullet_danger(Vector2.ZERO, bullets, 0.25) > 0.0
 	if (closest != null or about_to_be_hit) and player.is_dash_ready and direction != Vector2.ZERO:
 		player.try_dash()
+
+## standing on spikes that are up (or about to be) is a bad idea; a player
+## can see them, so the bot should too
+func get_spike_danger(position: Vector2) -> float:
+	var tile: Vector2i = SpawnPositions.world_to_tile(position)
+	for field in director.spike_fields:
+		if is_instance_valid(field) and field.room == director.active_room and field.tiles.has(tile):
+			return 400.0 if field.phase != SpikeField.Phase.DOWN else 40.0
+	return 0.0
 
 ## every enemy projectile in flight (eye bat shots ride along as its children)
 func find_bullets() -> Array:
