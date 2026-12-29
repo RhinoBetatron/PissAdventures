@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://b1i6vodeeuimo"]
 
 [ext_resource type="Script" path="res://Scripts/Weapons/WeaponPickup.gd" id="1_ji544"]
-[ext_resource type="Texture2D" uid="uid://c401jd3psew5e" path="res://Assets/Weapons/PencilWeapon/PencilWeapon.png" id="2_1ybl4"]
+[ext_resource type="Texture2D" uid="uid://ddg3mpw815uo8" path="res://Assets/Weapons/PencilWeapon/PencilWeapon.png" id="2_1ybl4"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_46mei"]
 radius = 9.21954

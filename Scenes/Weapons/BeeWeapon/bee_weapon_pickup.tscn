@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://dpk6ytbsfembd"]
 
 [ext_resource type="Script" path="res://Scripts/Weapons/WeaponPickup.gd" id="1_xog8n"]
-[ext_resource type="Texture2D" uid="uid://koof7o27ibsl" path="res://Assets/Weapons/BeeWeapon/BeeWeapon.png" id="2_e7cbo"]
+[ext_resource type="Texture2D" uid="uid://cr2kccd1035yn" path="res://Assets/Weapons/BeeWeapon/BeeWeapon.png" id="2_e7cbo"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ascqo"]
 radius = 4.0
