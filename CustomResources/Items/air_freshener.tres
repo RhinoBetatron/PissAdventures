@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_mod"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="2_data"]
+[ext_resource type="Texture2D" path="res://Assets/Upgrades/air_freshener_upgrade.png" id="3_icon"]
+
+[sub_resource type="Resource" id="Resource_0"]
+script = ExtResource("1_mod")
+stat = 0
+amount = 0.05
+is_percent = true
+
+[resource]
+script = ExtResource("2_data")
+id = &"air_freshener"
+name = "AIR FRESHENER"
+flavor = "Needs room to breathe."
+texture = ExtResource("3_icon")
+kind = 1
+weapon_type = 0
+shape = Array[Vector2i]([Vector2i(0, 0)])
+target = 3
+condition = 6
+modifiers = Array[ExtResource("1_mod")]([SubResource("Resource_0")])
+is_offered = true
+is_found = true

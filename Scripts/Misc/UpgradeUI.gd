@@ -104,6 +104,10 @@ func next_player() -> void:
 func _on_card_chosen(item: InventoryItem) -> void:
 	if current_player == null: return
 	RunState.items_found += 1
+	if current_player.use_instant_item(item):
+		hide()
+		next_player()
+		return
 	hide()
 	backpack_ui.open(current_player, item)
 	await backpack_ui.closed

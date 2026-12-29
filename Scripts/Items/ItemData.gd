@@ -25,6 +25,12 @@ enum Condition {
 	CORNER,
 	## counts once for every item next to it
 	PER_NEIGHBOR,
+	## only works when every row it sits in is full
+	FULL_ROW,
+	## only works along the edge of the backpack
+	EDGE,
+	## counts once for every empty cell next to it
+	PER_EMPTY_NEIGHBOR,
 }
 
 enum Rarity {
@@ -69,13 +75,47 @@ const TARGET_TEXT: Dictionary = {
 const SPECIAL_TEXT: Dictionary = {
 	&"reveal_map": "Shows the whole floor on the minimap.",
 	&"discount": "Shop prices -25%.",
+	&"extra_row": "Clip it on: +1 backpack row for the rest of the run.",
+	&"piggy_bank": "Gains 2 coupons for every room cleared. Sell it to break it open.",
+	&"snow_globe": "Dashing freezes enemies around you for a moment.",
+	&"fortune_cookie": "Treasure rooms offer one more item.",
+	&"smoke_alarm": "Enemies take +50% damage for a second after they appear.",
+	&"rubber_duck": "Shows elite rooms, vaults and shops on the minimap.",
 }
+
+## items whose special is used up the moment you get them, instead of
+## going into the backpack
+const INSTANT_SPECIALS: Array[StringName] = [&"extra_row"]
+
+## matching items touching each other (at least SET_SIZE in one connected
+## group) give a bonus on top of their own effects
+const SET_SIZE: int = 3
+const SET_NAME: Dictionary = {
+	&"office": "OFFICE SUPPLIES",
+	&"kitchen": "KITCHEN",
+	&"checkout": "CHECKOUT",
+	&"gadgets": "GADGETS",
+}
+## [stat, amount, is_percent]; weapon stats go to every weapon
+const SET_BONUS: Dictionary = {
+	&"office": [StatModifier.Stat.DAMAGE, 0.2, true],
+	&"kitchen": [StatModifier.Stat.MAX_HEALTH, 25.0, false],
+	&"checkout": [StatModifier.Stat.ATTACK_SPEED, 0.15, true],
+	&"gadgets": [StatModifier.Stat.PIERCE, 1.0, false],
+}
+
+static func get_set_bonus(set_id: StringName) -> StatModifier:
+	var bonus: Array = SET_BONUS[set_id]
+	return StatModifier.create(bonus[0], bonus[1], bonus[2])
 
 const CONDITION_TEXT: Dictionary = {
 	Condition.NONE: "",
 	Condition.ISOLATED: "Only works with nothing next to it.",
 	Condition.CORNER: "Only works in a corner.",
 	Condition.PER_NEIGHBOR: "Counts once per item next to it.",
+	Condition.FULL_ROW: "Only works when its row is full.",
+	Condition.EDGE: "Only works along the edge.",
+	Condition.PER_EMPTY_NEIGHBOR: "Counts once per empty cell next to it.",
 }
 
 @export var id: StringName
@@ -96,6 +136,8 @@ const CONDITION_TEXT: Dictionary = {
 @export var is_found: bool = true
 ## a non-stat effect from SPECIAL_TEXT, empty for none
 @export var special: StringName = &""
+## a key of SET_NAME, empty for none
+@export var item_set: StringName = &""
 
 func is_weapon() -> bool:
 	return kind == Kind.WEAPON
@@ -133,4 +175,6 @@ func get_description(rarity: Rarity = Rarity.COMMON) -> String:
 		lines.append(SPECIAL_TEXT[special])
 	if condition != Condition.NONE:
 		lines.append(CONDITION_TEXT[condition])
+	if item_set != &"":
+		lines.append("%s set: %d touching for %s" % [SET_NAME[item_set].capitalize(), SET_SIZE, get_set_bonus(item_set).describe()])
 	return "\n".join(lines)

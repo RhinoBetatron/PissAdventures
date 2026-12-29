@@ -14,6 +14,10 @@ func _ready() -> void:
 	# never touch the real save file
 	SaveData.persist = false
 	SaveData.wipe()
+	# level-up tests place the card they pick; a Fanny Pack is used up instead
+	for data in Catalog.offer_pool.duplicate():
+		if ItemData.INSTANT_SPECIALS.has(data.special):
+			Catalog.offer_pool.erase(data)
 	await run("the same seed builds the same floor, another seed a different one", test_deterministic)
 	await run("every room can be reached from the start", test_connected)
 	await run("doors are the only openings in a room's walls", test_doors_seal)

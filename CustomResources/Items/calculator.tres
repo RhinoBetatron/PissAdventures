@@ -24,3 +24,4 @@ condition = 0
 modifiers = Array[ExtResource("1_t6v0t")]([SubResource("Resource_hpj4v")])
 is_offered = true
 is_found = true
+item_set = &"office"

@@ -11,6 +11,10 @@ func _ready() -> void:
 	# never touch the real save file
 	SaveData.persist = false
 	SaveData.wipe()
+	# level-up tests place the card they pick; a Fanny Pack is used up instead
+	for data in Catalog.offer_pool.duplicate():
+		if ItemData.INSTANT_SPECIALS.has(data.special):
+			Catalog.offer_pool.erase(data)
 	await run("items can't overlap or stick out, shapes rotate", test_placement)
 	await run("adjacent trinkets boost weapons, moving them away stops it", test_adjacency)
 	await run("row and column trinkets reach across the backpack", test_row_and_column)
@@ -40,6 +44,17 @@ func _ready() -> void:
 	await run("level-up lets every player pick and place an item", test_level_up_flow, true)
 	await run("co-op joiners get a different character and their own backpack", test_coop_characters, true)
 	await run("character select shows the starting backpack and saves the pick", test_character_select)
+	await run("stacked cans only work in a full row", test_full_row)
+	await run("doorstop only works along the edge", test_edge)
+	await run("air freshener counts the empty cells around it", test_per_empty_neighbor)
+	await run("three touching set items give the set bonus, apart they don't", test_item_sets)
+	await run("a set bonus that's a player stat goes to the player", test_player_set_bonus)
+	await run("piggy banks save coupons each room and sell for them", test_piggy_bank, true)
+	await run("a fanny pack adds a backpack row instead of taking space", test_fanny_pack, true)
+	await run("a fanny pack picked on level-up skips the backpack screen", test_fanny_pack_level_up, true)
+	await run("snow globe freezes enemies near a dash, then lets go", test_snow_globe, true)
+	await run("smoke alarm makes fresh enemies take more damage", test_smoke_alarm, true)
+	await run("fortune cookie adds a treasure choice, rubber duck shows rooms", test_cookie_and_duck, true)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -447,7 +462,7 @@ func test_catalog() -> bool:
 	var no_weapons: bool = Catalog.found_pool.all(func(d): return !d.is_weapon())
 	var elite_rolls: Array = range(200).map(func(_i): return Catalog.roll_found(true).rarity)
 	var better: bool = elite_rolls.count(ItemData.Rarity.COMMON) < 160
-	return Catalog.items.size() == 39 and found_only and no_weapons and better
+	return Catalog.items.size() == 48 and found_only and no_weapons and better
 
 func test_keep_one_weapon_on_close() -> bool:
 	var p := player()
@@ -537,3 +552,177 @@ func test_character_select() -> bool:
 	var saved: bool = Catalog.get_selected_character().id == &"gardener"
 	select.queue_free()
 	return shows_student and locked and not_saved and saved
+
+func test_full_row() -> bool:
+	var setup: Array = pack_with_revolver()
+	var backpack: Backpack = setup[0]
+	var base: float = weapon_stats(backpack, setup[1]).attack_duration
+	var cans := item(&"stacked_cans")
+	# revolver (2 cells) + cans (3 cells) fill row 1
+	backpack.place(cans, Vector2i(2, 1))
+	var full: float = weapon_stats(backpack, setup[1]).attack_duration
+	backpack.remove(cans)
+	backpack.place(cans, Vector2i(0, 2))
+	var not_full: float = weapon_stats(backpack, setup[1]).attack_duration
+	return full < base and is_equal_approx(not_full, base) and backpack.get_condition_factor(cans) == 0.0
+
+func test_edge() -> bool:
+	var setup: Array = pack_with_revolver()
+	var backpack: Backpack = setup[0]
+	var stop := item(&"doorstop")
+	backpack.place(stop, Vector2i(2, 1))
+	var middle: float = weapon_stats(backpack, setup[1]).attack_damage
+	backpack.remove(stop)
+	backpack.place(stop, Vector2i(4, 2))
+	var edge: float = weapon_stats(backpack, setup[1]).attack_damage
+	return is_equal_approx(middle, 10.0) and is_equal_approx(edge, 11.5)
+
+func test_per_empty_neighbor() -> bool:
+	var setup: Array = pack_with_revolver()
+	var backpack: Backpack = setup[0]
+	var freshener := item(&"air_freshener")
+	# middle of an empty area: 4 empty cells around it
+	backpack.place(freshener, Vector2i(3, 2))
+	var open: float = backpack.get_condition_factor(freshener)
+	var open_damage: float = weapon_stats(backpack, setup[1]).attack_damage
+	backpack.place(item(&"whetstone"), Vector2i(4, 2))
+	var crowded: float = backpack.get_condition_factor(freshener)
+	return open == 4.0 and is_equal_approx(open_damage, 12.0) and crowded == 3.0
+
+func test_item_sets() -> bool:
+	var setup: Array = pack_with_revolver()
+	var backpack: Backpack = setup[0]
+	var base: float = weapon_stats(backpack, setup[1]).attack_damage
+	# three office supplies apart: no bonus
+	backpack.place(item(&"calculator"), Vector2i(4, 0))
+	backpack.place(item(&"push_pin"), Vector2i(4, 3))
+	var apart_item := item(&"rubber_band")
+	backpack.place(apart_item, Vector2i(2, 3))
+	var apart: bool = backpack.get_set_count(&"office") == 1 and !backpack.get_active_sets().has(&"office")
+	# move them into a touching chain
+	backpack.remove(apart_item)
+	backpack.place(apart_item, Vector2i(4, 2))
+	var two: bool = backpack.get_set_count(&"office") == 2
+	var glue := item(&"glue_stick")
+	backpack.place(glue, Vector2i(4, 1))
+	var chained: bool = backpack.get_set_count(&"office") == 4 and backpack.get_active_sets().has(&"office")
+	# the bonus is +20% damage on every weapon, on top of the items' own effects
+	var with_set: WeaponStats = weapon_stats(backpack, setup[1])
+	backpack.remove(glue)
+	var without: WeaponStats = weapon_stats(backpack, setup[1])
+	var described: bool = Catalog.get_item(&"calculator").get_description().contains("Office Supplies set")
+	return apart and two and chained and with_set.attack_damage > without.attack_damage and described and base > 0.0
+
+func test_player_set_bonus() -> bool:
+	var backpack := Backpack.new(5, 4)
+	backpack.place(item(&"espresso"), Vector2i(0, 0))
+	backpack.place(item(&"hot_sauce"), Vector2i(1, 0))
+	var before: float = backpack.compute().player_mods.get_flat(StatModifier.Stat.MAX_HEALTH)
+	backpack.place(item(&"fridge_magnet"), Vector2i(2, 0))
+	var after: float = backpack.compute().player_mods.get_flat(StatModifier.Stat.MAX_HEALTH)
+	return is_equal_approx(after - before, 25.0)
+
+func test_piggy_bank() -> bool:
+	var p := player()
+	var director: RoomDirector = main.get_node("RoomDirector")
+	var piggy := item(&"piggy_bank")
+	var spot: Vector2i = p.backpack.find_free_spot(piggy)
+	p.backpack.place(piggy, spot)
+	var empty_value: int = piggy.get_sell_value()
+	var rooms: Array = director.plan.rooms.filter(func(r): return r.is_fight())
+	director.clear_room(rooms[0])
+	director.clear_room(rooms[1])
+	var saved: bool = piggy.stored_coupons == 2 * RoomDirector.PIGGY_BANK_PER_ROOM
+	var worth: bool = piggy.get_sell_value() == empty_value + piggy.stored_coupons
+	# merging two keeps both savings
+	var other := item(&"piggy_bank")
+	other.stored_coupons = 3
+	piggy.merge(other)
+	return saved and worth and piggy.stored_coupons == 2 * RoomDirector.PIGGY_BANK_PER_ROOM + 3
+
+func test_fanny_pack() -> bool:
+	var p := player()
+	var rows: int = p.backpack.height
+	p.receive_item(item(&"fanny_pack"))
+	var grew: bool = p.backpack.height == rows + 1 and p.stash.is_empty() \
+		and !p.backpack.items.any(func(i): return i.data.id == &"fanny_pack")
+	# the new row can be used
+	var whetstone := item(&"whetstone")
+	var fits: bool = p.backpack.place(whetstone, Vector2i(0, rows))
+	# only so many; extras turn into coupons
+	for i in 5:
+		p.receive_item(item(&"fanny_pack"))
+	var capped: bool = p.backpack.height == p.backpack.get_max_height() and RunState.coupons > 0
+	return grew and fits and capped
+
+func test_fanny_pack_level_up() -> bool:
+	var p := player()
+	var flow: UpgradeUI = main.get_node("UpgradeOverlay")
+	var rows: int = p.backpack.height
+	flow._on_experience_hook_lvl_up()
+	await frames(2)
+	flow._on_card_chosen(item(&"fanny_pack"))
+	await frames(2)
+	var ui: BackpackUI = main.get_node("UpgradeOverlay").backpack_ui
+	return p.backpack.height == rows + 1 and !ui.visible and !get_tree().paused
+
+func test_snow_globe() -> bool:
+	var p := player()
+	p.backpack.place(item(&"snow_globe"), p.backpack.find_free_spot(item(&"snow_globe")))
+	var near: Enemy = load("res://Scenes/Entities/Enemies/blob.tscn").instantiate()
+	var far: Enemy = load("res://Scenes/Entities/Enemies/blob.tscn").instantiate()
+	for pair in [[near, Vector2(30, 0)], [far, Vector2(200, 0)]]:
+		main.add_child(pair[0])
+		pair[0].global_position = p.global_position + pair[1]
+		EnemyStore.enemies[pair[0]] = pair[0].global_position
+	p.dash(Vector2.LEFT)
+	await frames(2)
+	var frozen: bool = near.is_frozen and !near.is_physics_processing() and !far.is_frozen
+	await get_tree().create_timer(Player.SNOW_GLOBE_TIME + 0.2).timeout
+	return frozen and !near.is_frozen and near.is_physics_processing()
+
+func test_smoke_alarm() -> bool:
+	var p := player()
+	var fresh: Enemy = load("res://Scenes/Entities/Enemies/blob.tscn").instantiate()
+	main.add_child(fresh)
+	fresh.global_position = p.global_position + Vector2(400, 400)
+	var hitbox: HitboxComponent = fresh.get_node("HitboxComponent")
+	var attack: Attack = load("res://Scenes/Attacks/ninja_star_attack.tscn").instantiate()
+	attack.set_crit_chance(0.0)
+	main.add_child(attack)
+	attack.global_position = p.global_position + Vector2(-400, -400)
+	var health: HealthComponent = hitbox.health_component
+	var start: float = health.health
+	hitbox.take_damage(attack)
+	var normal: float = start - health.health
+	p.backpack.place(item(&"smoke_alarm"), p.backpack.find_free_spot(item(&"smoke_alarm")))
+	start = health.health
+	hitbox.invincible = false
+	hitbox.take_damage(attack)
+	var alarmed: float = start - health.health
+	# once it's been around a while, back to normal
+	fresh.spawned_msec -= 2000
+	start = health.health
+	hitbox.take_damage(attack)
+	var later: float = start - health.health
+	attack.queue_free()
+	# damage is rounded to whole numbers
+	return normal > 0.0 and is_equal_approx(alarmed, roundf(normal * HitboxComponent.SMOKE_ALARM_BONUS)) and is_equal_approx(later, normal)
+
+func test_cookie_and_duck() -> bool:
+	var p := player()
+	var floors: FloorManager = main.get_node("FloorManager")
+	var director: RoomDirector = main.get_node("RoomDirector")
+	var minimap: Minimap = main.find_children("*", "", true, false).filter(func(n): return n is Minimap).front()
+	minimap.visited.clear()
+	var rooms: Array = director.plan.rooms.filter(func(r): return Minimap.DUCK_ROOMS.has(r.type))
+	var hidden: bool = rooms.all(func(r): return !minimap.is_known(r) or r.links.has(director.plan.start_room.id))
+	p.backpack.place(item(&"rubber_duck"), p.backpack.find_free_spot(item(&"rubber_duck")))
+	var shown: bool = rooms.all(func(r): return minimap.is_known(r))
+	p.backpack.place(item(&"fortune_cookie"), p.backpack.find_free_spot(item(&"fortune_cookie")))
+	var before: Array = main.get_children().filter(func(n): return n is ItemPickup)
+	# a room away from the player, who would pick up the middle one
+	floors.stock_treasure(director.plan.exit_room)
+	await frames(2)
+	var added: int = main.get_children().filter(func(n): return n is ItemPickup and !before.has(n)).size()
+	return hidden and shown and added == floors.treasure_choices + 1

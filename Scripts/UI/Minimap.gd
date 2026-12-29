@@ -24,6 +24,8 @@ const LINK_COLOR := Color(1, 1, 1, 0.35)
 
 var director: RoomDirector
 var visited: Dictionary = {}
+## rooms a Rubber Duck shows before you find them
+const DUCK_ROOMS: Array = [FloorPlan.RoomType.ELITE, FloorPlan.RoomType.VAULT, FloorPlan.RoomType.SHOP]
 var plan: FloorPlan
 ## pixels per tile, worked out so the whole floor fits
 var scale_factor: float = 1.0
@@ -60,6 +62,7 @@ func to_map(tile: Vector2) -> Vector2:
 ## visited rooms and the ones a corridor from them leads to
 func is_known(room: FloorPlan.Room) -> bool:
 	if visited.has(room.id) or PlayerRegistry.any_player_has(&"reveal_map"): return true
+	if DUCK_ROOMS.has(room.type) and PlayerRegistry.any_player_has(&"rubber_duck"): return true
 	return room.links.any(func(id): return visited.has(id))
 
 func _draw() -> void:

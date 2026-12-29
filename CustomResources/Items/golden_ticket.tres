@@ -30,3 +30,4 @@ condition = 0
 modifiers = Array[ExtResource("1_fdnke")]([SubResource("Resource_fd0j1"), SubResource("Resource_0ya4t")])
 is_offered = false
 is_found = true
+item_set = &"checkout"

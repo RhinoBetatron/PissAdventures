@@ -9,6 +9,9 @@ const FONT: Font = preload("res://Assets/Font/tinypixel.otf")
 const GRID_POSITION := Vector2(120, 220)
 const INFO_POSITION := Vector2(1000, 220)
 const CELL_SIZE: float = 104.0
+## room for the grid plus the found items row above the controls text;
+## Fanny Pack rows shrink the cells to fit
+const MAX_GRID_HEIGHT: float = 690.0
 const HINT_TEXT: String = "GREEN OUTLINE: WHAT IT BOOSTS     ORANGE OUTLINE: WHAT BOOSTS IT     FOUND ITEMS WAIT IN THE ROW BELOW\nMOVE: ARROWS / D-PAD / MOUSE     PICK UP / PLACE: ENTER / A / CLICK\nROTATE: R / Y / RIGHT CLICK     SELL HELD ITEM: X     DONE: ESC / B"
 
 var player: Player
@@ -65,6 +68,7 @@ func make_label(at: Vector2, font_size: int, color: Color) -> Label:
 func open(_player: Player, new_item: InventoryItem = null) -> void:
 	player = _player
 	backpack = player.backpack
+	grid.cell_size = minf(CELL_SIZE, floorf((MAX_GRID_HEIGHT - BackpackGridView.STASH_GAP) / (backpack.height + 1)))
 	grid.set_backpack(backpack, Player.STASH_SIZE)
 	grid.stash = player.stash
 	held = new_item
@@ -133,6 +137,15 @@ func show_info(item: InventoryItem) -> void:
 			lines.append("Boosted to %d%% strength." % roundi(multiplier / item.get_multiplier() * 100.0))
 		if backpack.items.has(item) and backpack.get_condition_factor(item) <= 0.0:
 			lines.append("INACTIVE")
+		var set_id: StringName = item.data.item_set
+		if set_id != &"" and backpack.items.has(item):
+			var count: int = backpack.get_set_count(set_id)
+			if count >= ItemData.SET_SIZE:
+				lines.append("%s SET ACTIVE" % ItemData.SET_NAME[set_id])
+			else:
+				lines.append("%s set: %d/%d touching" % [ItemData.SET_NAME[set_id].capitalize(), count, ItemData.SET_SIZE])
+		if item.stored_coupons > 0:
+			lines.append("Saved up: %d coupons." % item.stored_coupons)
 	lines.append("")
 	lines.append("Sells for %d coupons." % item.get_sell_value())
 	info_label.text = "\n".join(lines)

@@ -20,9 +20,18 @@ class Result:
 	func get_weapon_mods(weapon: InventoryItem) -> StatSum:
 		return weapon_mods.get(weapon, StatSum.new())
 
+## Fanny Packs can add this many rows on top of the starting size
+const MAX_EXTRA_ROWS: int = 2
+
+var base_height: int
+
 func _init(_width: int = 5, _height: int = 4) -> void:
 	width = _width
 	height = _height
+	base_height = _height
+
+func get_max_height() -> int:
+	return base_height + MAX_EXTRA_ROWS
 
 #region Placement
 func is_inside(c: Vector2i) -> bool:
@@ -150,7 +159,38 @@ func get_condition_factor(item: InventoryItem) -> float:
 			return 1.0 if touches_corner(item) else 0.0
 		ItemData.Condition.PER_NEIGHBOR:
 			return float(get_neighbors(item).size())
+		ItemData.Condition.FULL_ROW:
+			return 1.0 if is_row_full(item) else 0.0
+		ItemData.Condition.EDGE:
+			return 1.0 if touches_edge(item) else 0.0
+		ItemData.Condition.PER_EMPTY_NEIGHBOR:
+			return float(get_empty_neighbor_cells(item).size())
 	return 1.0
+
+## every row the item sits in has no empty cells
+func is_row_full(item: InventoryItem) -> bool:
+	var rows: Dictionary = {}
+	for c in item.get_cells():
+		rows[c.y] = true
+	for y in rows:
+		for x in width:
+			if item_at(Vector2i(x, y)) == null:
+				return false
+	return true
+
+func touches_edge(item: InventoryItem) -> bool:
+	return item.get_cells().any(func(c): return c.x == 0 or c.y == 0 or c.x == width - 1 or c.y == height - 1)
+
+## empty cells inside the backpack that share a side with the item
+func get_empty_neighbor_cells(item: InventoryItem) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = item.get_cells()
+	var empty: Array[Vector2i] = []
+	for c in cells:
+		for offset in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next: Vector2i = c + offset
+			if is_inside(next) and !cells.has(next) and !empty.has(next) and item_at(next) == null:
+				empty.append(next)
+	return empty
 
 ## the items a trinket actually changes: weapons for weapon stats,
 ## other trinkets for potency
@@ -181,6 +221,36 @@ func preview_targets(item: InventoryItem, at: Vector2i) -> Array[InventoryItem]:
 		items.erase(item)
 	item.cell = old_cell
 	return result
+#endregion
+
+#region Sets
+## size of the biggest group of touching items from the set
+func get_set_count(set_id: StringName) -> int:
+	var members: Array[InventoryItem] = items.filter(func(i: InventoryItem): return i.data.item_set == set_id)
+	var best: int = 0
+	var seen: Dictionary = {}
+	for start in members:
+		if seen.has(start): continue
+		# flood fill through touching members
+		var group: int = 0
+		var open: Array[InventoryItem] = [start]
+		seen[start] = true
+		while !open.is_empty():
+			var item: InventoryItem = open.pop_back()
+			group += 1
+			for other in members:
+				if !seen.has(other) and are_adjacent(item, other):
+					seen[other] = true
+					open.append(other)
+		best = maxi(best, group)
+	return best
+
+func get_active_sets() -> Array[StringName]:
+	var active: Array[StringName] = []
+	for set_id in ItemData.SET_NAME:
+		if get_set_count(set_id) >= ItemData.SET_SIZE:
+			active.append(set_id)
+	return active
 #endregion
 
 #region Stats
@@ -214,5 +284,12 @@ func compute() -> Result:
 				for target in targets:
 					if target.is_weapon():
 						result.weapon_mods[target].add(modifier, strength)
+	for set_id in get_active_sets():
+		var bonus: StatModifier = ItemData.get_set_bonus(set_id)
+		if bonus.is_player_stat():
+			result.player_mods.add(bonus)
+		else:
+			for weapon in result.weapon_mods:
+				result.weapon_mods[weapon].add(bonus)
 	return result
 #endregion

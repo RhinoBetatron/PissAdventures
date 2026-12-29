@@ -14,6 +14,9 @@ class_name Player extends CharacterBody2D
 @export var dash_duration: float = 0.15
 @export var dash_cooldown: float = 1.0
 @export var afterimage_interval: float = 0.03
+## Snow Globe freeze, see freeze_nearby_enemies()
+const SNOW_GLOBE_RADIUS: float = 56.0
+const SNOW_GLOBE_TIME: float = 0.8
 
 @export_group("Co-op")
 @export var revive_time: float = 3.0
@@ -136,12 +139,23 @@ func dash(direction: Vector2) -> void:
 	hitbox.is_intangible = true
 	dashed.emit()
 	Audio.play(&"dash")
+	if has_special(&"snow_globe"):
+		freeze_nearby_enemies()
 	spawn_afterimages()
 	await get_tree().create_timer(dash_duration, false).timeout
 	is_dashing = false
 	hitbox.is_intangible = false
 	await get_tree().create_timer(maxf(dash_cooldown - dash_duration, 0.0), false).timeout
 	is_dash_ready = true
+
+func has_special(special: StringName) -> bool:
+	return backpack != null and backpack.items.any(func(i: InventoryItem): return i.data.special == special)
+
+## Snow Globe: enemies close by when you dash stop for a moment
+func freeze_nearby_enemies() -> void:
+	for enemy in EnemyStore.enemies.keys():
+		if is_instance_valid(enemy) and enemy.global_position.distance_to(global_position) < SNOW_GLOBE_RADIUS:
+			enemy.freeze(SNOW_GLOBE_TIME)
 
 func spawn_afterimages() -> void:
 	while is_dashing:
@@ -215,6 +229,8 @@ func refresh_stats() -> void:
 ## straight away, anything else waits in the stash until you pack it
 func receive_item(item: InventoryItem) -> void:
 	RunState.items_found += 1
+	if use_instant_item(item):
+		return
 	if item.is_weapon():
 		var target: InventoryItem = backpack.find_merge_target(item)
 		if target != null:
@@ -227,6 +243,22 @@ func receive_item(item: InventoryItem) -> void:
 	else:
 		RunState.add_coupons(item.get_sell_value())
 		DamageNumbers.display_text("STASH FULL: +%d COUPONS" % item.get_sell_value(), global_position + Vector2(0, -16), Color("#9be35a"))
+
+## items like the Fanny Pack work the moment you get them and never take
+## up space; returns true if `item` was one of those
+func use_instant_item(item: InventoryItem) -> bool:
+	if !ItemData.INSTANT_SPECIALS.has(item.data.special): return false
+	match item.data.special:
+		&"extra_row":
+			if backpack.height < backpack.get_max_height():
+				backpack.height += 1
+				backpack.changed.emit()
+				DamageNumbers.display_text("+1 BACKPACK ROW", global_position + Vector2(0, -16), Color("#7cf"))
+			else:
+				RunState.add_coupons(item.get_sell_value())
+				DamageNumbers.display_text("NO ROOM FOR MORE: +%d COUPONS" % item.get_sell_value(), global_position + Vector2(0, -16), Color("#9be35a"))
+	Audio.play(&"item_pickup")
+	return true
 
 ## false if the stash is already full
 func add_to_stash(item: InventoryItem, at: int = -1) -> bool:

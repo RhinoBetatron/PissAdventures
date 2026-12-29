@@ -23,6 +23,9 @@ var price_tag_until_ms: int = 0
 
 const PRICE_TAG_DURATION_MS: int = 3000
 const CRIT_SPLASH_RADIUS: float = 20.0
+## Smoke Alarm: enemies this young (seconds) take extra damage
+const SMOKE_ALARM_TIME: float = 1.0
+const SMOKE_ALARM_BONUS: float = 1.5
 
 func _ready() -> void:
 	# hurtboxes are only ever detected by attacks, they don't detect anything themselves
@@ -46,6 +49,8 @@ func take_damage(attack: Attack) -> bool:
 		amount *= attack.crit_modifier
 	if get_parent() is Enemy:
 		amount = get_parent().modify_incoming_damage(amount, attack)
+		if get_parent().get_age() < SMOKE_ALARM_TIME and PlayerRegistry.any_player_has(&"smoke_alarm"):
+			amount *= SMOKE_ALARM_BONUS
 	if Time.get_ticks_msec() < price_tag_until_ms:
 		amount *= 1.0 + price_tag_bonus
 	if attack.price_tag_bonus > 0.0:

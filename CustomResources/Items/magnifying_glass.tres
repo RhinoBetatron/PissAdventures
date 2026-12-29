@@ -29,3 +29,4 @@ target = 2
 condition = 0
 modifiers = Array[ExtResource("1_xvhnv")]([SubResource("Resource_tfmwp"), SubResource("Resource_2byeq")])
 is_offered = true
+item_set = &"gadgets"

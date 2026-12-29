@@ -10,6 +10,8 @@ const TRINKETS: Array[String] = [
 	"magnifying_glass", "glue_stick", "bookend", "shopping_cart", "calculator", "receipt",
 	"barcode_scanner", "coin_purse", "battery", "hot_sauce", "bubble_wrap", "loyalty_card",
 	"clearance_sticker", "bouncy_ball", "golden_ticket", "store_map", "security_badge",
+	"fanny_pack", "piggy_bank", "snow_globe", "fortune_cookie", "smoke_alarm", "rubber_duck",
+	"stacked_cans", "doorstop", "air_freshener",
 ]
 const WEAPONS: Array[String] = ["revolver", "bee_gun", "fish_gun", "pencil", "cactus_gun", "sniper"]
 ## in the order the character select shows them

@@ -24,3 +24,4 @@ condition = 0
 modifiers = Array[ExtResource("1_hvjun")]([SubResource("Resource_42r0e")])
 is_offered = true
 is_found = true
+item_set = &"gadgets"
