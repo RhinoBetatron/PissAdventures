@@ -1,7 +1,8 @@
 class_name Biome extends RefCounted
 
-## What each act looks and plays like: its floor tiles, music and the mix of
-## enemies that turn up. Endless mode cycles through them again.
+## What each act looks and plays like: its floor tiles, music, the mix of
+## enemies that turn up and the boss at the end. Endless mode cycles
+## through them again.
 
 enum Type {
 	## act 1: blobs, caterpillars and roombas between the shelves
@@ -28,6 +29,18 @@ const MUSIC: Dictionary = {
 	Type.STOCKROOM: &"act1",
 	Type.FLEA_MARKET: &"act2",
 	Type.LANDFILL: &"act3",
+}
+
+const BOSS: Dictionary = {
+	Type.STOCKROOM: preload("res://Scenes/Entities/Enemies/boss.tscn"),
+	Type.FLEA_MARKET: preload("res://Scenes/Entities/Enemies/king_froggy.tscn"),
+	Type.LANDFILL: preload("res://Scenes/Entities/Enemies/final_bill.tscn"),
+}
+
+const BOSS_NAME: Dictionary = {
+	Type.STOCKROOM: "THE REGIONAL MANAGER",
+	Type.FLEA_MARKET: "KING FROGGY",
+	Type.LANDFILL: "THE FINAL BILL",
 }
 
 const BLOB: PackedScene = preload("res://Scenes/Entities/Enemies/blob.tscn")
