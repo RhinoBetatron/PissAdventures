@@ -22,6 +22,8 @@ func _on_player_on_death() -> void:
 	if is_shown: return
 	is_shown = true
 	visible = true
+	Audio.stop_music()
+	Audio.play(&"game_over")
 	$AnimationPlayer.play("fade_in")
 	try_again_button.grab_focus()
 	show_banked_coupons()

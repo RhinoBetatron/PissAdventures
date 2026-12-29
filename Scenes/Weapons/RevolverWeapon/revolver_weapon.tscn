@@ -42,6 +42,7 @@ _data = {
 
 [node name="RevolverWeapon" type="Node2D" node_paths=PackedStringArray("sprite", "attack_position", "animation_player")]
 script = ExtResource("1_nil0b")
+fire_sound = &"shot_revolver"
 attack_scene = ExtResource("2_10a5b")
 sprite = NodePath("Sprite2D")
 attack_position = NodePath("Marker2D")

@@ -1,5 +1,8 @@
 class_name MainMenu extends Control
 
+func _ready() -> void:
+	Audio.play_music(&"menu")
+
 func _on_play_button_pressed() -> void:
 	LoadingManager.load_scene("res://Scenes/Menu/character_select.tscn")
 	

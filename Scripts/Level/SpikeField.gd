@@ -83,6 +83,7 @@ func set_phase(new_phase: Phase) -> void:
 	queue_redraw()
 
 func stab() -> void:
+	Audio.play(&"spike")
 	for player in PlayerRegistry.get_living_players():
 		hit_if_on_spikes(player, player.hitbox, player_attack)
 	for enemy in director.wave:

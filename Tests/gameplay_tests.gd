@@ -51,6 +51,10 @@ func _ready() -> void:
 	await run("debt levels unlock at floor 4 and make enemies tougher", test_debt)
 	await run("meta progress survives a save and load", test_persistence)
 	await run("pawn shop buttons buy things and refresh", test_pawn_shop)
+	await run("every sound and track the game asks for exists", test_sounds_exist)
+	await run("music follows the act, the boss fight and its end", test_music_follows_floor)
+	await run("the same sound can't restart within a few frames", test_sound_repeat_limit)
+	await run("volume settings save and reach the audio buses", test_volume_settings)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -554,3 +558,89 @@ func test_pawn_shop() -> bool:
 		and bee_button.disabled and shop.coupons_label.text == "20 COUPONS"
 	shop.queue_free()
 	return ok
+
+## scans the code for sound names so a typo or a missing file fails here
+## instead of going quietly silent in game
+func test_sounds_exist() -> bool:
+	var names: Dictionary = {}
+	var pattern := RegEx.create_from_string("&\"(\\w+)\"")
+	for path in find_files("res://Scripts", ".gd") + find_files("res://Scenes", ".tscn"):
+		for line in FileAccess.get_file_as_string(path).split("\n"):
+			if !(line.contains("Audio.play") or line.contains("fire_sound =")): continue
+			for m in pattern.search_all(line):
+				names[StringName(m.get_string(1))] = path
+	for sound in Pickup.SOUND.values():
+		names[sound] = "Pickup.gd"
+	for sound in Audio.VOLUME.keys():
+		names[sound] = "Audio.gd"
+	var ok: bool = names.size() > 30
+	for sound in names:
+		if !ResourceLoader.exists(Audio.SFX_DIR + sound + ".wav") and !ResourceLoader.exists(Audio.MUSIC_DIR + sound + ".ogg"):
+			print("    missing sound %s (used in %s)" % [sound, names[sound]])
+			ok = false
+	for act in 3:
+		RunState.current_floor = act * RunState.FLOORS_PER_ACT + 1
+		if !ResourceLoader.exists(Audio.MUSIC_DIR + Audio.get_floor_track() + ".ogg"):
+			ok = false
+	RunState.current_floor = 1
+	return ok
+
+func find_files(dir: String, extension: String) -> Array[String]:
+	var found: Array[String] = []
+	for file in DirAccess.get_files_at(dir):
+		if file.ends_with(extension):
+			found.append(dir.path_join(file))
+	for sub in DirAccess.get_directories_at(dir):
+		found.append_array(find_files(dir.path_join(sub), extension))
+	return found
+
+func test_music_follows_floor() -> bool:
+	var floors: FloorManager = main.get_node("FloorManager")
+	var director: RoomDirector = main.get_node("RoomDirector")
+	floors.announce_floor()
+	var act_one: bool = Audio.current_music == &"act1"
+	RunState.current_floor = 4
+	floors.announce_floor()
+	var act_two: bool = Audio.current_music == &"act2"
+	RunState.current_floor = 1
+	var room: FloorPlan.Room = director.plan.exit_room
+	director.spawn_boss(room)
+	var boss_music: bool = Audio.current_music == &"boss"
+	room.type = FloorPlan.RoomType.BOSS
+	director.clear_room(room)
+	var back: bool = Audio.current_music == &"act1"
+	return act_one and act_two and boss_music and back
+
+func test_sound_repeat_limit() -> bool:
+	Audio.last_played_msec.clear()
+	Audio.play(&"coupon")
+	var first: int = Audio.last_played_msec.get(&"coupon", -1)
+	Audio.play(&"coupon")
+	var unchanged: bool = Audio.last_played_msec[&"coupon"] == first
+	# a different sound isn't held back
+	Audio.play(&"hit")
+	var other: bool = Audio.last_played_msec.has(&"hit")
+	# the limit is in real time, which headless frames can outrun
+	while Time.get_ticks_msec() <= first + Audio.MIN_REPEAT_MSEC:
+		await get_tree().process_frame
+	Audio.play(&"coupon")
+	var later: bool = Audio.last_played_msec[&"coupon"] > first
+	return first >= 0 and unchanged and other and later
+
+func test_volume_settings() -> bool:
+	var menu: PauseMenu = main.get_node("PauseMenu")
+	var before: float = SaveData.sfx_volume
+	menu.sfx_button.pressed.emit()
+	var stepped: bool = is_equal_approx(SaveData.sfx_volume, snappedf(before + PauseMenu.VOLUME_STEP, PauseMenu.VOLUME_STEP))
+	var bus: int = AudioServer.get_bus_index(&"Sfx")
+	var applied: bool = is_equal_approx(AudioServer.get_bus_volume_db(bus), linear_to_db(SaveData.sfx_volume))
+	# wraps round to off and mutes the bus
+	for i in 6:
+		if SaveData.sfx_volume == 0.0: break
+		menu.sfx_button.pressed.emit()
+	var muted: bool = SaveData.sfx_volume == 0.0 and AudioServer.is_bus_mute(bus)
+	var labelled: bool = menu.sfx_button.text == "SOUND 0%"
+	SaveData.sfx_volume = 0.8
+	SaveData.music_volume = 0.6
+	Audio.apply_volumes()
+	return stepped and applied and muted and labelled and bus > 0

@@ -42,6 +42,8 @@ func win() -> void:
 	SaveData.record_win()
 	run_won.emit()
 	get_tree().paused = true
+	Audio.stop_music()
+	Audio.play(&"victory")
 	var screen := VictoryScreen.new()
 	screen.keep_going.connect(_on_keep_going)
 	get_parent().add_child(screen)
@@ -56,6 +58,7 @@ func open_portal() -> void:
 	get_parent().add_child(portal)
 	portal.global_position = get_portal_position(spawn_positions.plan.exit_room)
 	DamageNumbers.display_text("PORTAL OPEN", portal.global_position + Vector2(0, -14), Color("#c9f"))
+	Audio.play(&"portal_open")
 	portal_opened.emit(portal)
 
 ## two tiles above the middle, out of the way of the reward pile
@@ -108,6 +111,7 @@ func apply_sale(price: int) -> int:
 	return maxi(roundi(price * FloorEvent.shop_price_multiplier(RunState.floor_event)), 1)
 
 func announce_floor() -> void:
+	Audio.play_music(Audio.get_floor_track())
 	var subtitle: String = "ACT %d" % (RunState.get_act() + 1)
 	var color: Color = Color.WHITE
 	if RunState.is_boss_floor():
@@ -127,6 +131,7 @@ func set_power_cut(enabled: bool) -> void:
 		power_cut = null
 
 func next_floor() -> void:
+	Audio.play(&"portal_enter")
 	collect_leftover_pickups()
 	clear_floor()
 	RunState.advance_floor()

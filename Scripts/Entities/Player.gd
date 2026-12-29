@@ -135,6 +135,7 @@ func dash(direction: Vector2) -> void:
 	dash_direction = direction.normalized()
 	hitbox.is_intangible = true
 	dashed.emit()
+	Audio.play(&"dash")
 	spawn_afterimages()
 	await get_tree().create_timer(dash_duration, false).timeout
 	is_dashing = false
@@ -164,6 +165,7 @@ func spawn_afterimages() -> void:
 		await get_tree().create_timer(afterimage_interval, false).timeout
 
 func _on_damaged(_amount: int, _is_critical: bool, _attack: Attack) -> void:
+	Audio.play(&"player_hurt")
 	GameFeel.shake(0.4)
 	GameFeel.hit_stop(0.05)
 
@@ -307,6 +309,7 @@ func go_down() -> void:
 	is_dashing = false
 	sprite.modulate = Color(0.6, 0.6, 0.6)
 	DamageNumbers.display_text("DOWN", global_position + Vector2(0, -18), Color("#f66"))
+	Audio.play(&"player_die")
 	downed.emit()
 
 ## called when the whole team is down: downed players die for real
@@ -326,6 +329,7 @@ func update_revive(delta: float) -> void:
 		revive()
 
 func revive() -> void:
+	Audio.play(&"revive")
 	is_downed = false
 	alive = true
 	revive_progress = 0.0

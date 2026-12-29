@@ -149,6 +149,7 @@ func lock_room(room: FloorPlan.Room) -> void:
 	get_parent().add_child(barrier)
 	DamageNumbers.display_text("LOCKED", SpawnPositions.tile_to_world(room.get_center()) + Vector2(0, -20), Color("#f66"))
 	GameFeel.shake(0.3)
+	Audio.play(&"door_lock")
 	room_locked.emit(room)
 	start_next_wave()
 
@@ -216,6 +217,8 @@ func spawn_boss(room: FloorPlan.Room) -> Enemy:
 	get_parent().add_child(BossBar.create(boss))
 	DamageNumbers.display_text(boss.boss_name, boss.global_position + Vector2(0, -40), Color("#fbb954"))
 	GameFeel.shake(0.6)
+	Audio.play(&"boss_intro")
+	Audio.play_music(&"boss")
 	return boss
 
 func clear_room(room: FloorPlan.Room) -> void:
@@ -227,6 +230,11 @@ func clear_room(room: FloorPlan.Room) -> void:
 	remove_barrier()
 	var center: Vector2 = SpawnPositions.tile_to_world(room.get_center())
 	DamageNumbers.display_text("CLEARED", center + Vector2(0, -20), Color("#9be35a"))
+	if room.type == FloorPlan.RoomType.BOSS:
+		Audio.play(&"boss_die")
+		Audio.play_music(Audio.get_floor_track())
+	else:
+		Audio.play(&"room_clear")
 	drop_reward(room, center)
 	room_cleared.emit(room)
 

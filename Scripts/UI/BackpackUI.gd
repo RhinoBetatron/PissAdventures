@@ -139,6 +139,8 @@ func show_info(item: InventoryItem) -> void:
 
 func show_message(text: String, is_warning: bool = false) -> void:
 	message_label.text = text
+	if is_warning:
+		Audio.play(&"deny")
 	message_label.label_settings.font_color = Color("#f66") if is_warning else Color("#9be35a")
 
 func get_item_at_cursor() -> InventoryItem:
@@ -159,6 +161,7 @@ func interact() -> void:
 			held_origin = item.cell
 			held_origin_rotation = item.rotation
 			backpack.remove(item)
+			Audio.play(&"backpack_rotate")
 		refresh()
 		return
 	var overlapping: Array[InventoryItem] = backpack.get_overlapping(held, cursor)
@@ -168,8 +171,10 @@ func interact() -> void:
 		held = null
 		backpack.changed.emit()
 		show_message("MERGED INTO %s" % target.get_display_name())
+		Audio.play(&"item_pickup")
 	elif backpack.can_place(held, cursor):
 		backpack.place(held, cursor)
+		Audio.play(&"backpack_place")
 		held = null
 		message_label.text = ""
 	elif overlapping.size() == 1 and backpack.fits_inside(held, cursor):
@@ -210,6 +215,7 @@ func swap(other: InventoryItem) -> void:
 func rotate_held() -> void:
 	if held == null: return
 	held.rotate()
+	Audio.play(&"backpack_rotate")
 	refresh()
 
 func sell_held() -> void:
@@ -221,6 +227,7 @@ func sell_held() -> void:
 		return
 	var value: int = held.get_sell_value()
 	RunState.add_coupons(value)
+	Audio.play(&"buy")
 	show_message("SOLD %s FOR %d COUPONS" % [held.data.name, value])
 	held = null
 	# selling can remove a weapon that was in the backpack before it was picked up
