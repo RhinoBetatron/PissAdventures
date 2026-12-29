@@ -15,6 +15,14 @@ enum Type {
 	LUCKY_DAY,
 	## the lights are out; you only see around players
 	POWER_CUT,
+	## huge waves, double coupons, every enemy drops one
+	BLACK_FRIDAY,
+	## no hearts anywhere, but better items
+	HEALTH_INSPECTION,
+	## the first item in every shop is free
+	GRAND_OPENING,
+	## what's in your backpack stays where it is
+	STOCKTAKE,
 }
 
 const NAME: Dictionary = {
@@ -24,6 +32,10 @@ const NAME: Dictionary = {
 	Type.OVERTIME: "OVERTIME",
 	Type.LUCKY_DAY: "LUCKY DAY",
 	Type.POWER_CUT: "POWER CUT",
+	Type.BLACK_FRIDAY: "BLACK FRIDAY",
+	Type.HEALTH_INSPECTION: "HEALTH INSPECTION",
+	Type.GRAND_OPENING: "GRAND OPENING",
+	Type.STOCKTAKE: "STOCKTAKE",
 }
 
 const DESCRIPTION: Dictionary = {
@@ -33,6 +45,10 @@ const DESCRIPTION: Dictionary = {
 	Type.OVERTIME: "More XP, tougher enemies.",
 	Type.LUCKY_DAY: "Rooms drop more items, and rarer ones.",
 	Type.POWER_CUT: "The lights are out.",
+	Type.BLACK_FRIDAY: "Huge waves. Coupons everywhere.",
+	Type.HEALTH_INSPECTION: "No hearts. Better items.",
+	Type.GRAND_OPENING: "First item in every shop is free.",
+	Type.STOCKTAKE: "Your backpack is locked this floor.",
 }
 
 ## chance for a floor (from floor 2, not boss floors) to have an event
@@ -50,10 +66,27 @@ static func pick(floor_seed: int, floor_number: int, is_boss_floor: bool) -> Typ
 	return rng.randi_range(1, Type.size() - 1) as Type
 
 static func wave_multiplier(type: Type) -> float:
-	return 1.4 if type == Type.RUSH_HOUR else 1.0
+	match type:
+		Type.RUSH_HOUR: return 1.4
+		Type.BLACK_FRIDAY: return 1.7
+	return 1.0
 
 static func coupon_multiplier(type: Type) -> float:
-	return 1.5 if type == Type.RUSH_HOUR else 1.0
+	match type:
+		Type.RUSH_HOUR: return 1.5
+		Type.BLACK_FRIDAY: return 2.0
+	return 1.0
+
+## chance for a normal enemy to drop a coupon
+static func enemy_coupon_chance(type: Type, base: float) -> float:
+	return 1.0 if type == Type.BLACK_FRIDAY else base
+
+static func has_hearts(type: Type) -> bool:
+	return type != Type.HEALTH_INSPECTION
+
+## room and shop items roll rarity like an elite's drop
+static func has_better_items(type: Type) -> bool:
+	return type in [Type.LUCKY_DAY, Type.HEALTH_INSPECTION]
 
 static func shop_price_multiplier(type: Type) -> float:
 	return 0.5 if type == Type.CLEARANCE else 1.0

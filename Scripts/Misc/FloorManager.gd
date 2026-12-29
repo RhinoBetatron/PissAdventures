@@ -96,9 +96,12 @@ func stock_shop(room: FloorPlan.Room) -> void:
 	var center: Vector2 = SpawnPositions.tile_to_world(room.get_center())
 	var offers: Array[ShopOffer] = []
 	for i in shop_items:
-		var item: InventoryItem = Catalog.roll_found()
+		var item: InventoryItem = Catalog.roll_found(FloorEvent.has_better_items(RunState.floor_event))
 		offers.append(ShopOffer.create_item(item, get_shop_price(item)))
-	offers.append(ShopOffer.create_heart(get_heart_price()))
+	if RunState.floor_event == FloorEvent.Type.GRAND_OPENING:
+		offers[0].price = 0
+	if FloorEvent.has_hearts(RunState.floor_event):
+		offers.append(ShopOffer.create_heart(get_heart_price()))
 	# a key for this floor's vault, if it has one
 	if !spawn_positions.plan.get_rooms_of_type(FloorPlan.RoomType.VAULT).is_empty():
 		offers.append(ShopOffer.create_key(apply_sale(key_price + RunState.current_floor)))

@@ -173,6 +173,9 @@ func interact() -> void:
 		return
 	if held == null:
 		var item: InventoryItem = backpack.item_at(cursor)
+		if item != null and RunState.floor_event == FloorEvent.Type.STOCKTAKE:
+			show_message("STOCKTAKE: NOTHING MOVES THIS FLOOR", true)
+			return
 		if item != null:
 			held = item
 			held_origin = item.cell
@@ -194,6 +197,8 @@ func interact() -> void:
 		Audio.play(&"backpack_place")
 		held = null
 		message_label.text = ""
+	elif overlapping.size() == 1 and backpack.fits_inside(held, cursor) and RunState.floor_event == FloorEvent.Type.STOCKTAKE:
+		show_message("STOCKTAKE: NOTHING MOVES THIS FLOOR", true)
 	elif overlapping.size() == 1 and backpack.fits_inside(held, cursor):
 		swap(overlapping[0])
 	else:

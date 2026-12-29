@@ -180,8 +180,12 @@ func spawn_afterimages() -> void:
 		tween.tween_callback(ghost.queue_free)
 		await get_tree().create_timer(afterimage_interval, false).timeout
 
-func _on_damaged(_amount: int, _is_critical: bool, _attack: Attack) -> void:
+func _on_damaged(amount: int, _is_critical: bool, attack: Attack) -> void:
 	Audio.play(&"player_hurt")
+	if is_instance_valid(attack):
+		var source: Enemy = Enemy.find_owner(attack)
+		if source != null:
+			source.dealt_damage.emit(amount)
 	GameFeel.shake(0.4)
 	GameFeel.hit_stop(0.05)
 

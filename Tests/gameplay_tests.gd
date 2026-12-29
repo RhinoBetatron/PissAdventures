@@ -75,6 +75,7 @@ func _ready() -> void:
 	await run("the codex remembers items and enemies met, across saves", test_codex_marks)
 	await run("the codex screen lists everything and counts what's been seen", test_codex_screen)
 	await run("the main menu's daily and codex buttons only do their own thing", test_main_menu_buttons)
+	await run("thrifty elites drop triple coupons", test_thrifty_elite)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -1004,3 +1005,15 @@ func test_main_menu_buttons() -> bool:
 		spaced = spaced and tops[i + 1] - tops[i] >= MainMenu.MENU_BUTTON_HEIGHT
 	menu.queue_free()
 	return ok and spaced
+
+func test_thrifty_elite() -> bool:
+	var hook: ExperienceHook = main.get_node("ExperienceHook")
+	var b: Enemy = BLOB.instantiate()
+	var affix := EliteAffix.new()
+	affix.affix = EliteAffix.Affix.THRIFTY
+	b.add_child(affix)
+	main.add_child(b)
+	b.global_position = player().global_position + Vector2(15, 0)
+	hook.drop_loot(10, b)
+	await frames(60)
+	return RunState.coupons == hook.elite_coupons * EliteAffix.THRIFTY_COUPON_MULTIPLIER

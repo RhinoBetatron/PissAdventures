@@ -29,6 +29,8 @@ var sprite_direction: int = SpriteDirection.LEFT
 
 const FROZEN_TINT := Color(0.55, 0.8, 1.0)
 
+## when it hurts a player, for things like the vampiric affix
+signal dealt_damage(amount: int)
 signal _die(experience: int)
 signal die_no_args()
 
@@ -100,6 +102,20 @@ func spawn_attack(spawn_offset: Vector2 = Vector2.ZERO) -> void:
 	instantiated_attack.global_position = attack_starting_point + spawn_offset
 	await get_tree().create_timer(attack_cooldown).timeout
 	is_attack_on_cooldown = false
+
+## the enemy behind an attack (its own projectile or contact damage), or null
+static func find_owner(attack: Node) -> Enemy:
+	var node: Node = attack
+	while node != null and !(node is Enemy):
+		node = node.get_parent()
+	return node as Enemy
+
+## gone without dying: no XP, no loot (escaped raccoons, faded ghosts)
+func vanish() -> void:
+	if is_queued_for_deletion(): return
+	_on_death()
+	die_no_args.emit()
+	queue_free()
 
 func die():
 	Audio.play(&"enemy_die")

@@ -65,9 +65,7 @@ func escape() -> void:
 	Audio.play(&"dash")
 	stolen = 0
 	escaped.emit()
-	_on_death()
-	die_no_args.emit()
-	queue_free()
+	vanish()
 
 func die() -> void:
 	if stolen > 0:

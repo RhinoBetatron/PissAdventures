@@ -69,6 +69,10 @@ func _ready() -> void:
 	await run("the claw machine takes coupons, gives prizes and runs out", test_claw_machine, true)
 	await run("the break room heals or ranks up a trinket, not both", test_break_room, true)
 	await run("the returns desk opens the backpack with double sell prices", test_returns_desk, true)
+	await run("black friday: huge waves, double coupons, every enemy drops one", test_black_friday, true)
+	await run("health inspection: no hearts from rooms or shops, better items", test_health_inspection, true)
+	await run("grand opening: the first item in a shop is free", test_grand_opening, true)
+	await run("stocktake: nothing in the backpack moves, new items still go in", test_stocktake, true)
 	await run("claw machines and desks are cleared with the floor", test_props_cleared, true)
 	await run("the boss room spawns the boss with its health bar", test_boss_spawns, true)
 	await run("the boss fires rings, charges and summons blobs into the fight", test_boss_moves, true)
@@ -1045,3 +1049,65 @@ func test_props_cleared() -> bool:
 	main.get_node("FloorManager").next_floor()
 	await frames(3)
 	return props.all(func(prop): return !is_instance_valid(prop))
+
+func test_black_friday() -> bool:
+	var room: FloorPlan.Room = first_fight_room()
+	RunState.floor_event = FloorEvent.Type.NONE
+	var normal: int = director().get_wave_budget(room, 0)
+	RunState.floor_event = FloorEvent.Type.BLACK_FRIDAY
+	var friday: int = director().get_wave_budget(room, 0)
+	var ok: bool = friday > normal * 1.5 and FloorEvent.coupon_multiplier(RunState.floor_event) == 2.0 \
+		and FloorEvent.enemy_coupon_chance(RunState.floor_event, 0.3) == 1.0
+	RunState.floor_event = FloorEvent.Type.NONE
+	return ok and FloorEvent.enemy_coupon_chance(RunState.floor_event, 0.3) == 0.3
+
+func test_health_inspection() -> bool:
+	RunState.floor_event = FloorEvent.Type.HEALTH_INSPECTION
+	var room: FloorPlan.Room = first_fight_room()
+	room.type = FloorPlan.RoomType.ELITE
+	var before: Array = main.get_children()
+	director().drop_reward(room, player().global_position + Vector2(400, 400))
+	main.get_node("FloorManager").stock_shop(plan().exit_room)
+	await render_frames(2)
+	var added: Array = main.get_children().filter(func(n): return !before.has(n))
+	var hearts: int = added.filter(func(n): return (n is Pickup and n.kind == Pickup.Kind.HEART) or (n is ShopOffer and n.item == null and !n.is_key)).size()
+	var items: bool = added.any(func(n): return n is ItemPickup)
+	RunState.floor_event = FloorEvent.Type.NONE
+	room.type = FloorPlan.RoomType.COMBAT
+	return hearts == 0 and items and FloorEvent.has_better_items(FloorEvent.Type.HEALTH_INSPECTION)
+
+func test_grand_opening() -> bool:
+	RunState.floor_event = FloorEvent.Type.GRAND_OPENING
+	var before: Array = main.get_children()
+	main.get_node("FloorManager").stock_shop(plan().exit_room)
+	await render_frames(2)
+	var offers: Array = main.get_children().filter(func(n): return n is ShopOffer and !before.has(n))
+	var free: Array = offers.filter(func(o): return o.get_price() == 0)
+	RunState.coupons = 0
+	var bought: bool = free.size() == 1 and free[0].item != null and free[0].try_buy(player())
+	RunState.floor_event = FloorEvent.Type.NONE
+	return bought and player().stash.size() == 1 and RunState.coupons == 0
+
+func test_stocktake() -> bool:
+	RunState.floor_event = FloorEvent.Type.STOCKTAKE
+	var p := player()
+	var flow: UpgradeUI = main.get_node("UpgradeOverlay")
+	var ui: BackpackUI = flow.backpack_ui
+	flow.open_backpack(p)
+	await frames(1)
+	var starter: InventoryItem = p.backpack.items.filter(func(i): return !i.is_weapon())[0]
+	var cell: Vector2i = starter.cell
+	ui.cursor = cell
+	ui.interact()
+	var stuck: bool = ui.held == null and starter.cell == cell and p.backpack.items.has(starter)
+	# a new item can still be packed into an empty cell
+	var fresh := InventoryItem.create(Catalog.get_item(&"whetstone"))
+	ui.held = fresh
+	ui.held_origin = Backpack.NO_CELL
+	ui.cursor = p.backpack.find_free_spot(fresh)
+	ui.interact()
+	var packed: bool = p.backpack.items.has(fresh)
+	ui.try_close()
+	await frames(1)
+	RunState.floor_event = FloorEvent.Type.NONE
+	return stuck and packed

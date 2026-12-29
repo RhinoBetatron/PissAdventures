@@ -64,10 +64,12 @@ func drop_loot(experience: int, enemy: Enemy) -> void:
 	RunState.enemies_killed += 1
 	var at: Vector2 = enemy.global_position
 	var parent: Node = enemy.get_parent()
-	spawn_pickup(parent, at, Pickup.create(Pickup.Kind.EXPERIENCE, experience, gain_exp))
+	if experience > 0:
+		spawn_pickup(parent, at, Pickup.create(Pickup.Kind.EXPERIENCE, experience, gain_exp))
 	if enemy.is_elite:
-		spawn_pickup(parent, at, Pickup.create(Pickup.Kind.COUPON, elite_coupons, RunState.add_coupons))
-	elif randf() < coupon_drop_chance:
+		var coupons: int = elite_coupons * (EliteAffix.THRIFTY_COUPON_MULTIPLIER if EliteAffix.has_affix(enemy, EliteAffix.Affix.THRIFTY) else 1)
+		spawn_pickup(parent, at, Pickup.create(Pickup.Kind.COUPON, coupons, RunState.add_coupons))
+	elif randf() < FloorEvent.enemy_coupon_chance(RunState.floor_event, coupon_drop_chance):
 		spawn_pickup(parent, at, Pickup.create(Pickup.Kind.COUPON, 1, RunState.add_coupons))
 	if enemy.is_elite and randf() < elite_key_chance:
 		spawn_pickup(parent, at, Pickup.create(Pickup.Kind.KEY, 1, Callable()))

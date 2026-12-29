@@ -50,6 +50,8 @@ func _ready() -> void:
 
 ## a Security Badge in anyone's backpack takes 25% off, even mid-floor
 func get_price() -> int:
+	if price == 0:
+		return 0
 	if PlayerRegistry.any_player_has(&"discount"):
 		return maxi(roundi(price * BADGE_DISCOUNT), 1)
 	return price
@@ -92,4 +94,4 @@ func complain(text: String, player: Player) -> void:
 func _draw() -> void:
 	var color: Color = ItemData.RARITY_HIGHLIGHT[item.rarity] if item != null else (Color("#fbf236") if is_key else Color("#d95763"))
 	draw_circle(Vector2(0, 4), 5.0, Color(color, 0.35))
-	draw_string(FONT, Vector2(-12, 16), str(get_price()), HORIZONTAL_ALIGNMENT_CENTER, 24, 8, Color("#9be35a"))
+	draw_string(FONT, Vector2(-12, 16), str(get_price()) if get_price() > 0 else "FREE", HORIZONTAL_ALIGNMENT_CENTER, 24, 8, Color("#9be35a"))
