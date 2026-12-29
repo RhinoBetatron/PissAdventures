@@ -63,17 +63,24 @@ the floor number), so the same run always gets the same floors.
 Each act has its own floor tiles, music and enemy mix. Endless mode cycles
 through them again.
 
-| Act | Biome | Tiles | Enemies (weight) |
-|---|---|---|---|
-| 1 | The Stockroom | stone | Blob 3, Raupi 2, Roomba 2, Froggy 1, Eye Bat 1 |
-| 2 | The Flea Market | wood | Froggy 3, Eye Bat 2, Raccoon 2, Blob 1, Raupi 1 |
-| 3 | The Landfill | landfill | Blob Bot 3, Runaway Cart 2, Eye Bat 2, Froggy 1, Raccoon 1 |
+| Act | Biome | Tiles | Enemies (weight) | Boss |
+|---|---|---|---|---|
+| 1 | The Stockroom | stone | Blob 3, Raupi 2, Roomba 2, Froggy 1, Eye Bat 1 | The Regional Manager |
+| 2 | The Flea Market | wood | Froggy 3, Eye Bat 2, Raccoon 2, Blob 1, Raupi 1 | King Froggy |
+| 3 | The Landfill | landfill | Blob Bot 3, Runaway Cart 2, Eye Bat 2, Froggy 1, Raccoon 1 | The Final Bill |
 
 Shooting enemies are still left out of floor 1 (`EnemySpawner.ranged_from_floor`).
 
 - **Roomba:** ignores you and hoovers up pickups lying on the floor; spills them when killed.
 - **Raccoon:** steals coupons on touch, then flees. Kill it within 5s for double back; otherwise it escapes with them.
 - **Runaway Cart:** winds up (with an aim line), charges until it hits a wall, then is stunned. Hits harder while charging.
+- **The Final Bill** (floor 9): every attack is a line item shown under the
+  receipt and on the boss bar before it fires: Service Charge (ring), Late Fee
+  (aimed fans), Tax (a wall sweeping across the room with one gap), Paper Cuts
+  (spiral) and Subtotal (a raccoon and a roomba). Every 5 minutes of run time
+  adds a line item, up to 4, making each attack bigger. At half health it
+  offers to end the fight for all your coupons (at least 30); after 6 seconds
+  the offer goes and it gets faster.
 
 ## Tuning knobs
 
@@ -90,7 +97,7 @@ Shooting enemies are still left out of floor 1 (`EnemySpawner.ranged_from_floor`
 | Treasure choices | `FloorManager.treasure_choices` |
 | Room counts, loop / shop / vault / spike chances | constants at the top of `FloorPlan.gd` |
 | Floors per act, final floor | `RunState.FLOORS_PER_ACT`, `RunState.FINAL_FLOOR` |
-| Bosses | exported on `boss.tscn` and `king_froggy.tscn` |
+| Bosses | exported on `boss.tscn`, `king_froggy.tscn` and `final_bill.tscn` |
 | Spike timing and damage | `SpikeField` exports |
 | Each act's enemy mix, tiles and music | `Biome.gd` |
 | Roomba, Raccoon, Runaway Cart behaviour | exported on their scripts in `Scripts/Entities/Enemies/` |

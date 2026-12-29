@@ -2,6 +2,7 @@ class_name BossBar extends CanvasLayer
 
 ## Big health bar along the bottom of the screen while a boss is alive.
 ## Works with any boss that has `boss_name`, `health` and an `enraged` signal.
+## A boss with a `current_line_item` (the Final Bill) shows it after its name.
 
 const FONT: Font = preload("res://Assets/Font/tinypixel.otf")
 const BAR_SIZE := Vector2(1100, 28)
@@ -46,3 +47,5 @@ func _process(_delta: float) -> void:
 		return
 	bar.max_value = boss.health.MAX_HEALTH
 	bar.value = boss.health.health
+	var line_item: String = boss.get("current_line_item") if "current_line_item" in boss else ""
+	label.text = boss.boss_name + ("    " + line_item if line_item != "" else "")

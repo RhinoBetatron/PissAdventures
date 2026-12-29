@@ -23,6 +23,8 @@ func _ready() -> void:
 	var strategy: BotController.Strategy = BotController.Strategy.RUSH_EXIT if OS.get_environment("STRATEGY") == "rush" else BotController.Strategy.CLEAR_ALL
 	var max_floor: int = int(OS.get_environment("MAX_FLOOR")) if OS.get_environment("MAX_FLOOR") != "" else 9
 	var start: int = int(OS.get_environment("START")) if OS.get_environment("START") != "" else 0
+	# START_FLOOR=9 drops the bot straight onto a later floor, e.g. to fight a boss
+	start_floor = int(OS.get_environment("START_FLOOR")) if OS.get_environment("START_FLOOR") != "" else 1
 	for i in range(start, start + runs):
 		var result: Dictionary = await play(i, strategy, max_floor)
 		results.append(result)
@@ -30,10 +32,13 @@ func _ready() -> void:
 	print_summary()
 	get_tree().quit()
 
+var start_floor: int = 1
+
 func play(index: int, strategy: BotController.Strategy, max_floor: int) -> Dictionary:
 	Global.reset()
 	SaveData.wipe()
 	SaveData.unlocked_weapons = [0, 1, 2, 3, 4, 5]
+	RunState.current_floor = start_floor
 	var character: CharacterData = Catalog.characters[index % Catalog.characters.size()]
 	SaveData.selected_character = character.id
 	var main: Node = MAIN.instantiate()

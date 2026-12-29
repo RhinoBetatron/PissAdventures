@@ -46,6 +46,12 @@ func _ready() -> void:
 	await run("spikes hurt players and enemies while the room is locked", test_spikes_hurt, true)
 	await run("the second act's boss is King Froggy", test_king_froggy_spawns, true)
 	await run("King Froggy can't be hit mid-leap and sends shockwaves on landing", test_king_froggy_moves, true)
+	await run("the final act's boss is The Final Bill", test_final_bill_spawns, true)
+	await run("the Final Bill prints each line item before it fires", test_final_bill_line_items, true)
+	await run("the tax wall stays in the room and leaves a gap", test_final_bill_tax_wall, true)
+	await run("a long run adds line items to the bill", test_final_bill_extra_lines, true)
+	await run("paying the bill at half health ends the fight", test_final_bill_pay_off, true)
+	await run("turning the bill down makes it overdue and faster", test_final_bill_overdue, true)
 	await run("rooms, kills and items are counted for the end screens", test_run_stats, true)
 	await run("beating the floor 9 boss wins the run, banks it and offers endless", test_victory, true)
 	await run("dying in endless after a win only banks what's new", test_endless_banking, true)
@@ -545,7 +551,7 @@ func test_king_froggy_spawns() -> bool:
 	var king: Enemy = await enter_boss_room(6)
 	var bar: Array = main.get_children().filter(func(n): return n is BossBar)
 	return king is KingFroggy and bar.size() == 1 and bar[0].label.text == "KING FROGGY" \
-		and RoomDirector.get_boss_name(0) == "THE REGIONAL MANAGER" and RoomDirector.get_boss_name(2) == "THE REGIONAL MANAGER"
+		and RoomDirector.get_boss_name(0) == "THE REGIONAL MANAGER" and RoomDirector.get_boss_name(2) == "THE FINAL BILL"
 
 func test_king_froggy_moves() -> bool:
 	var king: KingFroggy = await enter_boss_room(6)
@@ -843,3 +849,82 @@ func test_next_floor() -> bool:
 	return RunState.current_floor == 2 and director().active_room == null and plan().floor_number == 2 \
 		and plan().start_room.has_tile(tile) and director().get_cleared_count() == 0
 #endregion
+
+func count_enemy_bullets() -> int:
+	return main.get_children().filter(func(n): return n is Attack and !n.is_player_attack and !n.is_queued_for_deletion()).size()
+
+func test_final_bill_spawns() -> bool:
+	var bill: Enemy = await enter_boss_room(9)
+	var bar: Array = main.get_children().filter(func(n): return n is BossBar)
+	return bill is FinalBill and bar.size() == 1 and bar[0].label.text == "THE FINAL BILL" \
+		and Biome.current() == Biome.Type.LANDFILL
+
+func test_final_bill_line_items() -> bool:
+	var bill: FinalBill = await enter_boss_room(9)
+	bill.set_physics_process(false)
+	player().active = false
+	var before: int = count_enemy_bullets()
+	bill.move_index = FinalBill.MOVES.find(FinalBill.Move.SERVICE_CHARGE)
+	bill.do_next_move()
+	# nothing fires while the line item is up
+	await frames(10)
+	var waited: bool = count_enemy_bullets() == before and bill.is_busy
+	await get_tree().create_timer(bill.telegraph_time + 0.1).timeout
+	var fired: bool = count_enemy_bullets() >= before + bill.ring_bullets - 2
+	return waited and fired and !bill.is_busy
+
+func test_final_bill_tax_wall() -> bool:
+	var bill: FinalBill = await enter_boss_room(9)
+	bill.set_physics_process(false)
+	player().active = false
+	var before: Array = main.get_children().filter(func(n): return n is Attack)
+	bill.tax()
+	var wall: Array = main.get_children().filter(func(n): return n is Attack and !before.has(n))
+	var room: FloorPlan.Room = bill.room
+	var inside: bool = wall.all(func(b): return room.has_tile(SpawnPositions.world_to_tile(b.position)))
+	# all on one side, moving the same way
+	var same_way: bool = wall.all(func(b): return is_equal_approx(b.rotation, wall[0].rotation))
+	var rows: int = int(bill.get_room_world_rect().size.y / bill.wall_spacing)
+	return wall.size() >= 4 and wall.size() <= rows - bill.wall_gap and inside and same_way
+
+func test_final_bill_extra_lines() -> bool:
+	RunState.run_time = 11.0 * 60.0
+	var bill: FinalBill = await enter_boss_room(9)
+	var base: FinalBill = load("res://Scenes/Entities/Enemies/final_bill.tscn").instantiate()
+	var ok: bool = bill.extra_lines == 2 and bill.ring_bullets == base.ring_bullets + 4 \
+		and bill.get_extra_lines(0.0) == 0 and bill.get_extra_lines(99999.0) == bill.max_extra_lines
+	base.free()
+	RunState.run_time = 0.0
+	return ok
+
+func test_final_bill_pay_off() -> bool:
+	var bill: FinalBill = await enter_boss_room(9)
+	var room: FloorPlan.Room = bill.room
+	player().active = false
+	bill.health.health = bill.health.MAX_HEALTH * 0.4
+	await frames(3)
+	var payment: BillPayment = bill.payment
+	var offered: bool = is_instance_valid(payment)
+	# too broke to pay: nothing happens
+	RunState.coupons = bill.min_payment - 1
+	player().global_position = payment.global_position
+	await frames(5)
+	var refused: bool = is_instance_valid(bill) and RunState.coupons == bill.min_payment - 1
+	player().global_position += Vector2(40, 0)
+	RunState.coupons = 120
+	await frames(2)
+	player().global_position = payment.global_position
+	await frames(5)
+	var paid: bool = RunState.coupons == 0 and !is_instance_valid(payment)
+	await get_tree().create_timer(0.5).timeout
+	return offered and refused and paid and !is_instance_valid(bill) and director().is_cleared(room)
+
+func test_final_bill_overdue() -> bool:
+	var bill: FinalBill = await enter_boss_room(9)
+	player().active = false
+	player().global_position += Vector2(200, 0)
+	bill.payment_window = 0.3
+	var speed: float = bill.speed_factor
+	bill.health.health = bill.health.MAX_HEALTH * 0.4
+	await get_tree().create_timer(0.6).timeout
+	return is_instance_valid(bill) and bill.is_enraged and bill.speed_factor > speed and !is_instance_valid(bill.payment)

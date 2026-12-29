@@ -4,13 +4,6 @@ class_name RoomDirector extends Node
 ## starts its waves; clearing them opens the doors and drops a reward.
 ## Clearing the exit room (or beating the boss) opens the portal.
 
-## one boss per act, taking turns
-const BOSS_SCENES: Array[PackedScene] = [
-	preload("res://Scenes/Entities/Enemies/boss.tscn"),
-	preload("res://Scenes/Entities/Enemies/king_froggy.tscn"),
-]
-const BOSS_NAMES: Array[String] = ["THE REGIONAL MANAGER", "KING FROGGY"]
-
 @export var level_generator: LevelGenerator
 @export var spawn_positions: SpawnPositions
 @export var enemy_spawner: EnemySpawner
@@ -195,14 +188,12 @@ func start_next_wave() -> void:
 	waves_left -= 1
 	is_wave_pending = false
 
-static func get_boss_index(act: int) -> int:
-	return act % BOSS_SCENES.size()
-
+## each act's boss comes from its biome
 static func get_boss_name(act: int) -> String:
-	return BOSS_NAMES[get_boss_index(act)]
+	return Biome.BOSS_NAME[Biome.for_act(act)]
 
 func spawn_boss(room: FloorPlan.Room) -> Enemy:
-	boss = BOSS_SCENES[get_boss_index(RunState.get_act())].instantiate()
+	boss = Biome.BOSS[Biome.current()].instantiate()
 	boss.spawner = enemy_spawner
 	boss.spawn_positions = spawn_positions
 	boss.room = room
