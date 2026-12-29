@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Attacks/FrisbeeAttack.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Weapons/Frisbee/frisbee_disc.png" id="2_texture"]
+
+[node name="FrisbeeAttack" type="Node2D" node_paths=PackedStringArray("sprite")]
+z_index = 1
+script = ExtResource("1_script")
+speed = 170
+sprite = NodePath("Sprite2D")
+damage = 15
+lifetime = -1.0
+is_player_attack = true
+hit_radius = 4.0
+knockback = 60.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_texture")

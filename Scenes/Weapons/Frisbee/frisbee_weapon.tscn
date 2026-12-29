@@ -1,0 +1,63 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Weapons/Weapon.gd" id="1_nil0b"]
+[ext_resource type="PackedScene" path="res://Scenes/Attacks/frisbee_attack.tscn" id="2_10a5b"]
+[ext_resource type="Texture2D" path="res://Assets/Weapons/Frisbee/Frisbee.png" id="3_pw085"]
+
+[sub_resource type="Animation" id="Animation_wp3h6"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_yr8jc"]
+resource_name = "attack"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [1, 0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_lkibl"]
+_data = {
+"RESET": SubResource("Animation_wp3h6"),
+"attack": SubResource("Animation_yr8jc")
+}
+
+[node name="FrisbeeWeapon" type="Node2D" node_paths=PackedStringArray("sprite", "attack_position", "animation_player")]
+script = ExtResource("1_nil0b")
+fire_sound = &"shot_frisbee"
+attack_scene = ExtResource("2_10a5b")
+sprite = NodePath("Sprite2D")
+attack_position = NodePath("Marker2D")
+animation_player = NodePath("AttackAnimationPlayer")
+attack_speed = 1.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("3_pw085")
+hframes = 2
+
+[node name="Marker2D" type="Marker2D" parent="."]
+position = Vector2(1, -1)
+
+[node name="AttackAnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_lkibl")
+}
+speed_scale = 1.5

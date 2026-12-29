@@ -7,6 +7,9 @@ var weapon_pickups: Array[PackedScene] = [
 	preload("res://Scenes/Weapons/PencilWeapon/pencil_weapon_pickup.tscn") as PackedScene,
 	preload("res://Scenes/Weapons/CactusWeapon/cactus_weapon_pickup.tscn") as PackedScene,
 	preload("res://Scenes/Weapons/SniperWeapon/sniper_weapon_pick_up.tscn") as PackedScene,
+	preload("res://Scenes/Weapons/LeafBlower/leaf_blower_weapon_pickup.tscn") as PackedScene,
+	preload("res://Scenes/Weapons/Stapler/stapler_weapon_pickup.tscn") as PackedScene,
+	preload("res://Scenes/Weapons/Frisbee/frisbee_weapon_pickup.tscn") as PackedScene,
 ]
 
 @export var spawn_positions: SpawnPositions

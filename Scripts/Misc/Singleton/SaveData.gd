@@ -22,6 +22,9 @@ const WEAPON_PRICE: Dictionary = {
 	Global.WeaponType.BEE_GUN: 30,
 	Global.WeaponType.FISH_GUN: 40,
 	Global.WeaponType.SNIPER_GUN: 60,
+	Global.WeaponType.LEAF_BLOWER: 35,
+	Global.WeaponType.STAPLER: 45,
+	Global.WeaponType.FRISBEE: 50,
 }
 const WEAPON_NAME: Dictionary = {
 	Global.WeaponType.REVOLVER: "REVOLVER",
@@ -30,6 +33,9 @@ const WEAPON_NAME: Dictionary = {
 	Global.WeaponType.PENCIL_GUN: "PENCIL",
 	Global.WeaponType.CACTUS_GUN: "CACTUS GUN",
 	Global.WeaponType.SNIPER_GUN: "SNIPER",
+	Global.WeaponType.LEAF_BLOWER: "LEAF BLOWER",
+	Global.WeaponType.STAPLER: "STAPLER",
+	Global.WeaponType.FRISBEE: "FRISBEE",
 }
 
 const MAX_DEBT: int = 5

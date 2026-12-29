@@ -13,9 +13,9 @@ const TRINKETS: Array[String] = [
 	"fanny_pack", "piggy_bank", "snow_globe", "fortune_cookie", "smoke_alarm", "rubber_duck",
 	"stacked_cans", "doorstop", "air_freshener",
 ]
-const WEAPONS: Array[String] = ["revolver", "bee_gun", "fish_gun", "pencil", "cactus_gun", "sniper"]
+const WEAPONS: Array[String] = ["revolver", "bee_gun", "fish_gun", "pencil", "cactus_gun", "sniper", "leaf_blower", "stapler", "frisbee"]
 ## in the order the character select shows them
-const CHARACTERS: Array[String] = ["clerk", "student", "gardener", "beekeeper", "fisher", "hunter"]
+const CHARACTERS: Array[String] = ["clerk", "student", "gardener", "beekeeper", "fisher", "hunter", "janitor", "office_temp", "slacker"]
 
 const ITEM_DIR: String = "res://CustomResources/Items/"
 const CHARACTER_DIR: String = "res://CustomResources/Characters/"

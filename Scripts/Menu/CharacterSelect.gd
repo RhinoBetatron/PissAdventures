@@ -36,18 +36,18 @@ func _ready() -> void:
 	page.add_child(columns)
 
 	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 10)
+	list.add_theme_constant_override("separation", 8)
 	columns.add_child(list)
 	for character in Catalog.characters:
 		var button := make_button(character.name if character.is_unlocked() else "LOCKED")
-		button.custom_minimum_size = Vector2(320, 72)
+		button.custom_minimum_size = Vector2(320, 64)
 		button.focus_entered.connect(show_character.bind(character))
 		button.mouse_entered.connect(button.grab_focus)
 		button.pressed.connect(start_run.bind(character))
 		buttons[character] = button
 		list.add_child(button)
 	var back := make_button("BACK")
-	back.custom_minimum_size = Vector2(320, 72)
+	back.custom_minimum_size = Vector2(320, 64)
 	back.pressed.connect(func(): LoadingManager.load_scene("res://Scenes/Menu/main_menu.tscn"))
 	list.add_child(back)
 

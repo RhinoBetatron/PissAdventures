@@ -17,6 +17,7 @@ const VOLUME: Dictionary = {
 	&"hit": -6.0,
 	&"shot_cactus": -8.0,
 	&"shot_bee": -6.0,
+	&"shot_blower": -8.0,
 	&"shot_pencil": -4.0,
 	&"enemy_shot": -7.0,
 	&"spawn_warning": -8.0,

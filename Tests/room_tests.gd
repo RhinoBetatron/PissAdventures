@@ -250,7 +250,8 @@ func test_minimap() -> bool:
 	# only the start room is visited, so rooms not next to it stay hidden
 	var far_hidden: bool = far.all(func(r): return !minimap.is_known(r))
 	player().global_position = SpawnPositions.tile_to_world(neighbour.get_center())
-	await frames(2)
+	# the minimap updates in _process, which physics frames can outrun
+	await render_frames(3)
 	var visited: bool = minimap.visited.has(neighbour.id)
 	main.get_node("FloorManager").next_floor()
 	await frames(3)
@@ -267,7 +268,8 @@ func shop_room() -> FloorPlan.Room:
 
 func test_shop() -> bool:
 	var room := shop_room()
-	await frames(2)
+	# stocking adds the offers deferred, at the end of a rendered frame
+	await render_frames(2)
 	# real shop rooms are rectangles; the fallback room may be a cave, so
 	# count every offer rather than checking which tile each landed on
 	var offers: Array = main.get_children().filter(func(n): return n is ShopOffer)
@@ -442,7 +444,7 @@ func test_store_map() -> bool:
 func test_security_badge() -> bool:
 	var floors: FloorManager = main.get_node("FloorManager")
 	var room := shop_room()
-	await frames(2)
+	await render_frames(2)
 	var offer: ShopOffer = main.get_children().filter(func(n): return n is ShopOffer and n.item != null)[0]
 	var full_price: int = offer.get_price()
 	player().backpack.auto_place(InventoryItem.create(Catalog.get_item(&"security_badge")))
@@ -826,6 +828,8 @@ func test_treasure() -> bool:
 	var in_room: bool = offered.size() == 2 and offered.all(func(n): return treasure.has_tile(SpawnPositions.world_to_tile(n.global_position)))
 	player().global_position = offered[0].global_position
 	await frames(30)
+	# the other choice vanishes with a tween, on rendered frames
+	await render_frames(5)
 	var left: Array = main.get_children().filter(func(n): return n is ItemPickup and !n.is_queued_for_deletion())
 	return in_room and player().stash.size() == 1 and left.is_empty()
 

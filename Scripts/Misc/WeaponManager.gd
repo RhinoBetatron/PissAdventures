@@ -10,6 +10,9 @@ const WEAPON_SCENES: Dictionary = {
 	Global.WeaponType.PENCIL_GUN: preload("res://Scenes/Weapons/PencilWeapon/pencil_weapon.tscn"),
 	Global.WeaponType.CACTUS_GUN: preload("res://Scenes/Weapons/CactusWeapon/cactus_weapon.tscn"),
 	Global.WeaponType.SNIPER_GUN: preload("res://Scenes/Weapons/SniperWeapon/sniper_weapon.tscn"),
+	Global.WeaponType.LEAF_BLOWER: preload("res://Scenes/Weapons/LeafBlower/leaf_blower_weapon.tscn"),
+	Global.WeaponType.STAPLER: preload("res://Scenes/Weapons/Stapler/stapler_weapon.tscn"),
+	Global.WeaponType.FRISBEE: preload("res://Scenes/Weapons/Frisbee/frisbee_weapon.tscn"),
 }
 ## gap between weapons when holding several
 const FAN_SPACING: float = 5.0

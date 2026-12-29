@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_mod"]
+[ext_resource type="Script" path="res://Scripts/Items/CharacterData.gd" id="2_char"]
+[ext_resource type="Texture2D" path="res://Assets/Entities/Player/Characters.png" id="3_sheet"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="4_item"]
+[ext_resource type="Resource" path="res://CustomResources/Items/calculator.tres" id="5_item"]
+[ext_resource type="Resource" path="res://CustomResources/Items/push_pin.tres" id="6_item"]
+
+[sub_resource type="Resource" id="Resource_0"]
+script = ExtResource("1_mod")
+stat = 13
+amount = 0.2
+is_percent = true
+
+[resource]
+script = ExtResource("2_char")
+id = &"office_temp"
+name = "OFFICE TEMP"
+description = "Here for three weeks. Has opinions about staplers."
+sprite_sheet = ExtResource("3_sheet")
+sprite_row = 7
+starting_weapon = 7
+starting_items = Array[ExtResource("4_item")]([ExtResource("5_item"), ExtResource("6_item")])
+backpack_size = Vector2i(5, 4)
+modifiers = Array[ExtResource("1_mod")]([SubResource("Resource_0")])

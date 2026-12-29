@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Items/StatModifier.gd" id="1_mod"]
+[ext_resource type="Script" path="res://Scripts/Items/CharacterData.gd" id="2_char"]
+[ext_resource type="Texture2D" path="res://Assets/Entities/Player/Characters.png" id="3_sheet"]
+[ext_resource type="Script" path="res://Scripts/Items/ItemData.gd" id="4_item"]
+[ext_resource type="Resource" path="res://CustomResources/Items/sneakers.tres" id="5_item"]
+
+[sub_resource type="Resource" id="Resource_0"]
+script = ExtResource("1_mod")
+stat = 14
+amount = 10.0
+is_percent = false
+
+[resource]
+script = ExtResource("2_char")
+id = &"janitor"
+name = "JANITOR"
+description = "Seen it all. Cleaned up most of it."
+sprite_sheet = ExtResource("3_sheet")
+sprite_row = 6
+starting_weapon = 6
+starting_items = Array[ExtResource("4_item")]([ExtResource("5_item")])
+backpack_size = Vector2i(5, 4)
+modifiers = Array[ExtResource("1_mod")]([SubResource("Resource_0")])

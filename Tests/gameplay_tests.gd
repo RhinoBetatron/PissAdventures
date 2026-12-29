@@ -65,6 +65,10 @@ func _ready() -> void:
 	await run("raccoons steal coupons and pay back double if caught", test_raccoon_caught)
 	await run("a raccoon that gets away keeps the coupons and gives nothing", test_raccoon_escapes)
 	await run("runaway carts wind up, charge hard and crash into walls", test_runaway_cart)
+	await run("every weapon has a scene, pickup, item, name and price", test_weapon_registry)
+	await run("the leaf blower blows a cone of short gusts that shove hard", test_leaf_blower)
+	await run("the stapler fires bursts, and staples pin enemies but not bosses", test_stapler)
+	await run("the frisbee hits on the way out and back, then is caught", test_frisbee)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -773,3 +777,122 @@ func test_runaway_cart() -> bool:
 	var stunned: bool = cart.phase == RunawayCart.Phase.STUNNED
 	return saw.has(RunawayCart.Phase.WIND_UP) and saw.has(RunawayCart.Phase.CHARGE) and stunned \
 		and charge_damage > normal and cart.contact_attack.damage == normal
+
+## swaps the player's starting weapon for another one
+func give_weapon(weapon_type: Global.WeaponType) -> Weapon:
+	var p := player()
+	p.active = false
+	for weapon in p.backpack.get_weapons():
+		p.backpack.remove(weapon)
+	p.backpack.auto_place(InventoryItem.create(Catalog.get_weapon_item(weapon_type)))
+	await frames(2)
+	return p.weapon
+
+func count_new_attacks(script: Script, during: Callable) -> Array:
+	var spawned: Array = []
+	var counter := func(node: Node): if node.get_script() == script: spawned.append(node)
+	main.child_entered_tree.connect(counter)
+	await during.call()
+	main.child_entered_tree.disconnect(counter)
+	return spawned
+
+func test_weapon_registry() -> bool:
+	var spawner: WeaponSpawner = main.get_node("WeaponSpawner")
+	for weapon_type in Global.WeaponType.values():
+		var ok: bool = WeaponManager.WEAPON_SCENES.has(weapon_type) and SaveData.WEAPON_NAME.has(weapon_type) \
+			and Catalog.weapon_items.has(weapon_type) and weapon_type < spawner.weapon_pickups.size() \
+			and (SaveData.STARTING_WEAPONS.has(weapon_type) or SaveData.WEAPON_PRICE.has(weapon_type))
+		if ok:
+			var pickup: WeaponPickup = spawner.weapon_pickups[weapon_type].instantiate()
+			ok = pickup.weapon_type == weapon_type
+			pickup.free()
+		if !ok:
+			print("    incomplete weapon: ", weapon_type)
+			return false
+	return Global.WeaponType.size() == 9
+
+func test_leaf_blower() -> bool:
+	var weapon: Weapon = await give_weapon(Global.WeaponType.LEAF_BLOWER)
+	var gusts: Array = await count_new_attacks(GustAttack, func(): weapon.spawn_attack(WeaponStats.new()))
+	var cone: bool = gusts.size() == 3 and gusts.all(func(g): return g.pierce_count > 10)
+	# a gust shoves a blob further than a revolver shot does
+	var open: Vector2 = find_open_row(6)
+	var pushes: Array = []
+	for scene in [NINJA, load("res://Scenes/Attacks/gust_attack.tscn")]:
+		var b: Enemy = BLOB.instantiate()
+		main.add_child(b)
+		b.global_position = open + Vector2(40, 0)
+		b.get_node("StateMachine").process_mode = Node.PROCESS_MODE_DISABLED
+		await frames(2)
+		var shot: RangedAttack = scene.instantiate()
+		shot.global_position = open + Vector2(20, -3)
+		main.add_child(shot)
+		var start_x: float = b.global_position.x
+		await frames(25)
+		pushes.append(b.global_position.x - start_x)
+		b.queue_free()
+		await frames(2)
+	# and gusts don't last
+	await get_tree().create_timer(0.4).timeout
+	var faded: bool = gusts.all(func(g): return !is_instance_valid(g))
+	return cone and pushes[1] > pushes[0] + 1.0 and faded
+
+func test_stapler() -> bool:
+	var weapon: Weapon = await give_weapon(Global.WeaponType.STAPLER)
+	var staples: Array = await count_new_attacks(StapleAttack, func():
+		weapon.spawn_attack(WeaponStats.new())
+		await get_tree().create_timer(0.3).timeout)
+	var burst: bool = staples.size() == 3
+	var open: Vector2 = find_open_row(6)
+	var b: Enemy = BLOB.instantiate()
+	main.add_child(b)
+	b.global_position = open + Vector2(48, 0)
+	await frames(2)
+	var staple: StapleAttack = load("res://Scenes/Attacks/staple_attack.tscn").instantiate()
+	staple.pin_chance = 1.0
+	staple.global_position = open + Vector2(16, -3)
+	main.add_child(staple)
+	var pinned := [false]
+	for i in 30:
+		await frames(1)
+		if is_instance_valid(b) and b.is_frozen:
+			pinned[0] = true
+			break
+	# bosses shrug it off
+	var boss: Enemy = load("res://Scenes/Entities/Enemies/boss.tscn").instantiate()
+	main.add_child(boss)
+	boss.global_position = open + Vector2(400, 400)
+	var boss_staple: StapleAttack = load("res://Scenes/Attacks/staple_attack.tscn").instantiate()
+	boss_staple.pin_chance = 1.0
+	main.add_child(boss_staple)
+	boss_staple.global_position = open + Vector2(-400, -400)
+	boss_staple.inflict(boss.get_node("HitboxComponent"))
+	var boss_free: bool = !boss.is_frozen
+	boss.queue_free()
+	return burst and pinned[0] and boss_free
+
+func test_frisbee() -> bool:
+	var weapon: Weapon = await give_weapon(Global.WeaponType.FRISBEE)
+	var thrown: Array = await count_new_attacks(FrisbeeAttack, func(): weapon.spawn_attack(WeaponStats.new()))
+	var knows_thrower: bool = thrown.size() == 1 and thrown[0].thrower == player()
+	for f in thrown:
+		f.queue_free()
+	var open: Vector2 = find_open_row(8)
+	var p := player()
+	p.global_position = open
+	var b: Enemy = BLOB.instantiate()
+	main.add_child(b)
+	b.global_position = open + Vector2(40, 0)
+	b.get_node("StateMachine").process_mode = Node.PROCESS_MODE_DISABLED
+	b.knockback_resistance = 1.0
+	var hits := [0]
+	b.get_node("HitboxComponent").damaged.connect(func(_a, _c, _x): hits[0] += 1)
+	await frames(2)
+	var disc: FrisbeeAttack = load("res://Scenes/Attacks/frisbee_attack.tscn").instantiate()
+	disc.thrower = p
+	disc.global_position = open + Vector2(6, 0)
+	main.add_child(disc)
+	var caught := [false]
+	disc.tree_exited.connect(func(): caught[0] = true)
+	await get_tree().create_timer(2.0).timeout
+	return knows_thrower and hits[0] == 2 and caught[0]
