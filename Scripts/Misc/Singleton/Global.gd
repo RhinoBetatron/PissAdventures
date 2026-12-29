@@ -7,6 +7,9 @@ enum WeaponType {
 	PENCIL_GUN = 3,
 	CACTUS_GUN = 4,
 	SNIPER_GUN = 5,
+	LEAF_BLOWER = 6,
+	STAPLER = 7,
+	FRISBEE = 8,
 }
 
 enum AttackType {

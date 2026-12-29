@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Attacks/StapleAttack.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Weapons/Stapler/staple.png" id="2_texture"]
+
+[node name="StapleAttack" type="Node2D" node_paths=PackedStringArray("sprite")]
+z_index = 1
+script = ExtResource("1_script")
+speed = 280
+sprite = NodePath("Sprite2D")
+damage = 2
+lifetime = -1.0
+is_player_attack = true
+hit_radius = 2.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_texture")

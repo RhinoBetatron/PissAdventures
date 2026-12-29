@@ -177,6 +177,18 @@ def shot_sniper():
     boom = tone("triangle", 160, 38, 0.35, 0.9)
     return mix(crack, boom)
 
+@sfx(0.3)
+def shot_blower():
+    return highpass(tone("noise", 2500, 6000, 0.12, curve=1.0), 1200)
+
+@sfx(0.4)
+def shot_stapler():
+    return mix(tone("square", 1800, 900, 0.03, duty=0.125), lowpass(tone("noise", 5000, 3000, 0.04, 0.6), 4000))
+
+@sfx(0.4)
+def shot_frisbee():
+    return tone("sine", 500, 900, 0.18, vibrato=0.05, vibrato_rate=20, curve=1.2)
+
 @sfx(0.35)
 def enemy_shot():
     return tone("square", 480, 900, 0.08, duty=0.25, curve=1.5)

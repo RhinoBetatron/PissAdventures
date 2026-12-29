@@ -90,6 +90,8 @@ func fire_volley(stats: WeaponStats, attack_starting_point: Vector2, exit_angle:
 			instantiated_attack.update_ricochet_count(stats.ricochet_count)
 			instantiated_attack.update_pierce_count(stats.pierce_count)
 			instantiated_attack.update_homing(stats.homing_distance)
+		if "thrower" in instantiated_attack:
+			instantiated_attack.thrower = holder
 		get_parent().get_parent().add_sibling(instantiated_attack)
 
 func animate_attack() -> void:

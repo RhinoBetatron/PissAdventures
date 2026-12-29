@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Attacks/GustAttack.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Weapons/LeafBlower/gust.png" id="2_texture"]
+
+[node name="GustAttack" type="Node2D" node_paths=PackedStringArray("sprite")]
+z_index = 1
+script = ExtResource("1_script")
+speed = 150
+sprite = NodePath("Sprite2D")
+damage = 0
+lifetime = 0.25
+is_player_attack = true
+pierce_count = 99
+knockback = 170.0
+damage_coefficient = 0.3
+hit_radius = 5.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_texture")

@@ -212,7 +212,7 @@ func test_characters() -> bool:
 				return false
 		if Vector2i(backpack.width, backpack.height) != character.backpack_size:
 			return false
-	return Catalog.characters.size() == 6
+	return Catalog.characters.size() == 9
 
 func test_character_unlocks() -> bool:
 	var locked: Array = Catalog.characters.filter(func(c): return !c.is_unlocked()).map(func(c): return c.id)
@@ -220,7 +220,7 @@ func test_character_unlocks() -> bool:
 	var falls_back: bool = Catalog.get_selected_character().id == &"clerk"
 	SaveData.unlocked_weapons.append(Global.WeaponType.BEE_GUN)
 	var unlocked: bool = Catalog.get_selected_character().id == &"beekeeper"
-	return locked == [&"beekeeper", &"fisher", &"hunter"] and falls_back and unlocked
+	return locked == [&"beekeeper", &"fisher", &"hunter", &"janitor", &"office_temp", &"slacker"] and falls_back and unlocked
 #endregion
 
 #region In game
@@ -462,7 +462,7 @@ func test_catalog() -> bool:
 	var no_weapons: bool = Catalog.found_pool.all(func(d): return !d.is_weapon())
 	var elite_rolls: Array = range(200).map(func(_i): return Catalog.roll_found(true).rarity)
 	var better: bool = elite_rolls.count(ItemData.Rarity.COMMON) < 160
-	return Catalog.items.size() == 48 and found_only and no_weapons and better
+	return Catalog.items.size() == 51 and found_only and no_weapons and better
 
 func test_keep_one_weapon_on_close() -> bool:
 	var p := player()
