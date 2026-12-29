@@ -54,6 +54,11 @@ func play(index: int, strategy: BotController.Strategy, max_floor: int) -> Dicti
 	var hook: ExperienceHook = main.get_node("ExperienceHook")
 	var rooms_cleared: Array = [0]
 	director.room_cleared.connect(func(_r): rooms_cleared[0] += 1)
+	# shots fired and hits landed since the last progress, for stuck reports
+	var activity: Array = [0, 0]
+	main.get_node("EnemySpawner").enemy_spawned.connect(func(enemy: Enemy):
+		enemy.get_node("HitboxComponent").damaged.connect(func(_a, _c, _x): activity[1] += 1))
+	main.child_entered_tree.connect(func(node: Node): if node is Attack and node.is_player_attack: activity[0] += 1)
 	# what hurt the player, by attack, to find overtuned enemies
 	var damage_taken: Dictionary = {}
 	player.hitbox.damaged.connect(func(amount: int, _crit: bool, attack: Attack):
@@ -84,9 +89,13 @@ func play(index: int, strategy: BotController.Strategy, max_floor: int) -> Dicti
 			floor_started = time
 			last_floor = RunState.current_floor
 			last_progress = time
+			activity[0] = 0
+			activity[1] = 0
 		if rooms_cleared[0] != last_rooms:
 			last_rooms = rooms_cleared[0]
 			last_progress = time
+			activity[0] = 0
+			activity[1] = 0
 		if PlayerRegistry.get_living_players().is_empty():
 			reason = "died"
 			break
@@ -101,11 +110,14 @@ func play(index: int, strategy: BotController.Strategy, max_floor: int) -> Dicti
 				"hp", e.get_node("HealthComponent").health, "elite", e.is_elite,
 				"sight", has_line_of_sight(main, player.global_position, e.global_position),
 				"in_room", director.active_room.has_tile(SpawnPositions.world_to_tile(e.global_position)) if director.active_room else null,
-				"state", e.get_node("StateMachine").current_state.name if e.has_node("StateMachine") else "-"])
+				"state", e.get_node("StateMachine").current_state.name if e.has_node("StateMachine") else "-",
+				"hittable", e.get_node("HitboxComponent").can_take_damage(), "frozen", e.is_frozen])
 			enemies.append(["player", "attacking", player.is_attacking, "alive", player.alive, "active", player.active,
 				"weapon", player.weapon != null, "cooldown", player.weapon.is_on_cooldown if player.weapon else null,
 				"shots", main.get_children().filter(func(n): return n is Attack and n.is_player_attack).size(),
 				"held", bot.is_attack_held(), "aim", bot.aim, "dir", bot.direction])
+			enemies.append(["shots_since_progress", activity[0], "hits_since_progress", activity[1], "time_scale", Engine.time_scale, "hit_stopped", GameFeel.is_hit_stopped, "paused", get_tree().paused,
+				"weapons", player.weapon_manager.weapons.values().map(func(w): return [w.name, w.is_on_cooldown])])
 			reason = "stuck at %s heading %s locked=%s enemies=%s" % [SpawnPositions.world_to_tile(player.global_position), bot.path_target, director.active_room != null, enemies]
 			break
 	var result := {

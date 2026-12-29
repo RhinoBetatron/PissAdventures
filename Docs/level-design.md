@@ -58,7 +58,10 @@ the floor number), so the same run always gets the same floors.
   get a pattern (stripe, corners, ring, checker), never on the safe paths.
   They only cycle while the room is locked and hurt enemies too.
 - **Floor events** (`FloorEvent`): from floor 2, half of the non-boss floors
-  get one of Rush Hour, Clearance Sale, Overtime, Lucky Day or Power Cut.
+  get one of Rush Hour, Clearance Sale, Overtime, Lucky Day, Power Cut,
+  Black Friday (huge waves, coupons everywhere), Health Inspection (no
+  hearts, better items), Grand Opening (first shop item free) or Stocktake
+  (nothing already in your backpack can move).
 
 ### Acts (`Scripts/Level/Biome.gd`)
 

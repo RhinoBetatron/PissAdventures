@@ -274,15 +274,16 @@ func drop_reward(room: FloorPlan.Room, at: Vector2) -> void:
 		var key := Pickup.create(Pickup.Kind.KEY, 1, Callable())
 		parent.add_child.call_deferred(key)
 		key.position = at + Vector2(16, 0)
-	if room.type == FloorPlan.RoomType.ELITE or randf() < heart_chance * SaveData.get_debt_heart_multiplier():
+	var hearts: bool = FloorEvent.has_hearts(RunState.floor_event)
+	if hearts and (room.type == FloorPlan.RoomType.ELITE or randf() < heart_chance * SaveData.get_debt_heart_multiplier()):
 		var heart := Pickup.create(Pickup.Kind.HEART, 1, Callable())
 		parent.add_child.call_deferred(heart)
 		heart.position = at + Vector2(-16, 0)
-	var lucky: bool = RunState.floor_event == FloorEvent.Type.LUCKY_DAY
+	var lucky: bool = FloorEvent.has_better_items(RunState.floor_event)
 	var item_chance: float = FloorEvent.item_chance(RunState.floor_event, combat_item_chance)
 	var gets_item: bool = room.type == FloorPlan.RoomType.ELITE or (room.type == FloorPlan.RoomType.COMBAT and randf() < item_chance)
 	if gets_item:
-		# lucky days roll rarity like an elite drop
+		# lucky days and inspections roll rarity like an elite drop
 		var item := ItemPickup.create(Catalog.roll_found(room.type == FloorPlan.RoomType.ELITE or lucky))
 		parent.add_child.call_deferred(item)
 		item.position = at

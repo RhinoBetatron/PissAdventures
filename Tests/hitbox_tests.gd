@@ -42,6 +42,8 @@ func _ready() -> void:
 	await run("splitter elites split into two on death", test_elite_splitter)
 	await run("regenerating elites heal over time", test_elite_regen)
 	await run("elites are bigger and give double xp", test_elite_basics)
+	await run("vampiric elites heal from the damage they deal", test_elite_vampiric)
+	await run("haunted elites come back as a ghost that fades", test_elite_haunted)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -320,3 +322,23 @@ func test_elite_basics() -> bool:
 	var b: Enemy = enemy(BLOB, Vector2(300, 0), EliteAffix.Affix.SWIFT)
 	var follow: Node = b.get_node("StateMachine/Follow")
 	return b.is_elite and b.experience == 30 and b.scale.is_equal_approx(Vector2.ONE * 1.25) and is_equal_approx(follow.move_speed, 12.0 * 1.6)
+
+func test_elite_vampiric() -> bool:
+	var b: Enemy = enemy(BLOB, Vector2(300, 0), EliteAffix.Affix.VAMPIRIC)
+	b.get_node("HealthComponent").damage(50)
+	# its contact attack is a child, so the enemy is found as its owner
+	var owner_found: bool = Enemy.find_owner(b.get_node("EnemyAoeAttack")) == b
+	b.dealt_damage.emit(5)
+	return owner_found and hp(b) == 65
+
+func test_elite_haunted() -> bool:
+	var b: Enemy = enemy(BLOB, Vector2(300, 0), EliteAffix.Affix.HAUNTED)
+	var original_id: int = b.get_instance_id()
+	var affix: EliteAffix = b.get_children().filter(func(n): return n is EliteAffix)[0]
+	affix.ghost_time = 0.3
+	b.die()
+	await frames(3)
+	var ghosts: Array = arena.get_children().filter(func(n): return n is Blob and n.get_instance_id() != original_id)
+	var ghost_ok: bool = ghosts.size() == 1 and ghosts[0].experience == 0 and ghosts[0].modulate.a < 1.0 and !ghosts[0].is_elite
+	await get_tree().create_timer(0.5).timeout
+	return ghost_ok and !is_instance_valid(ghosts[0])
