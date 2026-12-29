@@ -13,9 +13,11 @@ enum Tile {
 	WALL_TOP,
 }
 
+## matches the source ids in new_world_tileset.tres
 enum Tileset {
 	STONE,
 	WOOD,
+	LANDFILL,
 }
 
 const tile_coords: Dictionary = {
@@ -74,6 +76,7 @@ func generate_level() -> void:
 	else:
 		plan = FloorPlan.generate(RunState.get_floor_seed(), RunState.current_floor, RunState.is_boss_floor())
 		RunState.floor_event = FloorEvent.pick(RunState.get_floor_seed(), RunState.current_floor, RunState.is_boss_floor())
+		tileset = Biome.TILESET[Biome.current()]
 	map_lookup = plan.tiles.duplicate()
 	map.assign(map_lookup.keys())
 	populate_tilemap()

@@ -58,6 +58,23 @@ the floor number), so the same run always gets the same floors.
 - **Floor events** (`FloorEvent`): from floor 2, half of the non-boss floors
   get one of Rush Hour, Clearance Sale, Overtime, Lucky Day or Power Cut.
 
+### Acts (`Scripts/Level/Biome.gd`)
+
+Each act has its own floor tiles, music and enemy mix. Endless mode cycles
+through them again.
+
+| Act | Biome | Tiles | Enemies (weight) |
+|---|---|---|---|
+| 1 | The Stockroom | stone | Blob 3, Raupi 2, Roomba 2, Froggy 1, Eye Bat 1 |
+| 2 | The Flea Market | wood | Froggy 3, Eye Bat 2, Raccoon 2, Blob 1, Raupi 1 |
+| 3 | The Landfill | landfill | Blob Bot 3, Runaway Cart 2, Eye Bat 2, Froggy 1, Raccoon 1 |
+
+Shooting enemies are still left out of floor 1 (`EnemySpawner.ranged_from_floor`).
+
+- **Roomba:** ignores you and hoovers up pickups lying on the floor; spills them when killed.
+- **Raccoon:** steals coupons on touch, then flees. Kill it within 5s for double back; otherwise it escapes with them.
+- **Runaway Cart:** winds up (with an aim line), charges until it hits a wall, then is stunned. Hits harder while charging.
+
 ## Tuning knobs
 
 | What | Where |
@@ -75,6 +92,8 @@ the floor number), so the same run always gets the same floors.
 | Floors per act, final floor | `RunState.FLOORS_PER_ACT`, `RunState.FINAL_FLOOR` |
 | Bosses | exported on `boss.tscn` and `king_froggy.tscn` |
 | Spike timing and damage | `SpikeField` exports |
+| Each act's enemy mix, tiles and music | `Biome.gd` |
+| Roomba, Raccoon, Runaway Cart behaviour | exported on their scripts in `Scripts/Entities/Enemies/` |
 
 ## Playtest bot
 

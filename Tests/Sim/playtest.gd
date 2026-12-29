@@ -92,7 +92,7 @@ func play(index: int, strategy: BotController.Strategy, max_floor: int) -> Dicti
 			reason = "won"
 			break
 		if time - last_progress > STUCK_TIME:
-			var enemies: Array = bot.get_enemies().map(func(e): return [e.name, SpawnPositions.world_to_tile(e.global_position),
+			var enemies: Array = bot.get_enemies().map(func(e): return [e.scene_file_path.get_file().get_basename(), SpawnPositions.world_to_tile(e.global_position),
 				"hp", e.get_node("HealthComponent").health, "elite", e.is_elite,
 				"sight", has_line_of_sight(main, player.global_position, e.global_position),
 				"in_room", director.active_room.has_tile(SpawnPositions.world_to_tile(e.global_position)) if director.active_room else null,

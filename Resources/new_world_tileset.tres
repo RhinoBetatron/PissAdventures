@@ -1,7 +1,8 @@
-[gd_resource type="TileSet" load_steps=5 format=3 uid="uid://ctd43rv0snlpw"]
+[gd_resource type="TileSet" load_steps=7 format=3 uid="uid://ctd43rv0snlpw"]
 
 [ext_resource type="Texture2D" uid="uid://bipssjblt8drr" path="res://Assets/world_tiles_2.png" id="1_ya3wi"]
 [ext_resource type="Texture2D" uid="uid://ckgd1s7lj3ii0" path="res://Assets/world_tiles_3.png" id="2_v2tri"]
+[ext_resource type="Texture2D" path="res://Assets/world_tiles_4.png" id="3_landfill"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7yp5t"]
 texture = ExtResource("1_ya3wi")
@@ -30,7 +31,21 @@ texture = ExtResource("2_v2tri")
 3:0/0 = 0
 3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_landfill"]
+texture = ExtResource("3_landfill")
+0:0/0 = 0
+1:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+4:0/size_in_atlas = Vector2i(1, 2)
+4:0/0 = 0
+4:0/0/texture_origin = Vector2i(0, 8)
+3:0/size_in_atlas = Vector2i(1, 3)
+3:0/0 = 0
+3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+
 [resource]
 physics_layer_0/collision_layer = 1
 sources/0 = SubResource("TileSetAtlasSource_7yp5t")
 sources/1 = SubResource("TileSetAtlasSource_rabps")
+sources/2 = SubResource("TileSetAtlasSource_landfill")
