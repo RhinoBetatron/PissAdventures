@@ -113,6 +113,7 @@ func show_character(character: CharacterData) -> void:
 func start_run(character: CharacterData) -> void:
 	if !character.is_unlocked(): return
 	SaveData.select_character(character.id)
+	RunState.start_normal()
 	LoadingManager.load_scene("res://Scenes/Misc/main.tscn")
 
 func make_label(text: String, font_size: int, color: Color, alignment: HorizontalAlignment) -> Label:

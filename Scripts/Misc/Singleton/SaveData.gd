@@ -39,6 +39,15 @@ const WEAPON_NAME: Dictionary = {
 }
 
 const MAX_DEBT: int = 5
+## what each Debt level adds, on top of the ones below it
+const DEBT_RULES: Array[String] = [
+	"",
+	"Tougher enemies, more elites.",
+	"Shop prices +25%.",
+	"Rooms drop hearts half as often.",
+	"Fight rooms have an extra wave.",
+	"Start with 20 less max health.",
+]
 ## reaching this floor on your highest Debt level unlocks the next one
 const DEBT_UNLOCK_FLOOR: int = 4
 ## share of a run's coupons that gets banked, plus a bonus per floor reached
@@ -60,6 +69,10 @@ var last_banked: int = 0
 var wins: int = 0
 ## one-time tips this save has already shown
 var seen_hints: Array = []
+## best floor reached on each day's Daily Run, by date
+var daily_best: Dictionary = {}
+## "item:<id>" and "enemy:<scene name>" for everything met, for the Codex
+var seen: Dictionary = {}
 ## id of the character picked on the select screen
 var selected_character: StringName = &"clerk"
 ## 0-1, applied to the Sfx and Music buses by Audio
@@ -109,6 +122,14 @@ func mark_hint_seen(id: StringName) -> void:
 	seen_hints.append(id)
 	save()
 
+## for the Codex; saved with the next save
+func mark_seen(key: String) -> void:
+	if !seen.has(key):
+		seen[key] = true
+
+func has_seen(key: String) -> bool:
+	return seen.has(key)
+
 func record_win() -> void:
 	wins += 1
 	save()
@@ -134,7 +155,9 @@ func bank_run(run_coupons: int, floor_reached: int, from_floor: int = 0) -> void
 	last_banked = get_bank_amount(run_coupons, floor_reached, from_floor)
 	banked_coupons += last_banked
 	best_floor = maxi(best_floor, floor_reached)
-	if floor_reached >= DEBT_UNLOCK_FLOOR and debt_level == max_unlocked_debt:
+	if RunState.is_daily:
+		daily_best[RunState.daily_date] = maxi(daily_best.get(RunState.daily_date, 0), floor_reached)
+	elif floor_reached >= DEBT_UNLOCK_FLOOR and debt_level == max_unlocked_debt:
 		max_unlocked_debt = mini(max_unlocked_debt + 1, MAX_DEBT)
 	save()
 
@@ -143,7 +166,7 @@ func get_damage_multiplier() -> float:
 	return 1.0 + 0.05 * get_buff_rank(Buff.DAMAGE)
 
 func get_bonus_max_health() -> int:
-	return 10 * get_buff_rank(Buff.MAX_HEALTH)
+	return 10 * get_buff_rank(Buff.MAX_HEALTH) - get_debt_health_penalty()
 
 func get_pickup_radius_multiplier() -> float:
 	return 1.0 + 0.15 * get_buff_rank(Buff.PICKUP_RADIUS)
@@ -151,15 +174,39 @@ func get_pickup_radius_multiplier() -> float:
 func get_bonus_rerolls() -> int:
 	return get_buff_rank(Buff.REROLLS)
 
+## the Debt level in play: Daily Runs are the same for everyone, so none
+func get_active_debt() -> int:
+	return 0 if RunState.is_daily else debt_level
+
 ## each Debt level: +15% enemy health, +5% elite chance, +10% wave size
 func get_debt_health_multiplier() -> float:
-	return 1.0 + 0.15 * debt_level
+	return 1.0 + 0.15 * get_active_debt()
 
 func get_debt_elite_bonus() -> float:
-	return 0.05 * debt_level
+	return 0.05 * get_active_debt()
 
 func get_debt_wave_multiplier() -> float:
-	return 1.0 + 0.1 * debt_level
+	return 1.0 + 0.1 * get_active_debt()
+
+## the rules from DEBT_RULES that apply at the active level
+func get_debt_price_multiplier() -> float:
+	return 1.25 if get_active_debt() >= 2 else 1.0
+
+func get_debt_heart_multiplier() -> float:
+	return 0.5 if get_active_debt() >= 3 else 1.0
+
+func get_debt_extra_waves() -> int:
+	return 1 if get_active_debt() >= 4 else 0
+
+func get_debt_health_penalty() -> int:
+	return 20 if get_active_debt() >= 5 else 0
+
+## every rule up to `level`, for the Pawn Shop
+static func get_debt_rules_text(level: int) -> String:
+	var rules: PackedStringArray = []
+	for i in range(1, level + 1):
+		rules.append(DEBT_RULES[i])
+	return " ".join(rules) if !rules.is_empty() else "No debt. Enjoy it while it lasts."
 #endregion
 
 #region Persistence
@@ -176,6 +223,8 @@ func save() -> void:
 	config.set_value("meta", "selected_character", selected_character)
 	config.set_value("meta", "wins", wins)
 	config.set_value("meta", "seen_hints", seen_hints)
+	config.set_value("meta", "daily_best", daily_best)
+	config.set_value("meta", "seen", seen)
 	config.set_value("settings", "sfx_volume", sfx_volume)
 	config.set_value("settings", "music_volume", music_volume)
 	config.save(save_path)
@@ -192,6 +241,8 @@ func load_save() -> void:
 	selected_character = config.get_value("meta", "selected_character", &"clerk")
 	wins = config.get_value("meta", "wins", 0)
 	seen_hints = config.get_value("meta", "seen_hints", [])
+	daily_best = config.get_value("meta", "daily_best", {})
+	seen = config.get_value("meta", "seen", {})
 	sfx_volume = config.get_value("settings", "sfx_volume", 0.8)
 	music_volume = config.get_value("settings", "music_volume", 0.6)
 
@@ -207,5 +258,7 @@ func wipe() -> void:
 	selected_character = &"clerk"
 	wins = 0
 	seen_hints = []
+	daily_best = {}
+	seen = {}
 	save()
 #endregion

@@ -45,7 +45,7 @@ func create_label(at: Vector2) -> Label:
 	return label
 
 func update_labels() -> void:
-	floor_label.text = "FLOOR %d" % RunState.current_floor
+	floor_label.text = "FLOOR %d" % RunState.current_floor + ("  DAILY" if RunState.is_daily else "")
 	coupon_label.text = "%d COUPONS" % RunState.coupons
 	if RunState.keys > 0:
 		coupon_label.text += "   %d KEY%s" % [RunState.keys, "S" if RunState.keys > 1 else ""]

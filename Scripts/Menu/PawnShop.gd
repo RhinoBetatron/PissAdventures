@@ -9,6 +9,7 @@ var coupons_label: Label
 var buff_buttons: Dictionary = {}
 var weapon_buttons: Dictionary = {}
 var debt_label: Label
+var debt_rules_label: Label
 var back_button: Button
 
 func _ready() -> void:
@@ -61,6 +62,10 @@ func _ready() -> void:
 	debt_row.add_child(debt_label)
 	debt_row.add_child(higher)
 	column.add_child(debt_row)
+	debt_rules_label = make_label("", 24, Color("#f66"))
+	debt_rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	debt_rules_label.custom_minimum_size = Vector2(1200, 0)
+	column.add_child(debt_rules_label)
 
 	back_button = make_button()
 	back_button.text = "BACK"
@@ -94,6 +99,7 @@ func refresh() -> void:
 	var locked_hint: String = "" if SaveData.max_unlocked_debt >= SaveData.MAX_DEBT else "  (reach floor %d to unlock more)" % SaveData.DEBT_UNLOCK_FLOOR
 	debt_label.text = "%d / %d" % [SaveData.debt_level, SaveData.max_unlocked_debt]
 	debt_label.tooltip_text = locked_hint
+	debt_rules_label.text = SaveData.get_debt_rules_text(SaveData.debt_level)
 
 func make_label(text: String, size: int, color: Color) -> Label:
 	var label := Label.new()
@@ -109,5 +115,5 @@ func make_button() -> Button:
 	var button := Button.new()
 	button.add_theme_font_override("font", FONT)
 	button.add_theme_font_size_override("font_size", 32)
-	button.custom_minimum_size = Vector2(1000, 52)
+	button.custom_minimum_size = Vector2(1000, 44)
 	return button

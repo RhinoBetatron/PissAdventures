@@ -104,6 +104,7 @@ func next_player() -> void:
 func _on_card_chosen(item: InventoryItem) -> void:
 	if current_player == null: return
 	RunState.items_found += 1
+	SaveData.mark_seen("item:" + item.data.id)
 	if current_player.use_instant_item(item):
 		hide()
 		next_player()
