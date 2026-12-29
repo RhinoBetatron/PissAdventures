@@ -23,3 +23,4 @@ target = 0
 condition = 0
 modifiers = Array[ExtResource("1_8bfuh")]([SubResource("Resource_vrtaa")])
 is_offered = true
+item_set = &"office"

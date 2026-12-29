@@ -23,3 +23,4 @@ target = 0
 condition = 0
 modifiers = Array[ExtResource("1_n60qt")]([SubResource("Resource_4o3cn")])
 is_offered = true
+item_set = &"kitchen"

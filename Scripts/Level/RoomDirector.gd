@@ -4,6 +4,9 @@ class_name RoomDirector extends Node
 ## starts its waves; clearing them opens the doors and drops a reward.
 ## Clearing the exit room (or beating the boss) opens the portal.
 
+## coupons a Piggy Bank saves for each room cleared
+const PIGGY_BANK_PER_ROOM: int = 2
+
 @export var level_generator: LevelGenerator
 @export var spawn_positions: SpawnPositions
 @export var enemy_spawner: EnemySpawner
@@ -227,7 +230,17 @@ func clear_room(room: FloorPlan.Room) -> void:
 	else:
 		Audio.play(&"room_clear")
 	drop_reward(room, center)
+	feed_piggy_banks()
 	room_cleared.emit(room)
+
+## every Piggy Bank in anyone's backpack saves up a little per room
+func feed_piggy_banks() -> void:
+	for player in PlayerRegistry.players:
+		if !is_instance_valid(player) or player.backpack == null: continue
+		for item in player.backpack.items:
+			if item.data.special == &"piggy_bank":
+				item.stored_coupons += PIGGY_BANK_PER_ROOM
+				DamageNumbers.display_text("+%d PIGGY" % PIGGY_BANK_PER_ROOM, player.global_position + Vector2(0, -24), Color("#d77bba"))
 
 func remove_barrier() -> void:
 	if is_instance_valid(barrier):

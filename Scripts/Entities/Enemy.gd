@@ -15,6 +15,9 @@ var is_elite: bool = false
 var is_attack_on_cooldown: bool
 
 var id: int
+## when it appeared, for things that care how new an enemy is
+var spawned_msec: int = 0
+var is_frozen: bool = false
 
 enum SpriteDirection {
 	LEFT,
@@ -24,10 +27,13 @@ enum SpriteDirection {
 }
 var sprite_direction: int = SpriteDirection.LEFT
 
+const FROZEN_TINT := Color(0.55, 0.8, 1.0)
+
 signal _die(experience: int)
 signal die_no_args()
 
 func _ready() -> void:
+	spawned_msec = Time.get_ticks_msec()
 	for child in get_children():
 		if child is HitboxComponent:
 			child.damaged.connect(_on_damaged)
@@ -38,6 +44,32 @@ func _on_damaged(_amount: int, is_critical: bool, attack: Attack) -> void:
 		GameFeel.shake(0.12)
 	if is_instance_valid(attack) and attack.knockback > 0.0:
 		apply_knockback(attack.get_knockback_direction(global_position) * attack.knockback)
+
+## seconds since it appeared
+func get_age() -> float:
+	return (Time.get_ticks_msec() - spawned_msec) / 1000.0
+
+## stops moving and attacking for a moment (Snow Globe). It can still be
+## hit, and its contact damage still hurts.
+func freeze(duration: float) -> void:
+	if is_frozen: return
+	is_frozen = true
+	set_frozen(true)
+	# bound to the enemy so it dies with it; pauses with the game
+	var tween: Tween = get_tree().create_tween().bind_node(self).set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	tween.tween_interval(duration)
+	tween.tween_callback(set_frozen.bind(false))
+
+func set_frozen(frozen: bool) -> void:
+	is_frozen = frozen
+	set_process(!frozen)
+	set_physics_process(!frozen)
+	var state_machine: Node = get_node_or_null("StateMachine")
+	if state_machine != null:
+		state_machine.process_mode = Node.PROCESS_MODE_DISABLED if frozen else Node.PROCESS_MODE_INHERIT
+	if frozen:
+		velocity = Vector2.ZERO
+	sprite.self_modulate = FROZEN_TINT if frozen else Color.WHITE
 
 ## override to change damage before it's applied, e.g. armour
 func modify_incoming_damage(amount: float, _attack: Attack) -> float:

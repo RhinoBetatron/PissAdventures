@@ -78,7 +78,8 @@ func _on_spawn_positions_is_ready() -> void:
 func stock_treasure(room: FloorPlan.Room) -> void:
 	var center: Vector2 = SpawnPositions.tile_to_world(room.get_center())
 	var group: Array[ItemPickup] = []
-	for i in treasure_choices:
+	var choices: int = treasure_choices + (1 if PlayerRegistry.any_player_has(&"fortune_cookie") else 0)
+	for i in choices:
 		group.append(ItemPickup.create(Catalog.roll_found(true)))
 	for i in group.size():
 		var pickup: ItemPickup = group[i]

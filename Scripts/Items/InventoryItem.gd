@@ -17,6 +17,8 @@ var level: int = 1
 var cell: Vector2i = Vector2i.ZERO
 ## quarter turns clockwise
 var rotation: int = 0
+## coupons a piggy bank has saved up, paid out when it's sold
+var stored_coupons: int = 0
 
 static func create(_data: ItemData, _rarity: ItemData.Rarity = ItemData.Rarity.COMMON) -> InventoryItem:
 	var item := InventoryItem.new()
@@ -68,6 +70,7 @@ func merge(other: InventoryItem) -> void:
 		level = mini(level + other.level, MAX_LEVEL)
 	else:
 		rarity = mini(rarity + 1, ItemData.Rarity.LEGENDARY) as ItemData.Rarity
+	stored_coupons += other.stored_coupons
 
 func get_display_name() -> String:
 	var text: String = ItemData.RARITY_PREFIX[rarity] + data.name
@@ -78,4 +81,4 @@ func get_display_name() -> String:
 func get_sell_value() -> int:
 	if is_weapon():
 		return 3 * level
-	return SELL_VALUE[rarity]
+	return SELL_VALUE[rarity] + stored_coupons

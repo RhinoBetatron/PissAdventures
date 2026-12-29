@@ -10,6 +10,7 @@ const FONT: Font = preload("res://Assets/Font/tinypixel.otf")
 const STASH_GAP: float = 64.0
 
 const CELL_COLOR := Color("#2a2733")
+const SET_COLOR := Color("#9be35a")
 const STASH_CELL_COLOR := Color("#221f2a")
 ## outline of items the focused item boosts
 const TARGET_COLOR := Color("#99e550")
@@ -140,6 +141,10 @@ func draw_item(item: InventoryItem, at: Vector2i, tint: Color) -> void:
 		if bottom > 0.0: draw_line(bottom_left, rect.end, line, width)
 	var inactive: bool = backpack.items.has(item) and backpack.get_condition_factor(item) <= 0.0
 	draw_icon(item, item_rect(item, at), tint * (Color(0.45, 0.45, 0.45) if inactive else Color.WHITE))
+	# a corner mark on items whose set is complete
+	if item.data.item_set != &"" and backpack.items.has(item) and backpack.get_active_sets().has(item.data.item_set):
+		var rect: Rect2 = item_rect(item, at)
+		draw_rect(Rect2(Vector2(rect.end.x - 18, rect.position.y + 4), Vector2(14, 14)), SET_COLOR)
 	if item.is_weapon() and item.level > 1:
 		draw_string(FONT, item_rect(item, at).position + Vector2(8, 28), "LV%d" % item.level, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#7cf") * tint)
 
