@@ -124,7 +124,6 @@ script = ExtResource("1_a2ohh")
 experience = 25
 score = 9
 attack_scene = ExtResource("2_w47bv")
-attack_cooldown = null
 sprite = NodePath("BodySprite")
 
 [node name="BodySprite" type="Sprite2D" parent="."]

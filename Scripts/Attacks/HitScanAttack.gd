@@ -5,6 +5,9 @@ class_name HitScanAttack extends RangedAttack
 @export var line: Line2D
 @export var ray_length: float = 1000.0
 @export var ricochet_search_distance: float = 200.0
+## the first segment starts this far behind the muzzle, so an enemy pressed
+## up against the shooter (between them and the muzzle) still gets hit
+const MUZZLE_BACKTRACK: float = 8.0
 
 var bullet_direction: Vector2
 
@@ -35,7 +38,12 @@ func fire() -> void:
 			# every follow-up segment hits harder and always crits
 			damage = int(damage * 1.1)
 			crit_chance = 1.0
-		var hit: Dictionary = cast(shot_position, shot_position + bullet_direction * ray_length)
+		var from: Vector2 = shot_position
+		if segment == 0:
+			from -= bullet_direction * MUZZLE_BACKTRACK
+		# the first segment also counts a hurtbox it starts inside; later ones
+		# start on the thing they just hit and must not hit it again
+		var hit: Dictionary = cast(from, shot_position + bullet_direction * ray_length, segment == 0)
 		if hit.is_empty():
 			line.add_point(to_local(shot_position + bullet_direction * ray_length))
 			return
@@ -63,10 +71,11 @@ func fire() -> void:
 func get_knockback_direction(_target_position: Vector2) -> Vector2:
 	return bullet_direction
 
-func cast(from: Vector2, to: Vector2) -> Dictionary:
+func cast(from: Vector2, to: Vector2, hit_from_inside: bool = false) -> Dictionary:
 	var query := PhysicsRayQueryParameters2D.create(
 		from, to, CollisionLayers.TERRAIN | CollisionLayers.ENEMY_HURTBOX, excluded)
 	query.collide_with_areas = true
+	query.hit_from_inside = hit_from_inside
 	return get_world_2d().direct_space_state.intersect_ray(query)
 
 func retarget_from_enemy() -> void:

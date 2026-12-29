@@ -1,75 +1,154 @@
 class_name FloorManager extends Node
 
-## Opens a portal once enough waves are cleared and moves the run to the next floor.
-## Waves keep coming while the portal is open, so lingering is a risk/reward choice.
+## Moves the run from floor to floor: stocks the treasure room, opens the
+## portal once the exit room is cleared and builds the next floor.
 
-@export var enemy_spawner: EnemySpawner
+@export var room_director: RoomDirector
 @export var level_generator: LevelGenerator
 @export var spawn_positions: SpawnPositions
-@export var waves_per_floor: int = 3
-@export var floors_per_act: int = 3
-## items lying around on every floor, waiting to be found
-@export var items_per_floor: int = 2
+## items on the treasure room's pedestals; you get to keep one
+@export var treasure_choices: int = 2
+@export_group("Shop")
+@export var shop_items: int = 3
+## coupon price of an item by rarity on floor 1, plus a bit more every floor
+@export var shop_prices: Dictionary = {ItemData.Rarity.COMMON: 8, ItemData.Rarity.RARE: 14, ItemData.Rarity.LEGENDARY: 24}
+@export var shop_price_per_floor: int = 2
+@export var heart_price: int = 6
+@export var key_price: int = 12
 
-var waves_cleared: int = 0
 var portal: Portal
+var power_cut: PowerCut
 
 signal portal_opened(portal: Portal)
 signal floor_started(current_floor: int)
+signal run_won
 
 func _ready() -> void:
-	enemy_spawner.wave_cleared.connect(_on_wave_cleared)
+	room_director.room_cleared.connect(_on_room_cleared)
 
-## one extra wave every second floor
-func get_waves_needed() -> int:
-	return waves_per_floor + (RunState.current_floor - 1) / 2
-
-func _on_wave_cleared() -> void:
-	waves_cleared += 1
-	if waves_cleared >= get_waves_needed() and portal == null:
+func _on_room_cleared(room: FloorPlan.Room) -> void:
+	if room != spawn_positions.plan.exit_room or portal != null: return
+	if RunState.current_floor >= RunState.FINAL_FLOOR and !RunState.is_won:
+		win()
+	else:
 		open_portal()
+
+## the final boss is down: bank the run, then offer endless or the menu
+func win() -> void:
+	RunState.is_won = true
+	SaveData.bank_run(RunState.coupons, RunState.current_floor)
+	RunState.banked_coupons_mark = RunState.coupons
+	RunState.banked_floor_mark = RunState.current_floor
+	SaveData.record_win()
+	run_won.emit()
+	get_tree().paused = true
+	var screen := VictoryScreen.new()
+	screen.keep_going.connect(_on_keep_going)
+	get_parent().add_child(screen)
+
+func _on_keep_going() -> void:
+	get_tree().paused = false
+	open_portal()
 
 func open_portal() -> void:
 	portal = Portal.new()
 	portal.entered.connect(next_floor, CONNECT_DEFERRED)
 	get_parent().add_child(portal)
-	portal.global_position = spawn_positions.get_random_spawn_position_centered()
+	portal.global_position = get_portal_position(spawn_positions.plan.exit_room)
 	DamageNumbers.display_text("PORTAL OPEN", portal.global_position + Vector2(0, -14), Color("#c9f"))
 	portal_opened.emit(portal)
+
+## two tiles above the middle, out of the way of the reward pile
+func get_portal_position(room: FloorPlan.Room) -> Vector2:
+	var spot: Vector2i = room.get_center() + Vector2i(0, -2)
+	return SpawnPositions.tile_to_world(spot if room.has_tile(spot) else room.get_center())
+
+## a fresh floor is ready: announce it, set up its event, stock its rooms
+func _on_spawn_positions_is_ready() -> void:
+	announce_floor()
+	set_power_cut(RunState.floor_event == FloorEvent.Type.POWER_CUT)
+	for room in spawn_positions.plan.get_rooms_of_type(FloorPlan.RoomType.TREASURE):
+		stock_treasure(room)
+	for room in spawn_positions.plan.get_rooms_of_type(FloorPlan.RoomType.SHOP):
+		stock_shop(room)
+
+func stock_treasure(room: FloorPlan.Room) -> void:
+	var center: Vector2 = SpawnPositions.tile_to_world(room.get_center())
+	var group: Array[ItemPickup] = []
+	for i in treasure_choices:
+		group.append(ItemPickup.create(Catalog.roll_found(true)))
+	for i in group.size():
+		var pickup: ItemPickup = group[i]
+		pickup.choices = group
+		pickup.position = center + Vector2((i - (group.size() - 1) / 2.0) * 32.0, 0)
+		get_parent().add_child.call_deferred(pickup)
+
+## a row of items for coupons and a heart to heal with
+func stock_shop(room: FloorPlan.Room) -> void:
+	var center: Vector2 = SpawnPositions.tile_to_world(room.get_center())
+	var offers: Array[ShopOffer] = []
+	for i in shop_items:
+		var item: InventoryItem = Catalog.roll_found()
+		offers.append(ShopOffer.create_item(item, get_shop_price(item)))
+	offers.append(ShopOffer.create_heart(get_heart_price()))
+	# a key for this floor's vault, if it has one
+	if !spawn_positions.plan.get_rooms_of_type(FloorPlan.RoomType.VAULT).is_empty():
+		offers.append(ShopOffer.create_key(apply_sale(key_price + RunState.current_floor)))
+	for i in offers.size():
+		offers[i].position = center + Vector2((i - (offers.size() - 1) / 2.0) * 28.0, 0)
+		get_parent().add_child.call_deferred(offers[i])
+
+func get_shop_price(item: InventoryItem) -> int:
+	return apply_sale(shop_prices[item.rarity] + shop_price_per_floor * (RunState.current_floor - 1))
+
+func get_heart_price() -> int:
+	return apply_sale(heart_price + RunState.current_floor)
+
+func apply_sale(price: int) -> int:
+	return maxi(roundi(price * FloorEvent.shop_price_multiplier(RunState.floor_event)), 1)
+
+func announce_floor() -> void:
+	var subtitle: String = "ACT %d" % (RunState.get_act() + 1)
+	var color: Color = Color.WHITE
+	if RunState.is_boss_floor():
+		subtitle = "%s AWAITS" % RoomDirector.get_boss_name(RunState.get_act())
+		color = Color("#f66")
+	elif RunState.floor_event != FloorEvent.Type.NONE:
+		subtitle = "%s - %s" % [FloorEvent.NAME[RunState.floor_event], FloorEvent.DESCRIPTION[RunState.floor_event]]
+		color = Color("#9be35a")
+	get_parent().add_child.call_deferred(FloorBanner.create("FLOOR %d" % RunState.current_floor, subtitle, color))
+
+func set_power_cut(enabled: bool) -> void:
+	if enabled and !is_instance_valid(power_cut):
+		power_cut = PowerCut.new()
+		get_parent().add_child.call_deferred(power_cut)
+	elif !enabled and is_instance_valid(power_cut):
+		power_cut.queue_free()
+		power_cut = null
 
 func next_floor() -> void:
 	collect_leftover_pickups()
 	clear_floor()
 	RunState.advance_floor()
-	waves_cleared = 0
-	enemy_spawner.reset_for_floor()
-	# alternate the tileset every act
-	@warning_ignore("integer_division")
-	var act: int = (RunState.current_floor - 1) / floors_per_act
-	level_generator.tileset = LevelGenerator.Tileset.STONE if act % 2 == 0 else LevelGenerator.Tileset.WOOD
+	# every act gets the other tileset
+	level_generator.tileset = LevelGenerator.Tileset.STONE if RunState.get_act() % 2 == 0 else LevelGenerator.Tileset.WOOD
 	level_generator.generate_level()
 	floor_started.emit(RunState.current_floor)
 
-## scatters a few items over the freshly generated floor
-func _on_spawn_positions_is_ready() -> void:
-	for i in items_per_floor:
-		var pickup := ItemPickup.create(Catalog.roll_found())
-		get_parent().add_child.call_deferred(pickup)
-		pickup.position = spawn_positions.get_random_spawn_position_centered()
-
-## anything you didn't pick up is collected on the way out
+## anything you didn't pick up is collected on the way out, except the
+## treasure you chose to leave behind
 func collect_leftover_pickups() -> void:
 	for node in get_parent().get_children():
 		if node is Pickup:
 			node.collect()
-		elif node is ItemPickup:
+		elif node is ItemPickup and node.choices.is_empty():
 			var players: Array = PlayerRegistry.get_living_players()
 			node.collect(PlayerRegistry.get_nearest_player(node.global_position) if !players.is_empty() else PlayerRegistry.players[0])
 
 func clear_floor() -> void:
 	for node in get_parent().get_children():
 		if node is Enemy or node is EnemyPlaceholder or node is Attack or node is WeaponPickup \
-				or node is Pickup or node is ItemPickup or node is Portal or node is SplashDamage:
+				or node is Pickup or node is ItemPickup or node is ShopOffer or node is Portal or node is SplashDamage:
 			node.queue_free()
 	portal = null
 	EnemyStore.reset()

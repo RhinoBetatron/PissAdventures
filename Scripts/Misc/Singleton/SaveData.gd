@@ -50,6 +50,10 @@ var debt_level: int = 0
 var max_unlocked_debt: int = 0
 var best_floor: int = 0
 var last_banked: int = 0
+## runs won by beating the final boss
+var wins: int = 0
+## one-time tips this save has already shown
+var seen_hints: Array = []
 ## id of the character picked on the select screen
 var selected_character: StringName = &"clerk"
 
@@ -88,6 +92,18 @@ func select_character(id: StringName) -> void:
 	selected_character = id
 	save()
 
+func has_seen_hint(id: StringName) -> bool:
+	return seen_hints.has(id)
+
+func mark_hint_seen(id: StringName) -> void:
+	if seen_hints.has(id): return
+	seen_hints.append(id)
+	save()
+
+func record_win() -> void:
+	wins += 1
+	save()
+
 func set_debt_level(level: int) -> void:
 	debt_level = clampi(level, 0, max_unlocked_debt)
 	save()
@@ -97,15 +113,16 @@ func spend(amount: int) -> bool:
 	banked_coupons -= amount
 	return true
 
-## coupons banked for a finished run
-func get_bank_amount(run_coupons: int, floor_reached: int) -> int:
-	return int(run_coupons * BANK_SHARE) + BANK_PER_FLOOR * floor_reached
+## coupons banked for a finished run; `from_floor` skips floors that were
+## already banked (when winning, before dying in endless)
+func get_bank_amount(run_coupons: int, floor_reached: int, from_floor: int = 0) -> int:
+	return int(run_coupons * BANK_SHARE) + BANK_PER_FLOOR * (floor_reached - from_floor)
 
 func _on_run_ended() -> void:
-	bank_run(RunState.coupons, RunState.current_floor)
+	bank_run(RunState.coupons - RunState.banked_coupons_mark, RunState.current_floor, RunState.banked_floor_mark)
 
-func bank_run(run_coupons: int, floor_reached: int) -> void:
-	last_banked = get_bank_amount(run_coupons, floor_reached)
+func bank_run(run_coupons: int, floor_reached: int, from_floor: int = 0) -> void:
+	last_banked = get_bank_amount(run_coupons, floor_reached, from_floor)
 	banked_coupons += last_banked
 	best_floor = maxi(best_floor, floor_reached)
 	if floor_reached >= DEBT_UNLOCK_FLOOR and debt_level == max_unlocked_debt:
@@ -148,6 +165,8 @@ func save() -> void:
 	config.set_value("meta", "max_unlocked_debt", max_unlocked_debt)
 	config.set_value("meta", "best_floor", best_floor)
 	config.set_value("meta", "selected_character", selected_character)
+	config.set_value("meta", "wins", wins)
+	config.set_value("meta", "seen_hints", seen_hints)
 	config.save(save_path)
 
 func load_save() -> void:
@@ -160,6 +179,8 @@ func load_save() -> void:
 	max_unlocked_debt = config.get_value("meta", "max_unlocked_debt", 0)
 	best_floor = config.get_value("meta", "best_floor", 0)
 	selected_character = config.get_value("meta", "selected_character", &"clerk")
+	wins = config.get_value("meta", "wins", 0)
+	seen_hints = config.get_value("meta", "seen_hints", [])
 
 ## back to a fresh save (used by tests)
 func wipe() -> void:
@@ -171,5 +192,7 @@ func wipe() -> void:
 	best_floor = 0
 	last_banked = 0
 	selected_character = &"clerk"
+	wins = 0
+	seen_hints = []
 	save()
 #endregion

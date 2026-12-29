@@ -46,5 +46,6 @@ func get_weapon(item: InventoryItem) -> Weapon:
 
 ## the first weapon in the backpack
 func get_primary() -> Weapon:
-	var items: Array[InventoryItem] = player.backpack.get_weapons() if player.backpack != null else []
+	if player.backpack == null: return null
+	var items: Array[InventoryItem] = player.backpack.get_weapons()
 	return weapons.get(items[0]) if !items.is_empty() else null

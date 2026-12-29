@@ -32,7 +32,7 @@ func _ready() -> void:
 	await run("killed enemies drop xp gems that fly to the player", test_xp_gem)
 	await run("coupons are collected into the run", test_coupon_pickup)
 	await run("coupons buy rerolls once free ones are gone", test_coupon_reroll)
-	await run("clearing enough waves opens the portal", test_portal_opens)
+	await run("clearing the exit room opens the portal there", test_portal_opens)
 	await run("entering the portal starts a fresh, harder floor", test_next_floor)
 	await run("elites drop guaranteed coupons", test_elite_coupons)
 	await run("elite chance grows with each floor", test_elite_chance)
@@ -183,6 +183,8 @@ func test_gamepad_controller() -> bool:
 		motion.axis = e[0]
 		motion.axis_value = e[1]
 		Input.parse_input_event(motion)
+	# apply the fake stick input now rather than on the next rendered frame
+	Input.flush_buffered_events()
 	await frames(2)
 	var move: Vector2 = controller.get_direction()
 	var aim: Vector2 = controller.get_aim_direction(Vector2.ZERO, Vector2(999, 999))
@@ -202,6 +204,7 @@ func test_gamepad_controller() -> bool:
 		reset.axis = e[0]
 		reset.axis_value = 0.0
 		Input.parse_input_event(reset)
+	Input.flush_buffered_events()
 	controller.queue_free()
 	keyboard.queue_free()
 	return ok
@@ -301,17 +304,19 @@ func test_coupon_reroll() -> bool:
 
 func test_portal_opens() -> bool:
 	var floors: FloorManager = main.get_node("FloorManager")
-	var spawner: EnemySpawner = main.get_node("EnemySpawner")
+	var director: RoomDirector = main.get_node("RoomDirector")
+	var plan: FloorPlan = director.plan
 	var opened := [false]
 	floors.portal_opened.connect(func(_p): opened[0] = true)
-	for i in floors.get_waves_needed():
-		# kill the current wave the moment its enemies exist
-		await frames(1)
-		for enemy in spawner.enemy_wave.keys():
-			if is_instance_valid(enemy):
-				enemy.free()
-		await frames(2)
-	return opened[0] and floors.waves_cleared >= floors.get_waves_needed() and is_instance_valid(floors.portal)
+	# clearing any other room does nothing for the portal
+	var other: FloorPlan.Room = plan.rooms.filter(func(r): return r.is_fight() and r != plan.exit_room)[0]
+	director.clear_room(other)
+	var still_closed: bool = !opened[0]
+	director.clear_room(plan.exit_room)
+	var at_exit: bool = is_instance_valid(floors.portal) \
+		and floors.portal.global_position == floors.get_portal_position(plan.exit_room) \
+		and plan.exit_room.has_tile(SpawnPositions.world_to_tile(floors.portal.global_position))
+	return still_closed and opened[0] and at_exit
 
 func test_next_floor() -> bool:
 	var floors: FloorManager = main.get_node("FloorManager")
@@ -319,26 +324,27 @@ func test_next_floor() -> bool:
 	var spawner: EnemySpawner = main.get_node("EnemySpawner")
 	var p := player()
 	var old_map: Array[Vector2i] = generator.map.duplicate()
+	var old_seed: int = generator.plan.seed
 	var leftover := Pickup.create(Pickup.Kind.COUPON, 2, RunState.add_coupons)
 	main.add_child(leftover)
 	leftover.global_position = p.global_position + Vector2(5000, 0)
 	floors.open_portal()
 	await frames(2)
 	floors.portal.global_position = p.global_position
-	await frames(5)
+	await get_tree().create_timer(Portal.ARM_TIME + 0.2).timeout
+	await frames(3)
 	var tile: Vector2i = Vector2i((p.global_position / 16.0).floor())
 	var new_floor: bool = RunState.current_floor == 2 and generator.map != old_map
-	var player_on_floor: bool = generator.map_lookup.has(tile)
+	var player_on_floor: bool = generator.map_lookup.has(tile) and generator.plan.start_room.has_tile(tile)
 	var cleaned: bool = !main.get_children().any(func(n): return n is Portal or n is Enemy and !n.is_queued_for_deletion())
-	# wait for the new wave and check enemies got tougher
-	await frames(10)
-	var scaled: bool = spawner.enemy_wave.keys().all(func(e): return e.get_node("HealthComponent").MAX_HEALTH > 0) \
-		and spawner.wave_score == EnemySpawner.BASE_WAVE_SCORE + EnemySpawner.WAVE_SCORE_PER_FLOOR + 20
+	var reseeded: bool = generator.plan.seed != old_seed and generator.plan.floor_number == 2
 	var blob: Enemy = BLOB.instantiate()
 	spawner.scale_enemy_for_floor(blob)
-	var hp_scaled: bool = blob.get_node("HealthComponent").MAX_HEALTH == 125
+	# one floor of health growth on floor 2, more if it rolled the Overtime event
+	var expected_hp: int = roundi(100 * (1.0 + RunState.HEALTH_PER_FLOOR) * FloorEvent.enemy_health_multiplier(RunState.floor_event))
+	var hp_scaled: bool = blob.get_node("HealthComponent").MAX_HEALTH == expected_hp
 	blob.free()
-	return new_floor and player_on_floor and cleaned and RunState.coupons == 2 and scaled and hp_scaled
+	return new_floor and player_on_floor and cleaned and RunState.coupons == 2 and reseeded and hp_scaled
 
 func test_elite_coupons() -> bool:
 	var hook: ExperienceHook = main.get_node("ExperienceHook")
@@ -422,7 +428,12 @@ func test_coop_camera() -> bool:
 	await get_tree().create_timer(0.5).timeout
 	var solo_zoom: float = camera.zoom.x
 	var p2 := await joined_player(1)
-	p2.global_position = p.global_position + Vector2(300, 0)
+	# somewhere open and far away, so walls don't push them around
+	var plan: FloorPlan = main.get_node("RoomDirector").plan
+	var far: FloorPlan.Room = plan.get_rooms_of_type(FloorPlan.RoomType.TREASURE)[0]
+	p.active = false
+	p2.active = false
+	p2.global_position = SpawnPositions.tile_to_world(far.get_center())
 	await get_tree().create_timer(1.5).timeout
 	var centered: bool = camera.global_position.distance_to((p.global_position + p2.global_position) / 2.0) < 1.0
 	return is_equal_approx(solo_zoom, camera.max_zoom) and centered and camera.zoom.x < solo_zoom

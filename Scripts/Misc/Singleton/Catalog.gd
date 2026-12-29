@@ -9,7 +9,7 @@ const TRINKETS: Array[String] = [
 	"price_tag", "extension_cord", "boombox", "pet_rock", "lunchbox",
 	"magnifying_glass", "glue_stick", "bookend", "shopping_cart", "calculator", "receipt",
 	"barcode_scanner", "coin_purse", "battery", "hot_sauce", "bubble_wrap", "loyalty_card",
-	"clearance_sticker", "bouncy_ball", "golden_ticket",
+	"clearance_sticker", "bouncy_ball", "golden_ticket", "store_map", "security_badge",
 ]
 const WEAPONS: Array[String] = ["revolver", "bee_gun", "fish_gun", "pencil", "cactus_gun", "sniper"]
 ## in the order the character select shows them
@@ -68,6 +68,10 @@ func roll_offer() -> InventoryItem:
 ## a random item to find on the floor or get from an enemy
 func roll_found(is_elite: bool = false) -> InventoryItem:
 	var rarity: ItemData.Rarity = roll_rarity(elite_rare_chance, elite_legendary_chance) if is_elite else roll_rarity()
+	return InventoryItem.create(found_pool.pick_random(), rarity)
+
+## a found item of a fixed rarity, e.g. a boss's legendary drop
+func roll_found_of_rarity(rarity: ItemData.Rarity) -> InventoryItem:
 	return InventoryItem.create(found_pool.pick_random(), rarity)
 
 func roll_rarity(rare: float = rare_chance, legendary: float = legendary_chance) -> ItemData.Rarity:

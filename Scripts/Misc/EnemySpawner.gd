@@ -1,97 +1,80 @@
 class_name EnemySpawner extends Node2D
 
-@export var spawn_cooldown: int
+## Builds waves of enemies for the RoomDirector: picks enemies up to a score
+## budget, toughens them for the floor, rolls elites and drops them into a
+## room behind a short spawn warning.
+
 @export var spawn_stray: float
 @export var enemies: Array[PackedScene]
 @export var enemy_placeholder: PackedScene
 @export var spawn_positions: SpawnPositions
 
-var is_spawn_cooldown: bool = false
-var is_spawn_enabled: bool = false
-
-var initial_wave: bool = true
-var wave_score: int = BASE_WAVE_SCORE
-
-var enemy_wave_placeholders: Array[EnemyPlaceholder]
-var enemy_wave: Dictionary
+## how long the warning marker shows before an enemy appears
+@export var spawn_warning_time: float = 1.2
+## enemies never appear closer than this to a player
+@export var min_spawn_distance: float = 48.0
+## enemies in a locked room notice players this far away, so none of them
+## wander around behind a pillar while the room waits to be cleared
+@export var room_aggro_range: float = 400.0
+## enemies that shoot (have an attack_scene) only show up from this floor,
+## so the first floor teaches the room loop against melee enemies
+@export var ranged_from_floor: int = 2
 
 signal enemy_spawned(enemy: Enemy)
-signal wave_cleared
 
-const BASE_WAVE_SCORE: int = 10
 ## elite chance on floor 1, grows each floor up to the max
 @export var elite_base_chance: float = 0.04
 @export var elite_chance_per_floor: float = 0.04
 @export var elite_max_chance: float = 0.4
-const WAVE_SCORE_PER_FLOOR: int = 15
 
-func _physics_process(_delta: float) -> void:
-	if is_spawn_enabled:
-		clean_wave()
-		if initial_wave:
-			spawn_wave()
-			initial_wave = false
-		if wave_is_over():
-			spawn_wave()
-
-func spawn_enemy(enemy_scene: PackedScene) -> void:
-	is_spawn_cooldown = true
-	var enemy = enemy_scene.instantiate() as Enemy
-	add_sibling(enemy)
-	enemy.global_position = Vector2(spawn_positions.get_random_spawn_position_centered())
-	enemy_spawned.emit(enemy)
-	await get_tree().create_timer(spawn_cooldown, false).timeout
-	is_spawn_cooldown = false
-	
-#region Wave Spawning
-
-func spawn_wave() -> void:
-	create_enemy_wave()
-	create_placeholders()
-	spawn_placeholders()
-
-func clean_wave() -> void:
-	var freed_objects: Array[bool]
-	for enemy in enemy_wave:
-		if !is_instance_valid(enemy):
-			freed_objects.append(true)
-	if freed_objects.size() == enemy_wave.size():
-		if enemy_wave.size() > 0:
-			wave_cleared.emit()
-		EnemyStore.enemies.clear()
-		enemy_wave.clear()
-		enemy_wave_placeholders.clear()
-	
-func wave_is_over() -> bool:
-	if enemy_wave.size() == 0:
-		return true
-	return false
-
-func create_enemy_wave() -> void:
-	var current_wave_score = 0
-	while current_wave_score < wave_score * SaveData.get_debt_wave_multiplier():
-		var enemy: Enemy = enemies.pick_random().instantiate() as Enemy
+## spawns enemies worth `budget` score inside `room`, `elites` of them
+## guaranteed elite. Returns them so the caller can tell when they're dead.
+func spawn_room_wave(room: FloorPlan.Room, budget: int, elites: int = 0) -> Array[Enemy]:
+	var wave: Array[Enemy] = []
+	var score: int = 0
+	var avoid: Array = PlayerRegistry.get_living_players().map(func(p: Player): return p.global_position)
+	while score < budget * SaveData.get_debt_wave_multiplier() or wave.size() < elites:
+		var enemy: Enemy = pick_enemy()
 		scale_enemy_for_floor(enemy)
-		if randf() < get_elite_chance():
+		make_aggressive(enemy)
+		if wave.size() < elites or randf() < get_elite_chance():
 			make_elite(enemy, EliteAffix.random_affix())
-		enemy_wave[enemy] = spawn_positions.get_random_spawn_position_centered()
-		enemy.id = current_wave_score
+		enemy.id = score
 		# guard against enemies with no score, which would loop forever
-		current_wave_score += maxi(enemy.score, 1)
-	wave_score += 20
+		score += maxi(enemy.score, 1)
+		wave.append(enemy)
+		spawn_with_warning(enemy, spawn_positions.get_random_position_in_room(room, avoid, min_spawn_distance))
+	return wave
 
-func create_placeholders() -> void:
-	for enemy in enemy_wave:
-		var placeholder: EnemyPlaceholder = enemy_placeholder.instantiate() as EnemyPlaceholder
-		placeholder.enemy = enemy
-		placeholder.position = enemy_wave[enemy]
-		placeholder.enemy_spawned.connect(_bubble_spawn_signal)
-		enemy_wave_placeholders.append(placeholder)
-		
-func spawn_placeholders() -> void:
-	for placeholder in enemy_wave_placeholders:
-		add_sibling(placeholder)
-		placeholder.global_position = placeholder.position
+func make_aggressive(enemy: Enemy) -> void:
+	if "aggro_distance" in enemy:
+		enemy.aggro_distance = maxf(enemy.aggro_distance, room_aggro_range)
+	for child in enemy.get_children():
+		if child is StateMachine:
+			for state in child.get_children():
+				if state is IdleState:
+					state.follow_activation_distance = maxf(state.follow_activation_distance, room_aggro_range)
+				elif state is FollowState:
+					state.deactivation_distance = maxf(state.deactivation_distance, room_aggro_range)
+
+## a random enemy from the pool that's allowed on this floor
+func pick_enemy() -> Enemy:
+	var enemy: Enemy = enemies.pick_random().instantiate() as Enemy
+	var attempts: int = 0
+	while enemy.attack_scene != null and RunState.current_floor < ranged_from_floor and attempts < 20:
+		enemy.free()
+		enemy = enemies.pick_random().instantiate() as Enemy
+		attempts += 1
+	return enemy
+
+func spawn_with_warning(enemy: Enemy, at: Vector2) -> void:
+	var placeholder: EnemyPlaceholder = enemy_placeholder.instantiate() as EnemyPlaceholder
+	placeholder.enemy = enemy
+	placeholder.lifetime = spawn_warning_time
+	placeholder.enemy_spawned.connect(_bubble_spawn_signal)
+	add_sibling(placeholder)
+	placeholder.global_position = at
+
 func get_elite_chance() -> float:
 	return minf(elite_base_chance + elite_chance_per_floor * (RunState.current_floor - 1) + SaveData.get_debt_elite_bonus(), elite_max_chance)
 
@@ -101,7 +84,7 @@ func make_elite(enemy: Enemy, affix: EliteAffix.Affix) -> void:
 	elite.spawner = self
 	enemy.add_child(elite)
 
-## adds an enemy outside the wave system (e.g. splitter children)
+## adds an enemy outside of a wave (e.g. splitter children, boss summons)
 func spawn_extra_enemy(enemy: Enemy, at: Vector2) -> void:
 	add_sibling(enemy)
 	enemy.global_position = at
@@ -113,22 +96,6 @@ func scale_enemy_for_floor(enemy: Enemy) -> void:
 		if child is HealthComponent:
 			child.MAX_HEALTH = roundi(child.MAX_HEALTH * RunState.get_enemy_health_multiplier() * PlayerRegistry.get_enemy_health_scale())
 
-## drops the current wave and waits for the next level to be ready
-func reset_for_floor() -> void:
-	is_spawn_enabled = false
-	for enemy in enemy_wave:
-		# enemies still waiting in a placeholder were never added to the tree
-		if is_instance_valid(enemy) and !enemy.is_inside_tree():
-			enemy.free()
-	enemy_wave.clear()
-	enemy_wave_placeholders.clear()
-	initial_wave = true
-	wave_score = BASE_WAVE_SCORE + WAVE_SCORE_PER_FLOOR * (RunState.current_floor - 1)
-#endregion
-
-func _on_spawn_positions_is_ready() -> void:
-	is_spawn_enabled = true
-	
 func _bubble_spawn_signal(enemy: Enemy) -> void:
 	EnemyStore.enemies[enemy] = enemy.global_position
 	enemy_spawned.emit(enemy)

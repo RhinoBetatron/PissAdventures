@@ -146,6 +146,9 @@ func spawn_afterimages() -> void:
 	while is_dashing:
 		var ghost := Sprite2D.new()
 		ghost.texture = sprite.texture
+		# same crop as the sprite, or the ghost shows every character's row
+		ghost.region_enabled = sprite.region_enabled
+		ghost.region_rect = sprite.region_rect
 		ghost.hframes = sprite.hframes
 		ghost.vframes = sprite.vframes
 		ghost.frame = sprite.frame
@@ -209,6 +212,7 @@ func refresh_stats() -> void:
 ## an item found during the run: a weapon you already carry levels up
 ## straight away, anything else waits in the stash until you pack it
 func receive_item(item: InventoryItem) -> void:
+	RunState.items_found += 1
 	if item.is_weapon():
 		var target: InventoryItem = backpack.find_merge_target(item)
 		if target != null:
@@ -274,7 +278,7 @@ func apply_tether() -> void:
 func move_player_to_spawnable_position() -> void:
 	var leader: Player = PlayerRegistry.players[0] if !PlayerRegistry.players.is_empty() else self
 	if leader == self:
-		global_position = spawn_positions.get_random_spawn_position_centered()
+		global_position = spawn_positions.get_player_spawn_position()
 	else:
 		# the rest of the group spawns next to the first player
 		var index: int = PlayerRegistry.players.find(self)

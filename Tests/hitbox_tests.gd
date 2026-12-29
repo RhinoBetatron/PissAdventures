@@ -35,6 +35,9 @@ func _ready() -> void:
 	await run("price tag makes later hits deal more", test_price_tag)
 	await run("froggy can't be hit mid-hop, can be on the ground", test_froggy_airborne)
 	await run("blob bot armour halves damage from the front only", test_blob_bot_armour)
+	await run("sniper shots hit an enemy pressed right up against the muzzle", test_sniper_point_blank)
+	await run("a sniper shot starting inside one enemy still pierces on to the next", test_sniper_point_blank_pierce)
+	await run("weak hits into armour still do at least 1 damage", test_minimum_damage)
 	await run("shielded elites absorb damage with their shield", test_elite_shield)
 	await run("splitter elites split into two on death", test_elite_splitter)
 	await run("regenerating elites heal over time", test_elite_regen)
@@ -134,6 +137,24 @@ func test_sniper_pierce() -> bool:
 	var hit := func(b): return !is_instance_valid(b) or hp(b) < 100
 	return hit.call(bs[0]) and hit.call(bs[1]) and hp(bs[2]) == 100
 
+func test_sniper_point_blank() -> bool:
+	var b := blob(Vector2(300, 0))
+	# the muzzle is already inside the blob's hurtbox
+	arena.add_child(shoot(SNIPER, Vector2(300, -4), Vector2(400, -4)))
+	await frames(10)
+	return !is_instance_valid(b) or hp(b) < 100
+
+func test_sniper_point_blank_pierce() -> bool:
+	var near := blob(Vector2(300, 0))
+	var far := blob(Vector2(360, 0))
+	var a := shoot(SNIPER, Vector2(301, -4), Vector2(400, -4))
+	a.pierce_count = 1
+	arena.add_child(a)
+	await frames(20)
+	var hit := func(e): return !is_instance_valid(e) or hp(e) < 100
+	# exactly one hit each: the near one isn't hit twice
+	return hit.call(near) and hit.call(far) and (!is_instance_valid(near) or hp(near) >= 100 - a.damage * 2)
+
 func wall(x: float) -> void:
 	var body := StaticBody2D.new()
 	body.collision_layer = CollisionLayers.TERRAIN
@@ -215,8 +236,8 @@ func test_price_tag() -> bool:
 	var after_first: float = hp(b)
 	arena.add_child(shoot(NINJA, Vector2(280, -3), Vector2(300, -3)))
 	await frames(20)
-	# first hit 15, second hit 15 * 1.5 = 22
-	return after_first == 85 and hp(b) == 63
+	# first hit 15, second hit 15 * 1.5 = 22.5, rounded to 23
+	return after_first == 85 and hp(b) == 62
 
 func enemy(scene: PackedScene, pos: Vector2, affix: int = -1) -> Enemy:
 	var e: Enemy = scene.instantiate()
@@ -259,7 +280,20 @@ func test_blob_bot_armour() -> bool:
 	arena.add_child(shoot(NINJA, Vector2(330, -6), Vector2(300, -6)))
 	await frames(20)
 	var back: float = 300 - hp(bot) - front
-	return front == 7 and back == 15
+	# 15 * 0.5 = 7.5, rounded to 8
+	return front == 8 and back == 15
+
+func test_minimum_damage() -> bool:
+	var bot: BlobBot = enemy(BLOB_BOT, Vector2(300, 0))
+	bot.set_process(false)
+	bot.facing = Vector2.LEFT
+	# a pencil-strength hit: 11 * 0.1 = 1.1, halved by the armour to 0.55
+	var weak := shoot(NINJA, Vector2(270, -6), Vector2(300, -6))
+	weak.damage = 11
+	weak.damage_coefficient = 0.1
+	arena.add_child(weak)
+	await frames(20)
+	return 300 - hp(bot) == 1
 
 func test_elite_shield() -> bool:
 	var b: Enemy = enemy(BLOB, Vector2(300, 0), EliteAffix.Affix.SHIELDED)

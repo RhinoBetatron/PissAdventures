@@ -57,10 +57,13 @@ func take_damage(attack: Attack) -> bool:
 		amount -= absorbed
 		if has_damage_numbers:
 			DamageNumbers.display_text(str(int(absorbed)), global_position + Vector2(4, 0), Color("#8cf"))
-	health_component.damage(int(amount))
-	if has_damage_numbers and amount > 0.0:
-		DamageNumbers.display_damage_number(int(amount), global_position, is_critical)
-	damaged.emit(int(amount), is_critical, attack)
+	# rounded, and every hit that gets through does at least 1: truncating
+	# made weak hits (pencil into armour) do nothing at all
+	var dealt: int = maxi(roundi(amount), 1) if amount > 0.0 else 0
+	health_component.damage(dealt)
+	if has_damage_numbers and dealt > 0:
+		DamageNumbers.display_damage_number(dealt, global_position, is_critical)
+	damaged.emit(dealt, is_critical, attack)
 	if is_critical and attack.crit_explosion_ratio > 0.0 and !attack.is_splash:
 		SplashDamage.deal(self, global_position, amount * attack.crit_explosion_ratio, CRIT_SPLASH_RADIUS, collision_layer)
 	check_if_dead()

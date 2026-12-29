@@ -31,7 +31,7 @@ func level_up() -> void:
 	lvl_up_exp += get_lvl_up_exp_increment(lvl)
 
 func gain_exp(amount: int) -> void:
-	real_exp += int(amount * exp_modifier)
+	real_exp += int(amount * exp_modifier * FloorEvent.xp_multiplier(RunState.floor_event))
 
 func check_for_level_up() -> void:
 	if experience >= lvl_up_exp:
@@ -53,12 +53,15 @@ func get_lvl_up_exp_increment(n: int) -> int:
 @export var elite_coupons: int = 3
 ## chance for a regular enemy to drop an item; elites always drop one
 @export var item_drop_chance: float = 0.02
+## chance for an elite to drop a vault key as well
+@export var elite_key_chance: float = 0.25
 
 func _on_spawner_enemy_spawned(enemy: Enemy) -> void:
 	enemy._die.connect(drop_loot.bind(enemy))
 
 ## experience comes as gems the player has to collect
 func drop_loot(experience: int, enemy: Enemy) -> void:
+	RunState.enemies_killed += 1
 	var at: Vector2 = enemy.global_position
 	var parent: Node = enemy.get_parent()
 	spawn_pickup(parent, at, Pickup.create(Pickup.Kind.EXPERIENCE, experience, gain_exp))
@@ -66,6 +69,8 @@ func drop_loot(experience: int, enemy: Enemy) -> void:
 		spawn_pickup(parent, at, Pickup.create(Pickup.Kind.COUPON, elite_coupons, RunState.add_coupons))
 	elif randf() < coupon_drop_chance:
 		spawn_pickup(parent, at, Pickup.create(Pickup.Kind.COUPON, 1, RunState.add_coupons))
+	if enemy.is_elite and randf() < elite_key_chance:
+		spawn_pickup(parent, at, Pickup.create(Pickup.Kind.KEY, 1, Callable()))
 	if enemy.is_elite or randf() < item_drop_chance:
 		var item_pickup := ItemPickup.create(Catalog.roll_found(enemy.is_elite))
 		parent.add_child.call_deferred(item_pickup)

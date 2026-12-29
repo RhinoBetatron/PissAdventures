@@ -29,6 +29,8 @@ const FONT: Font = preload("res://Assets/Font/tinypixel.otf")
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	# above the floor banner and boss bar, below the backpack screen
+	layer = 12
 	# also listens for the backpack key while the game is running
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	rerolls_per_run += SaveData.get_bonus_rerolls()
@@ -100,6 +102,7 @@ func next_player() -> void:
 
 func _on_card_chosen(item: InventoryItem) -> void:
 	if current_player == null: return
+	RunState.items_found += 1
 	hide()
 	backpack_ui.open(current_player, item)
 	await backpack_ui.closed

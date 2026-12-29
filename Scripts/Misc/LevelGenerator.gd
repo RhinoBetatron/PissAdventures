@@ -45,20 +45,18 @@ const tile_coords: Dictionary = {
 			shadow_map.clear()
 
 @export_group("Map Settings")
-@export var size: int = 12
-@export var distance: int = 100
-@export var iterations: int = 5
-@export var start_position: Vector2i = Vector2i.ZERO
-
-@export var map_size: int = 50
+## solid wall painted around the floor plan so the camera never sees void
+@export var wall_margin: int = 24
 @export var tileset: Tileset = Tileset.STONE
+## floor number used when generating from the editor
+@export var editor_floor: int = 3
 
 
 @export_group("References")
 @export var tilemap: TileMap
 @export var shadow_map: TileMap
 
-var walker: Walker
+var plan: FloorPlan
 
 var map: Array[Vector2i] = []
 ## same coords as map, used for fast lookups
@@ -71,23 +69,23 @@ func _ready() -> void:
 	generate_level()
 
 func generate_level() -> void:
-	walker = create_walker()
-	map = walker.get_map()
-	map_lookup.clear()
-	for coord in map:
-		map_lookup[coord] = true
+	if Engine.is_editor_hint():
+		plan = FloorPlan.generate(randi(), editor_floor)
+	else:
+		plan = FloorPlan.generate(RunState.get_floor_seed(), RunState.current_floor, RunState.is_boss_floor())
+		RunState.floor_event = FloorEvent.pick(RunState.get_floor_seed(), RunState.current_floor, RunState.is_boss_floor())
+	map_lookup = plan.tiles.duplicate()
+	map.assign(map_lookup.keys())
 	populate_tilemap()
 	done.emit()
-
-func create_walker() -> Walker:
-	return Walker.new(size, distance, iterations, start_position)
 
 func populate_tilemap() -> void:
 	tilemap.clear()
 	shadow_map.clear()
-	for x in (map_size * 2) + 1:
-		for y in (map_size * 2) + 1:
-			var coord: Vector2i = Vector2i(x - map_size, y - map_size)
+	var bounds: Rect2i = plan.get_bounds().grow(wall_margin)
+	for x in range(bounds.position.x, bounds.end.x):
+		for y in range(bounds.position.y, bounds.end.y):
+			var coord := Vector2i(x, y)
 			if map_lookup.has(coord):
 				create_tile(coord, Tile.GROUND)
 			else:
@@ -102,6 +100,16 @@ func create_shadow(coord: Vector2i) -> void:
 			if adjacent == Vector2i.ZERO: continue
 			if map_lookup.has(coord + adjacent): return
 	shadow_map.set_cell(0, coord, 0, Vector2i(0, 0))
+
+## walls a set of floor tiles off (locked doors), or opens them again
+func set_blocked(coords: Array[Vector2i], blocked: bool) -> void:
+	for coord in coords:
+		if blocked:
+			create_tile(coord, Tile.WALL)
+			create_tile(coord, Tile.WALL_TOP)
+		else:
+			tilemap.erase_cell(Layer.WALLS, coord)
+			tilemap.erase_cell(Layer.WALLS_TOP, coord)
 
 func create_tile(coord: Vector2i, tile: Tile) -> void:
 	var layer: Layer = tile as Layer

@@ -9,6 +9,7 @@ var floor_label: Label
 var coupon_label: Label
 ## opens the backpack; also shows how many found items wait to be packed
 var backpack_button: Button
+var minimap: Minimap
 
 func _ready() -> void:
 	progress_bar.global_position.x = 30
@@ -24,8 +25,12 @@ func _ready() -> void:
 	backpack_button.add_theme_font_size_override("font_size", 40)
 	backpack_button.pressed.connect(_on_backpack_button_pressed)
 	add_child(backpack_button)
+	minimap = Minimap.new()
+	minimap.position = Vector2(get_viewport_rect().size.x - Minimap.MAP_SIZE.x - 30, 40)
+	add_child(minimap)
 	RunState.floor_changed.connect(func(_f): update_labels())
 	RunState.coupons_changed.connect(func(_c): update_labels())
+	RunState.keys_changed.connect(func(_k): update_labels())
 	update_labels()
 
 func create_label(at: Vector2) -> Label:
@@ -42,9 +47,15 @@ func create_label(at: Vector2) -> Label:
 func update_labels() -> void:
 	floor_label.text = "FLOOR %d" % RunState.current_floor
 	coupon_label.text = "%d COUPONS" % RunState.coupons
+	if RunState.keys > 0:
+		coupon_label.text += "   %d KEY%s" % [RunState.keys, "S" if RunState.keys > 1 else ""]
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	progress_bar.value = experience_hook.get_normalized_exp()
+	# the HUD stops while paused, so menus don't count towards the run time
+	RunState.run_time += delta
+	if minimap.director == null:
+		minimap.director = get_tree().get_first_node_in_group(RoomDirector.GROUP)
 	update_backpack_button()
 
 func update_backpack_button() -> void:
