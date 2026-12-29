@@ -12,6 +12,8 @@ enum Kind {
 	KEY,
 }
 
+## every pickup lying in the world, so Roombas can find them
+const GROUP: StringName = &"pickups"
 const COLLECT_DISTANCE: float = 6.0
 const ACCELERATION: float = 400.0
 const TEXTURE: Dictionary = {
@@ -44,6 +46,7 @@ static func create(_kind: Kind, _value: int, _on_collect: Callable) -> Pickup:
 
 func _ready() -> void:
 	z_index = 1
+	add_to_group(GROUP)
 	var sprite := Sprite2D.new()
 	sprite.texture = TEXTURE[kind]
 	add_child(sprite)

@@ -55,6 +55,12 @@ func _ready() -> void:
 	await run("music follows the act, the boss fight and its end", test_music_follows_floor)
 	await run("the same sound can't restart within a few frames", test_sound_repeat_limit)
 	await run("volume settings save and reach the audio buses", test_volume_settings)
+	await run("each act has its own tiles, music and enemy mix", test_biomes)
+	await run("enemies come from the act's mix, and floor 1 has no shooters", test_biome_enemy_pool)
+	await run("roombas hoover up pickups and spill them when killed", test_roomba)
+	await run("raccoons steal coupons and pay back double if caught", test_raccoon_caught)
+	await run("a raccoon that gets away keeps the coupons and gives nothing", test_raccoon_escapes)
+	await run("runaway carts wind up, charge hard and crash into walls", test_runaway_cart)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -644,3 +650,122 @@ func test_volume_settings() -> bool:
 	SaveData.music_volume = 0.6
 	Audio.apply_volumes()
 	return stepped and applied and muted and labelled and bus > 0
+
+func test_biomes() -> bool:
+	var generator: LevelGenerator = main.get_node("LevelGenerator")
+	var ok: bool = true
+	for act in 4:
+		RunState.current_floor = act * RunState.FLOORS_PER_ACT + 1
+		generator.generate_level()
+		var biome: Biome.Type = Biome.for_act(act)
+		ok = ok and Biome.current() == biome and generator.tileset == Biome.TILESET[biome] \
+			and Audio.get_floor_track() == Biome.MUSIC[biome]
+		# the ground really is painted from that act's tile sheet
+		var start: Vector2i = generator.plan.start_room.get_center()
+		ok = ok and generator.tilemap.get_cell_source_id(LevelGenerator.Layer.GROUND, start) == Biome.TILESET[biome]
+	# endless mode comes back round to the first act's look
+	ok = ok and Biome.for_act(3) == Biome.Type.STOCKROOM
+	RunState.current_floor = 1
+	return ok
+
+func test_biome_enemy_pool() -> bool:
+	var spawner: EnemySpawner = main.get_node("EnemySpawner")
+	var ok: bool = true
+	for check in [[1, Biome.Type.STOCKROOM], [7, Biome.Type.LANDFILL]]:
+		RunState.current_floor = check[0]
+		var allowed: Array = Biome.get_enemy_weights(check[1]).keys().map(func(scene): return scene.resource_path)
+		var seen: Dictionary = {}
+		for i in 150:
+			var enemy: Enemy = spawner.pick_enemy()
+			seen[enemy.scene_file_path] = true
+			if check[0] == 1 and enemy.attack_scene != null:
+				ok = false
+			enemy.free()
+		ok = ok and seen.keys().all(func(path): return allowed.has(path))
+		if check[0] == 7:
+			ok = ok and seen.has(Biome.RUNAWAY_CART.resource_path) and seen.has(Biome.EYE_BAT.resource_path)
+		else:
+			ok = ok and seen.has(Biome.ROOMBA.resource_path)
+	RunState.current_floor = 1
+	return ok
+
+func test_roomba() -> bool:
+	var p := player()
+	p.active = false
+	var roomba: Roomba = Biome.ROOMBA.instantiate()
+	main.add_child(roomba)
+	# well outside the player's pickup radius
+	var at: Vector2 = p.global_position + Vector2(p.stats.pickup_radius + 40.0, 0)
+	roomba.global_position = at + Vector2(12, 0)
+	var coupon := Pickup.create(Pickup.Kind.COUPON, 3, RunState.add_coupons)
+	main.add_child(coupon)
+	coupon.global_position = at
+	await frames(90)
+	var hoovered: bool = !is_instance_valid(coupon) and roomba.bag.size() == 1
+	var before: int = get_tree().get_nodes_in_group(Pickup.GROUP).size()
+	roomba.die()
+	await frames(3)
+	var spilled: Array = get_tree().get_nodes_in_group(Pickup.GROUP).filter(
+		func(n): return n.kind == Pickup.Kind.COUPON and n.value == 3)
+	return hoovered and spilled.size() == 1 and get_tree().get_nodes_in_group(Pickup.GROUP).size() > before
+
+func test_raccoon_caught() -> bool:
+	var p := player()
+	p.active = false
+	RunState.add_coupons(10)
+	var raccoon: Raccoon = Biome.RACCOON.instantiate()
+	main.add_child(raccoon)
+	raccoon.global_position = p.global_position + Vector2(4, 0)
+	var expected: int = raccoon.get_steal_amount()
+	for i in 30:
+		await frames(1)
+		if raccoon.phase == Raccoon.Phase.FLEE: break
+	var stole: bool = raccoon.phase == Raccoon.Phase.FLEE and raccoon.stolen == expected and RunState.coupons == 10 - expected
+	var left: int = RunState.coupons
+	var payback: int = roundi(expected * raccoon.payback_multiplier)
+	raccoon.die()
+	# the payback drops land next to the raccoon; walk the player over them
+	await frames(2)
+	for node in get_tree().get_nodes_in_group(Pickup.GROUP):
+		node.global_position = p.global_position
+	await frames(30)
+	return stole and payback > expected and RunState.coupons == left + payback
+
+func test_raccoon_escapes() -> bool:
+	var p := player()
+	p.active = false
+	RunState.add_coupons(10)
+	var kills: int = RunState.enemies_killed
+	var raccoon: Raccoon = Biome.RACCOON.instantiate()
+	raccoon.flee_time = 0.3
+	main.add_child(raccoon)
+	raccoon.global_position = p.global_position + Vector2(4, 0)
+	var escaped := [false]
+	raccoon.escaped.connect(func(): escaped[0] = true)
+	await frames(60)
+	var after: int = RunState.coupons
+	await frames(30)
+	var drops: Array = get_tree().get_nodes_in_group(Pickup.GROUP)
+	return escaped[0] and !is_instance_valid(raccoon) and after < 10 and RunState.coupons == after \
+		and drops.is_empty() and RunState.enemies_killed == kills
+
+func test_runaway_cart() -> bool:
+	var p := player()
+	p.active = false
+	var cart: RunawayCart = Biome.RUNAWAY_CART.instantiate()
+	cart.rest_time_range = Vector2(0.05, 0.05)
+	main.add_child(cart)
+	cart.global_position = p.global_position + Vector2(30, 0)
+	var normal: int = cart.contact_attack.damage
+	var saw: Dictionary = {}
+	var charge_damage: int = 0
+	for i in 400:
+		await frames(1)
+		if !is_instance_valid(cart): return false
+		saw[cart.phase] = true
+		if cart.phase == RunawayCart.Phase.CHARGE:
+			charge_damage = cart.contact_attack.damage
+		if cart.phase == RunawayCart.Phase.STUNNED: break
+	var stunned: bool = cart.phase == RunawayCart.Phase.STUNNED
+	return saw.has(RunawayCart.Phase.WIND_UP) and saw.has(RunawayCart.Phase.CHARGE) and stunned \
+		and charge_damage > normal and cart.contact_attack.damage == normal

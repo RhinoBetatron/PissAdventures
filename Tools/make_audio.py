@@ -238,6 +238,20 @@ def charge():
 def revive():
     return arp("square", ["C5", "E5", "G5", "C6"], 0.07, duty=0.25)
 
+@sfx(0.35)
+def hoover():
+    return mix(highpass(tone("noise", 5000, 9000, 0.12, curve=1.2), 2500), tone("square", 300, 700, 0.1, 0.4, duty=0.25))
+
+@sfx(0.6)
+def crash():
+    clatter = mix(*[tone("square", f, f * 0.8, 0.12, 0.5, duty=0.125) for f in (1400, 1900, 1100)],
+                  offsets=[0.0, 0.04, 0.08])
+    return mix(lowpass(tone("noise", 4000, 600, 0.25, curve=2), 2500), tone("triangle", 120, 45, 0.2), clatter)
+
+@sfx(0.5)
+def steal():
+    return seq(tone("square", 900, 1300, 0.06, duty=0.25, curve=0.5), tone("square", 1300, 600, 0.12, duty=0.25))
+
 # economy & pickups
 @sfx(0.45)
 def coupon():

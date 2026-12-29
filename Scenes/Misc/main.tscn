@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3 uid="uid://bghlv31kslpqb"]
+[gd_scene load_steps=27 format=3 uid="uid://bghlv31kslpqb"]
 
 [ext_resource type="Script" path="res://Scripts/Menu/DeathMenu.gd" id="1_71d01"]
 [ext_resource type="Script" path="res://Scripts/Misc/FloorManager.gd" id="30_floor"]
@@ -7,8 +7,6 @@
 [ext_resource type="Script" path="res://Scripts/UI/Hints.gd" id="38_hints"]
 [ext_resource type="Script" path="res://Scripts/Misc/CoopCamera.gd" id="33_camera"]
 [ext_resource type="Script" path="res://Scripts/Misc/CoopManager.gd" id="34_coop"]
-[ext_resource type="PackedScene" path="res://Scenes/Entities/Enemies/froggy.tscn" id="31_froggy"]
-[ext_resource type="PackedScene" path="res://Scenes/Entities/Enemies/blob_bot.tscn" id="32_blob_bot"]
 [ext_resource type="Script" path="res://Scripts/Misc/GameUI.gd" id="1_c8o0w"]
 [ext_resource type="Script" path="res://Scripts/Misc/UpgradeUI.gd" id="1_tdt4q"]
 [ext_resource type="FontFile" uid="uid://csj0cjsokksdy" path="res://Assets/Font/tinypixel.otf" id="1_xofbe"]
@@ -17,11 +15,8 @@
 [ext_resource type="PackedScene" uid="uid://bjyu17fg43aqe" path="res://Scenes/Entities/player.tscn" id="3_i8fxa"]
 [ext_resource type="TileSet" uid="uid://ctd43rv0snlpw" path="res://Resources/new_world_tileset.tres" id="4_ct5d7"]
 [ext_resource type="PackedScene" uid="uid://5pvd2vcsdbhw" path="res://Scenes/Misc/spawner.tscn" id="4_ku55n"]
-[ext_resource type="PackedScene" uid="uid://brd6m3lkg0hpw" path="res://Scenes/Entities/Enemies/blob.tscn" id="5_fwlyt"]
 [ext_resource type="Script" path="res://Scripts/Misc/ExperienceHook.gd" id="5_rgiab"]
 [ext_resource type="Texture2D" uid="uid://81yy2w6owkx0" path="res://Assets/world_shadown.png" id="5_vord0"]
-[ext_resource type="PackedScene" uid="uid://bs1niy5ndaxbv" path="res://Scenes/Entities/Enemies/raupi.tscn" id="6_8na5p"]
-[ext_resource type="PackedScene" uid="uid://depdmtggw0oq7" path="res://Scenes/Entities/Enemies/eye_bat_enemy.tscn" id="8_1r7r5"]
 [ext_resource type="Script" path="res://Scripts/Misc/PlayerController.gd" id="8_p4ejo"]
 [ext_resource type="PackedScene" uid="uid://b8b0odx2aq2si" path="res://Scenes/Entities/enemy_placeholder.tscn" id="8_uyxux"]
 [ext_resource type="Script" path="res://Scripts/Misc/SpawnPositions.gd" id="14_7lhot"]
@@ -320,7 +315,6 @@ script = ExtResource("33_camera")
 
 [node name="EnemySpawner" parent="." node_paths=PackedStringArray("spawn_positions") instance=ExtResource("4_ku55n")]
 spawn_stray = 30.0
-enemies = Array[PackedScene]([ExtResource("5_fwlyt"), ExtResource("6_8na5p"), ExtResource("8_1r7r5"), ExtResource("31_froggy"), ExtResource("32_blob_bot")])
 enemy_placeholder = ExtResource("8_uyxux")
 spawn_positions = NodePath("../SpawnPositions")
 

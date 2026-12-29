@@ -112,7 +112,7 @@ func apply_sale(price: int) -> int:
 
 func announce_floor() -> void:
 	Audio.play_music(Audio.get_floor_track())
-	var subtitle: String = "ACT %d" % (RunState.get_act() + 1)
+	var subtitle: String = "ACT %d - %s" % [RunState.get_act() + 1, Biome.NAME[Biome.current()]]
 	var color: Color = Color.WHITE
 	if RunState.is_boss_floor():
 		subtitle = "%s AWAITS" % RoomDirector.get_boss_name(RunState.get_act())
@@ -135,8 +135,6 @@ func next_floor() -> void:
 	collect_leftover_pickups()
 	clear_floor()
 	RunState.advance_floor()
-	# every act gets the other tileset
-	level_generator.tileset = LevelGenerator.Tileset.STONE if RunState.get_act() % 2 == 0 else LevelGenerator.Tileset.WOOD
 	level_generator.generate_level()
 	floor_started.emit(RunState.current_floor)
 

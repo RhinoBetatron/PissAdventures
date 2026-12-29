@@ -5,7 +5,6 @@ class_name EnemySpawner extends Node2D
 ## room behind a short spawn warning.
 
 @export var spawn_stray: float
-@export var enemies: Array[PackedScene]
 @export var enemy_placeholder: PackedScene
 @export var spawn_positions: SpawnPositions
 
@@ -57,15 +56,20 @@ func make_aggressive(enemy: Enemy) -> void:
 				elif state is FollowState:
 					state.deactivation_distance = maxf(state.deactivation_distance, room_aggro_range)
 
-## a random enemy from the pool that's allowed on this floor
+## a random enemy from this act's mix that's allowed on this floor
 func pick_enemy() -> Enemy:
-	var enemy: Enemy = enemies.pick_random().instantiate() as Enemy
-	var attempts: int = 0
-	while enemy.attack_scene != null and RunState.current_floor < ranged_from_floor and attempts < 20:
+	var allow_ranged: bool = RunState.current_floor >= ranged_from_floor
+	var scene: PackedScene = Biome.pick_enemy_scene(Biome.current(), func(s): return allow_ranged or !is_ranged(s))
+	return scene.instantiate() as Enemy
+
+## whether a kind of enemy shoots, remembered so each is only checked once
+var ranged_cache: Dictionary = {}
+func is_ranged(scene: PackedScene) -> bool:
+	if !ranged_cache.has(scene):
+		var enemy: Enemy = scene.instantiate() as Enemy
+		ranged_cache[scene] = enemy.attack_scene != null
 		enemy.free()
-		enemy = enemies.pick_random().instantiate() as Enemy
-		attempts += 1
-	return enemy
+	return ranged_cache[scene]
 
 func spawn_with_warning(enemy: Enemy, at: Vector2) -> void:
 	var placeholder: EnemyPlaceholder = enemy_placeholder.instantiate() as EnemyPlaceholder

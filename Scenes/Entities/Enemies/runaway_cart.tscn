@@ -1,0 +1,107 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Entities/Enemies/RunawayCart.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Entities/Enemies/runaway_cart.png" id="3_texture"]
+[ext_resource type="PackedScene" uid="uid://cp08cq3m6nlyi" path="res://Scenes/Components/health_bar.tscn" id="2_i1j6f"]
+[ext_resource type="Shader" path="res://Material/Shader/white_flash.gdshader" id="2_v18h6"]
+[ext_resource type="Texture2D" uid="uid://bonvywadgwjyt" path="res://Assets/Entities/shadow.png" id="4_8sqmr"]
+[ext_resource type="PackedScene" uid="uid://bbjbuoggyd7a1" path="res://Scenes/Components/hitbox_component.tscn" id="7_jkbgr"]
+[ext_resource type="PackedScene" uid="uid://dpy4o5kushmyk" path="res://Scenes/Components/health_component.tscn" id="8_2webx"]
+[ext_resource type="PackedScene" uid="uid://cuatyfnmw2221" path="res://Scenes/Attacks/EnemyAttacks/enemy_aoe_attack.tscn" id="8_fw5ne"]
+[ext_resource type="PackedScene" uid="uid://ciq6wni2goygm" path="res://Scenes/Components/make_materials_unique.tscn" id="9_43mfu"]
+[ext_resource type="Animation" uid="uid://q40vtf7fof4d" path="res://Resources/Animations/take_damage.res" id="9_s8vmi"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
+shader = ExtResource("2_v18h6")
+shader_parameter/enabled = false
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("BodySprite:material:shader_parameter/enabled")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_damage"]
+_data = {
+"RESET": SubResource("Animation_reset"),
+"take_damage": ExtResource("9_s8vmi")
+}
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 3.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hit"]
+radius = 4.5
+
+[node name="RunawayCart" type="CharacterBody2D" node_paths=PackedStringArray("sprite")]
+z_index = 1
+collision_layer = 4
+motion_mode = 1
+script = ExtResource("1_script")
+sprite = NodePath("BodySprite")
+experience = 20
+score = 7
+knockback_resistance = 0.85
+
+[node name="BodySprite" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_flash")
+texture = ExtResource("3_texture")
+hframes = 2
+offset = Vector2(0, -6)
+
+[node name="ShadowSprite" type="Sprite2D" parent="BodySprite"]
+modulate = Color(1, 1, 1, 0.270588)
+show_behind_parent = true
+texture = ExtResource("4_8sqmr")
+
+[node name="Box" type="CollisionShape2D" parent="."]
+position = Vector2(0, -1)
+shape = SubResource("CircleShape2D_body")
+
+[node name="HealthBar" parent="." instance=ExtResource("2_i1j6f")]
+offset_left = -6.0
+offset_top = -17.0
+offset_right = 6.0
+offset_bottom = -15.0
+max_value = 150.0
+bar_height = 2.0
+bar_length = 10.0
+
+[node name="HealthComponent" parent="." node_paths=PackedStringArray("health_bar") instance=ExtResource("8_2webx")]
+MAX_HEALTH = 140
+health_bar = NodePath("../HealthBar")
+
+[node name="HitboxComponent" parent="." node_paths=PackedStringArray("health_component", "collision_shape") instance=ExtResource("7_jkbgr")]
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+health_component = NodePath("../HealthComponent")
+collision_shape = NodePath("HitBox")
+
+[node name="HitBox" type="CollisionShape2D" parent="HitboxComponent"]
+position = Vector2(0, -4)
+shape = SubResource("CircleShape2D_hit")
+
+[node name="EnemyAoeAttack" parent="." instance=ExtResource("8_fw5ne")]
+position = Vector2(0, -3)
+scale = Vector2(3, 3)
+
+[node name="DamageAnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_damage")
+}
+
+[node name="MakeMaterialsUnique" parent="." node_paths=PackedStringArray("items") instance=ExtResource("9_43mfu")]
+items = [NodePath("../BodySprite")]
+
+[connection signal="_on_take_damage" from="HitboxComponent" to="DamageAnimationPlayer" method="play" binds= [&"take_damage"]]
+[connection signal="kill" from="HitboxComponent" to="." method="die"]

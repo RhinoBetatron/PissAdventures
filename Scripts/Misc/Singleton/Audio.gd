@@ -129,7 +129,7 @@ func fade(player: AudioStreamPlayer, to_db: float, stop_after: bool) -> void:
 
 ## the track for the floor you're on: one per act, cycling in endless mode
 func get_floor_track() -> StringName:
-	return [&"act1", &"act2", &"act3"][RunState.get_act() % 3]
+	return Biome.MUSIC[Biome.current()]
 
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton:
