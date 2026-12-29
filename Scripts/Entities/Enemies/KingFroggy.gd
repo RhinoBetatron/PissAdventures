@@ -42,6 +42,7 @@ func land() -> void:
 	super()
 	hops += 1
 	GameFeel.shake(0.3)
+	Audio.play(&"shockwave")
 	fire_shockwave(0.0)
 	if is_enraged:
 		fire_shockwave(PI / shockwave_bullets)
@@ -73,5 +74,6 @@ func enrage() -> void:
 	wind_up_time *= 0.7
 	shockwave_bullets += 4
 	DamageNumbers.display_text("ENRAGED", global_position + Vector2(0, -40), Color("#f66"))
+	Audio.play(&"boss_intro")
 	GameFeel.shake(0.5)
 	enraged.emit()

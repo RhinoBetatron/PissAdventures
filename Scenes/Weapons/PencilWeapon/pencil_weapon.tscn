@@ -45,6 +45,7 @@ _data = {
 position = Vector2(-1, 0)
 scale = Vector2(0.8, 0.5)
 script = ExtResource("1_u64rd")
+fire_sound = &"shot_pencil"
 attack_scene = ExtResource("2_pieub")
 sprite = NodePath("Sprite2D")
 attack_position = NodePath("Marker2D")

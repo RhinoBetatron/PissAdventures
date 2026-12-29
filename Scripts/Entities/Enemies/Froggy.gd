@@ -75,6 +75,7 @@ func start_hop() -> void:
 	set_phase(Phase.AIRBORNE)
 
 func land() -> void:
+	Audio.play(&"froggy_land")
 	sprite.offset = base_offset
 	set_airborne(false)
 	rest_time = randf_range(rest_time_range.x, rest_time_range.y)

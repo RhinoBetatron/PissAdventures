@@ -33,6 +33,7 @@ func _ready() -> void:
 			child.damaged.connect(_on_damaged)
 
 func _on_damaged(_amount: int, is_critical: bool, attack: Attack) -> void:
+	Audio.play(&"crit" if is_critical else &"hit")
 	if is_critical:
 		GameFeel.shake(0.12)
 	if is_instance_valid(attack) and attack.knockback > 0.0:
@@ -63,11 +64,13 @@ func spawn_attack(spawn_offset: Vector2 = Vector2.ZERO) -> void:
 	var instantiated_attack: Attack = attack_scene.instantiate() as Attack
 	instantiated_attack.rotation = exit_angle
 	add_child(instantiated_attack)
+	Audio.play(&"enemy_shot")
 	instantiated_attack.global_position = attack_starting_point + spawn_offset
 	await get_tree().create_timer(attack_cooldown).timeout
 	is_attack_on_cooldown = false
 
 func die():
+	Audio.play(&"enemy_die")
 	_on_death()
 	_die.emit(experience)
 	die_no_args.emit()

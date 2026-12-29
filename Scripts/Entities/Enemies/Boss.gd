@@ -109,6 +109,7 @@ func ring() -> void:
 		fire_ring(PI / ring_bullets)
 
 func fire_ring(offset: float) -> void:
+	Audio.play(&"enemy_shot", 0.06, 4.0)
 	for i in ring_bullets:
 		var bullet: Attack = attack_scene.instantiate() as Attack
 		bullet.rotation = offset + TAU * i / ring_bullets
@@ -118,6 +119,7 @@ func fire_ring(offset: float) -> void:
 
 func charge() -> void:
 	GameFeel.shake(0.25)
+	Audio.play(&"charge")
 	await flash(telegraph_time)
 	var target: Player = PlayerRegistry.get_nearest_player(global_position)
 	charge_direction = global_position.direction_to(target.global_position) if target != null else facing
@@ -143,6 +145,7 @@ func enrage() -> void:
 	speed_factor = enraged_speedup
 	ring_bullets += 4
 	DamageNumbers.display_text("ENRAGED", global_position + Vector2(0, -40), Color("#f66"))
+	Audio.play(&"boss_intro")
 	GameFeel.shake(0.5)
 	enraged.emit()
 

@@ -43,6 +43,7 @@ _data = {
 
 [node name="BeeWeapon" type="Node2D" node_paths=PackedStringArray("sprite", "attack_position", "animation_player")]
 script = ExtResource("1_s86w0")
+fire_sound = &"shot_bee"
 attack_scene = ExtResource("2_jhhmi")
 sprite = NodePath("Sprite2D")
 attack_position = NodePath("Marker2D")

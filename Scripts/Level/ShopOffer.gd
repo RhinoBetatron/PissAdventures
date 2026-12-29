@@ -70,6 +70,7 @@ func try_buy(player: Player) -> bool:
 	if !RunState.spend_coupons(get_price()):
 		complain("NEED %d COUPONS" % get_price(), player)
 		return false
+	Audio.play(&"buy")
 	if item != null:
 		player.receive_item(item)
 	elif is_key:
@@ -85,6 +86,7 @@ func try_buy(player: Player) -> bool:
 func complain(text: String, player: Player) -> void:
 	if complain_timer > 0.0: return
 	complain_timer = COMPLAIN_COOLDOWN
+	Audio.play(&"deny")
 	DamageNumbers.display_text(text, player.global_position + Vector2(0, -16), Color("#f66"))
 
 func _draw() -> void:

@@ -74,6 +74,7 @@ func _on_experience_hook_lvl_up() -> void:
 		if is_instance_valid(player) and !queue.has(player) and player != current_player:
 			queue.append(player)
 	if !is_paused:
+		Audio.play(&"level_up")
 		set_paused(true)
 		next_player()
 

@@ -20,6 +20,12 @@ const TEXTURE: Dictionary = {
 	Kind.HEART: preload("res://Assets/Entities/Pickups/heart.png"),
 	Kind.KEY: preload("res://Assets/Entities/Pickups/key.png"),
 }
+const SOUND: Dictionary = {
+	Kind.EXPERIENCE: &"xp",
+	Kind.COUPON: &"coupon",
+	Kind.HEART: &"heart",
+	Kind.KEY: &"key",
+}
 ## share of max health a heart pickup restores
 const HEART_HEAL: float = 0.2
 
@@ -61,6 +67,7 @@ func _physics_process(delta: float) -> void:
 ## `player` is who picked it up; hearts heal them
 func collect(player: Player = null) -> void:
 	if is_queued_for_deletion(): return
+	Audio.play(SOUND[kind])
 	if kind == Kind.HEART:
 		if player == null:
 			player = PlayerRegistry.get_nearest_player(global_position)

@@ -74,6 +74,7 @@ func spawn_with_warning(enemy: Enemy, at: Vector2) -> void:
 	placeholder.enemy_spawned.connect(_bubble_spawn_signal)
 	add_sibling(placeholder)
 	placeholder.global_position = at
+	Audio.play(&"spawn_warning")
 
 func get_elite_chance() -> float:
 	return minf(elite_base_chance + elite_chance_per_floor * (RunState.current_floor - 1) + SaveData.get_debt_elite_bonus(), elite_max_chance)

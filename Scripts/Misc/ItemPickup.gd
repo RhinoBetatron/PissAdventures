@@ -42,6 +42,7 @@ func _physics_process(_delta: float) -> void:
 
 func collect(player: Player) -> void:
 	if is_queued_for_deletion() or player == null: return
+	Audio.play(&"item_pickup")
 	player.receive_item(item)
 	for other in choices:
 		if is_instance_valid(other) and other != self:

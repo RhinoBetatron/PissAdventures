@@ -44,6 +44,7 @@ _data = {
 
 [node name="SniperWeapon" type="Node2D" node_paths=PackedStringArray("sprite", "attack_position", "animation_player")]
 script = ExtResource("1_4xvga")
+fire_sound = &"shot_sniper"
 attack_scene = ExtResource("2_nwnux")
 sprite = NodePath("Pivot")
 attack_position = NodePath("Pivot/Sprite2D/Marker2D")

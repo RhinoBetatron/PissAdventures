@@ -9,6 +9,10 @@ var root: Control
 var resume_button: Button
 var stats_label: Label
 var is_open: bool = false
+var sfx_button: Button
+var music_button: Button
+## each press of a volume button steps up by this, wrapping round to off
+const VOLUME_STEP: float = 0.2
 
 func _ready() -> void:
 	layer = 25
@@ -43,6 +47,11 @@ func _ready() -> void:
 	resume_button = make_button("RESUME", close)
 	column.add_child(resume_button)
 	column.add_child(make_button("BACKPACK", _on_backpack_pressed))
+	sfx_button = make_button("", func(): cycle_volume(&"sfx"))
+	column.add_child(sfx_button)
+	music_button = make_button("", func(): cycle_volume(&"music"))
+	column.add_child(music_button)
+	update_volume_labels()
 	column.add_child(make_button("MAIN MENU", func(): LoadingManager.load_scene("res://Scenes/Menu/main_menu.tscn")))
 	root.hide()
 
@@ -68,6 +77,23 @@ func close() -> void:
 	is_open = false
 	root.hide()
 	get_tree().paused = false
+
+func cycle_volume(which: StringName) -> void:
+	var current: float = SaveData.sfx_volume if which == &"sfx" else SaveData.music_volume
+	var next: float = snappedf(current + VOLUME_STEP, VOLUME_STEP)
+	if next > 1.0 + 0.001:
+		next = 0.0
+	if which == &"sfx":
+		SaveData.sfx_volume = next
+	else:
+		SaveData.music_volume = next
+	SaveData.save()
+	Audio.apply_volumes()
+	update_volume_labels()
+
+func update_volume_labels() -> void:
+	sfx_button.text = "SOUND %d%%" % roundi(SaveData.sfx_volume * 100)
+	music_button.text = "MUSIC %d%%" % roundi(SaveData.music_volume * 100)
 
 func _on_backpack_pressed() -> void:
 	close()

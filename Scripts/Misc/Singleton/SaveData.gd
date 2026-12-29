@@ -56,6 +56,9 @@ var wins: int = 0
 var seen_hints: Array = []
 ## id of the character picked on the select screen
 var selected_character: StringName = &"clerk"
+## 0-1, applied to the Sfx and Music buses by Audio
+var sfx_volume: float = 0.8
+var music_volume: float = 0.6
 
 signal changed
 
@@ -167,6 +170,8 @@ func save() -> void:
 	config.set_value("meta", "selected_character", selected_character)
 	config.set_value("meta", "wins", wins)
 	config.set_value("meta", "seen_hints", seen_hints)
+	config.set_value("settings", "sfx_volume", sfx_volume)
+	config.set_value("settings", "music_volume", music_volume)
 	config.save(save_path)
 
 func load_save() -> void:
@@ -181,6 +186,8 @@ func load_save() -> void:
 	selected_character = config.get_value("meta", "selected_character", &"clerk")
 	wins = config.get_value("meta", "wins", 0)
 	seen_hints = config.get_value("meta", "seen_hints", [])
+	sfx_volume = config.get_value("settings", "sfx_volume", 0.8)
+	music_volume = config.get_value("settings", "music_volume", 0.6)
 
 ## back to a fresh save (used by tests)
 func wipe() -> void:

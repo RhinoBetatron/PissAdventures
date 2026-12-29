@@ -5,6 +5,8 @@ class_name Weapon extends Node2D
 @export var attack_position: Node2D
 @export var animation_player: AnimationPlayer
 @export var is_continuous_animation: bool = false
+## Audio sound played on each shot
+@export var fire_sound: StringName = &"shot_revolver"
 
 @export var attack_speed: float = 1.0
 var is_attacking: bool
@@ -61,6 +63,7 @@ func spawn_attack(stats: WeaponStats) -> void:
 	var attack_starting_point = Vector2(attack_position.global_position.x, attack_position.global_position.y)
 	var exit_angle = (aim_position - attack_starting_point).angle()
 	shots_fired += 1
+	Audio.play(fire_sound)
 	fire_volley(stats, attack_starting_point, exit_angle)
 	var bogo_interval: int = stats.get_bogo_interval()
 	if bogo_interval > 0 and shots_fired % bogo_interval == 0:

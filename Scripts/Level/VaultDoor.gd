@@ -47,6 +47,7 @@ func try_open(player: Player) -> bool:
 		if complain_timer <= 0.0:
 			complain_timer = COMPLAIN_COOLDOWN
 			DamageNumbers.display_text("NEEDS A KEY", player.global_position + Vector2(0, -16), Color("#fbf236"))
+		Audio.play(&"deny")
 		return false
 	open()
 	return true
@@ -56,6 +57,7 @@ func open() -> void:
 	director.level_generator.set_blocked(room.doors, false)
 	var center: Vector2 = SpawnPositions.tile_to_world(room.get_center())
 	DamageNumbers.display_text("VAULT OPEN", center + Vector2(0, -20), Color("#fbf236"))
+	Audio.play(&"vault_open")
 	GameFeel.shake(0.3)
 	var parent: Node = get_parent()
 	for i in ITEMS:
