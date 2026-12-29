@@ -20,6 +20,7 @@ func _ready() -> void:
 	await run("rooms get the right roles and never overlap", test_room_roles)
 	await run("aisle rooms have shelf rows with a gap through the middle", test_aisles)
 	await run("vaults only in dead ends from floor 2, never blocking the exit", test_vault_generation)
+	await run("side rooms: at most one from floor 2, and always two rooms to fight", test_side_room_generation)
 	await run("bigger floors further in, boss room every third floor", test_progression)
 	await run("the run starts in the start room", test_start_room, true)
 	await run("walking into a fight room locks it and spawns a wave inside", test_lock, true)
@@ -61,6 +62,10 @@ func _ready() -> void:
 	await run("tips show once per save, the first time something happens", test_hints, true)
 	await run("a vault stays sealed without a key and opens with one", test_vault_door, true)
 	await run("elite rooms drop keys, and the shop sells one when there's a vault", test_key_sources, true)
+	await run("the claw machine takes coupons, gives prizes and runs out", test_claw_machine, true)
+	await run("the break room heals or ranks up a trinket, not both", test_break_room, true)
+	await run("the returns desk opens the backpack with double sell prices", test_returns_desk, true)
+	await run("claw machines and desks are cleared with the floor", test_props_cleared, true)
 	await run("the boss room spawns the boss with its health bar", test_boss_spawns, true)
 	await run("the boss fires rings, charges and summons blobs into the fight", test_boss_moves, true)
 	await run("the boss enrages below half health and is armoured in front", test_boss_enrage, true)
@@ -928,3 +933,107 @@ func test_final_bill_overdue() -> bool:
 	bill.health.health = bill.health.MAX_HEALTH * 0.4
 	await get_tree().create_timer(0.6).timeout
 	return is_instance_valid(bill) and bill.is_enraged and bill.speed_factor > speed and !is_instance_valid(bill.payment)
+
+func test_side_room_generation() -> bool:
+	var counts := [0, 0]
+	var ok: bool = each_plan(func(p: FloorPlan):
+		var side: Array = p.rooms.filter(func(r): return FloorPlan.SIDE_ROOMS.has(r.type))
+		counts[0] += 1 if p.floor_number >= 2 else 0
+		counts[1] += side.size()
+		var fights: int = p.rooms.filter(func(r): return r.type == FloorPlan.RoomType.COMBAT or r.type == FloorPlan.RoomType.ELITE).size()
+		return side.size() <= 1 and (p.floor_number >= 2 or side.is_empty()) and (side.is_empty() or fights >= 2) \
+			and side.all(func(r): return !r.is_fight()))
+	# roughly SIDE_ROOM_CHANCE of the floors that can have one do
+	return ok and counts[1] >= counts[0] * 0.3 and counts[1] <= counts[0] * 0.9
+
+func make_prop(prop: Node2D, offset: Vector2) -> Node2D:
+	main.add_child(prop)
+	prop.global_position = player().global_position + offset
+	return prop
+
+func test_claw_machine() -> bool:
+	player().active = false
+	var claw: ClawMachine = make_prop(ClawMachine.new(), Vector2(60, 0))
+	claw.win_chance = 1.0
+	claw.legendary_chance = 0.0
+	claw.plays = 2
+	claw.plays_left = 2
+	# broke: nothing happens
+	RunState.coupons = 0
+	player().global_position = claw.global_position
+	await frames(3)
+	var refused: bool = claw.plays_left == 2 and !claw.is_grabbing
+	# with coupons, a go takes the price and wins an item
+	player().global_position += Vector2(60, 0)
+	await frames(2)
+	RunState.coupons = 100
+	var items_before: Array = main.get_children().filter(func(n): return n is ItemPickup)
+	var won := [0]
+	claw.played.connect(func(item): if item != null: won[0] += 1)
+	for go in 3:
+		player().global_position = claw.global_position
+		await frames(3)
+		# step away straight away so the player doesn't pick the prize up
+		player().global_position += Vector2(60, 0)
+		await get_tree().create_timer(ClawMachine.GRAB_TIME + 0.2).timeout
+	# walking back up to the machine can pick up the last prize, which is fine
+	var prizes: int = main.get_children().filter(func(n): return n is ItemPickup and !items_before.has(n)).size() + player().stash.size()
+	return refused and won[0] == 2 and claw.plays_left == 0 and RunState.coupons == 100 - 2 * claw.get_price() and prizes == 2
+
+func test_break_room() -> bool:
+	var p := player()
+	p.active = false
+	var health: HealthComponent = p.hitbox.health_component
+	health.health = 5
+	var floors: FloorManager = main.get_node("FloorManager")
+	var room: FloorPlan.Room = director().plan.exit_room
+	floors.stock_break_room(room)
+	await frames(2)
+	var options: Array = main.get_children().filter(func(n): return n is BreakRoomOption)
+	var heal: BreakRoomOption = options.filter(func(o): return o.kind == BreakRoomOption.Kind.HEAL)[0]
+	heal.take(p)
+	await frames(2)
+	var healed: bool = is_equal_approx(health.health, health.MAX_HEALTH)
+	var others_gone: bool = main.get_children().filter(func(n): return n is BreakRoomOption and !n.is_queued_for_deletion()).is_empty()
+	# overtime ranks up the lowest-rarity trinket
+	var trinket: InventoryItem = p.backpack.items.filter(func(i): return !i.is_weapon())[0]
+	trinket.rarity = ItemData.Rarity.COMMON
+	var target: InventoryItem = BreakRoomOption.find_upgrade_target(p.backpack)
+	var upgrade := BreakRoomOption.create(BreakRoomOption.Kind.UPGRADE)
+	main.add_child(upgrade)
+	upgrade.global_position = p.global_position + Vector2(300, 300)
+	upgrade.take(p)
+	var ranked: bool = target != null and target.rarity == ItemData.Rarity.RARE
+	return options.size() == 2 and healed and others_gone and ranked
+
+func test_returns_desk() -> bool:
+	var p := player()
+	p.active = false
+	var desk: ReturnsDesk = make_prop(ReturnsDesk.new(), Vector2(60, 0))
+	var flow: UpgradeUI = main.get_node("UpgradeOverlay")
+	var ui: BackpackUI = flow.backpack_ui
+	p.global_position = desk.global_position
+	await frames(3)
+	var opened: bool = ui.visible and get_tree().paused and ui.sell_multiplier == ReturnsDesk.SELL_MULTIPLIER
+	var trinket: InventoryItem = p.backpack.items.filter(func(i): return !i.is_weapon())[0]
+	var normal: int = trinket.get_sell_value()
+	var coupons: int = RunState.coupons
+	ui.cursor = trinket.cell
+	ui.interact()
+	ui.sell_held()
+	var doubled: bool = RunState.coupons == coupons + normal * 2
+	ui.try_close()
+	await frames(2)
+	# shops always have one
+	var floors: FloorManager = main.get_node("FloorManager")
+	floors.stock_shop(director().plan.exit_room)
+	await frames(2)
+	var in_shop: bool = main.get_children().filter(func(n): return n is ReturnsDesk).size() == 2
+	return opened and doubled and ui.sell_multiplier == 1.0 and !get_tree().paused and in_shop
+
+func test_props_cleared() -> bool:
+	# the next floor may well have its own, so check these two in particular
+	var props: Array = [make_prop(ClawMachine.new(), Vector2(300, 300)), make_prop(ReturnsDesk.new(), Vector2(-300, 300))]
+	main.get_node("FloorManager").next_floor()
+	await frames(3)
+	return props.all(func(prop): return !is_instance_valid(prop))
