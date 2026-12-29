@@ -69,6 +69,12 @@ func _ready() -> void:
 	await run("the leaf blower blows a cone of short gusts that shove hard", test_leaf_blower)
 	await run("the stapler fires bursts, and staples pin enemies but not bosses", test_stapler)
 	await run("the frisbee hits on the way out and back, then is caught", test_frisbee)
+	await run("a daily run has the same seed and character for everyone that day", test_daily_run)
+	await run("a daily run ignores debt and records the day's best floor", test_daily_results)
+	await run("each debt level adds its rule", test_debt_rules)
+	await run("the codex remembers items and enemies met, across saves", test_codex_marks)
+	await run("the codex screen lists everything and counts what's been seen", test_codex_screen)
+	await run("the main menu's daily and codex buttons only do their own thing", test_main_menu_buttons)
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -546,13 +552,18 @@ func test_persistence() -> bool:
 	SaveData.banked_coupons = 77
 	SaveData.unlocked_weapons.append(Global.WeaponType.SNIPER_GUN)
 	SaveData.buff_ranks = {SaveData.Buff.REROLLS: 2}
+	SaveData.daily_best = {"2026-12-29": 5}
+	SaveData.seen = {"item:whetstone": true}
 	SaveData.save()
 	SaveData.banked_coupons = 0
 	SaveData.unlocked_weapons = []
 	SaveData.buff_ranks = {}
+	SaveData.daily_best = {}
+	SaveData.seen = {}
 	SaveData.load_save()
 	var ok: bool = SaveData.banked_coupons == 77 and SaveData.is_weapon_unlocked(Global.WeaponType.SNIPER_GUN) \
-		and SaveData.get_buff_rank(SaveData.Buff.REROLLS) == 2
+		and SaveData.get_buff_rank(SaveData.Buff.REROLLS) == 2 \
+		and SaveData.daily_best.get("2026-12-29") == 5 and SaveData.has_seen("item:whetstone")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_meta.cfg"))
 	SaveData.persist = false
 	SaveData.save_path = "user://meta.cfg"
@@ -896,3 +907,100 @@ func test_frisbee() -> bool:
 	disc.tree_exited.connect(func(): caught[0] = true)
 	await get_tree().create_timer(2.0).timeout
 	return knows_thrower and hits[0] == 2 and caught[0]
+
+func test_daily_run() -> bool:
+	RunState.start_daily()
+	RunState.reset()
+	var first: int = RunState.run_seed
+	var character: CharacterData = Catalog.get_selected_character()
+	RunState.reset()
+	var same: bool = RunState.run_seed == first and RunState.get_floor_seed() == hash([first, 1])
+	# even a locked character can be the daily one
+	var locked_ok: bool = character == Catalog.get_daily_character(RunState.daily_date)
+	var other_day: bool = RunState.get_daily_seed("2000-01-01") != first
+	RunState.start_normal()
+	RunState.reset()
+	var normal: bool = Catalog.get_selected_character().id == &"clerk"
+	return same and locked_ok and other_day and normal and RunState.daily_date == RunState.get_today()
+
+func test_daily_results() -> bool:
+	SaveData.max_unlocked_debt = 3
+	SaveData.debt_level = 3
+	RunState.start_daily()
+	var no_debt: bool = SaveData.get_active_debt() == 0 and is_equal_approx(SaveData.get_debt_health_multiplier(), 1.0)
+	SaveData.bank_run(10, 3)
+	SaveData.bank_run(10, 6)
+	SaveData.bank_run(10, 2)
+	var best: bool = SaveData.daily_best[RunState.daily_date] == 6
+	# daily runs don't unlock debt levels
+	var no_unlock: bool = SaveData.max_unlocked_debt == 3
+	RunState.start_normal()
+	var debt_back: bool = SaveData.get_active_debt() == 3
+	return no_debt and best and no_unlock and debt_back
+
+func test_debt_rules() -> bool:
+	var floors: FloorManager = main.get_node("FloorManager")
+	var director: RoomDirector = main.get_node("RoomDirector")
+	var room: FloorPlan.Room = director.plan.rooms.filter(func(r): return r.type == FloorPlan.RoomType.COMBAT)[0]
+	SaveData.max_unlocked_debt = 5
+	var results: Array = []
+	for level in [0, 2, 3, 4, 5]:
+		SaveData.debt_level = level
+		results.append([floors.apply_sale(100), SaveData.get_debt_heart_multiplier(), director.get_wave_count(room), SaveData.get_bonus_max_health()])
+	var base: Array = results[0]
+	var ok: bool = results[1][0] == 125 and results[2][1] == 0.5 and results[3][2] == base[2] + 1 \
+		and results[4][3] == base[3] - 20 and results[1][1] == 1.0
+	# bosses don't get an extra wave
+	room.type = FloorPlan.RoomType.BOSS
+	ok = ok and director.get_wave_count(room) == 1
+	room.type = FloorPlan.RoomType.COMBAT
+	var text: String = SaveData.get_debt_rules_text(5)
+	SaveData.debt_level = 0
+	return ok and text.contains("Shop prices") and text.contains("20 less") and SaveData.get_debt_rules_text(0).contains("No debt")
+
+func test_codex_marks() -> bool:
+	var p := player()
+	# starting items count as seen
+	var starters: bool = p.backpack.items.all(func(i): return SaveData.has_seen("item:" + i.data.id))
+	p.receive_item(InventoryItem.create(Catalog.get_item(&"snow_globe")))
+	var found: bool = SaveData.has_seen("item:snow_globe") and !SaveData.has_seen("item:fortune_cookie")
+	var spawner: EnemySpawner = main.get_node("EnemySpawner")
+	var roomba: Enemy = Biome.ROOMBA.instantiate()
+	spawner.spawn_extra_enemy(roomba, p.global_position + Vector2(300, 300))
+	return starters and found and SaveData.has_seen("enemy:roomba") and !SaveData.has_seen("enemy:final_bill")
+
+func test_codex_screen() -> bool:
+	SaveData.seen = {"item:whetstone": true, "enemy:blob": true}
+	var codex: Codex = load("res://Scenes/Menu/codex.tscn").instantiate()
+	add_child(codex)
+	await frames(2)
+	var counts: bool = codex.counts_label.text.contains("ITEMS 1/%d" % (Catalog.TRINKETS.size() + Catalog.WEAPONS.size())) \
+		and codex.counts_label.text.contains("ENEMIES 1/%d" % Codex.ENEMIES.size())
+	# every enemy scene in the game is listed
+	var scenes: Array = Biome.BOSS.values()
+	for biome in Biome.Type.values():
+		scenes.append_array(Biome.get_enemy_weights(biome).keys())
+	var listed: bool = scenes.all(func(scene): return Codex.ENEMIES.has(scene.resource_path.get_file().get_basename()))
+	codex.show_info("???", "Not found yet.")
+	var hidden: bool = codex.info_name.text == "???"
+	codex.queue_free()
+	return counts and listed and hidden
+
+func test_main_menu_buttons() -> bool:
+	var menu: MainMenu = load("res://Scenes/Menu/main_menu.tscn").instantiate()
+	add_child(menu)
+	await frames(1)
+	var ok: bool = true
+	for path in ["UI Pivot/DailyButton", "UI Pivot/CodexButton"]:
+		var button: Button = menu.get_node(path)
+		for connection in button.pressed.get_connections():
+			if connection.callable.get_method() == "_on_play_button_pressed":
+				ok = false
+	# five buttons, none overlapping, all on screen
+	var tops: Array = ["PlayButton", "DailyButton", "PawnShopButton", "CodexButton", "ExitButton"].map(
+		func(n): return menu.get_node("UI Pivot/" + n).offset_top)
+	var spaced: bool = tops[4] + MainMenu.MENU_BUTTON_HEIGHT < 1080
+	for i in 4:
+		spaced = spaced and tops[i + 1] - tops[i] >= MainMenu.MENU_BUTTON_HEIGHT
+	menu.queue_free()
+	return ok and spaced

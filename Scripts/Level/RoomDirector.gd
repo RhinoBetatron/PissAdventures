@@ -150,6 +150,11 @@ func lock_room(room: FloorPlan.Room) -> void:
 	start_next_wave()
 
 func get_wave_count(room: FloorPlan.Room) -> int:
+	if room.type == FloorPlan.RoomType.BOSS:
+		return 1
+	return get_base_wave_count(room) + SaveData.get_debt_extra_waves()
+
+func get_base_wave_count(room: FloorPlan.Room) -> int:
 	match room.type:
 		FloorPlan.RoomType.BOSS:
 			return 1
@@ -269,7 +274,7 @@ func drop_reward(room: FloorPlan.Room, at: Vector2) -> void:
 		var key := Pickup.create(Pickup.Kind.KEY, 1, Callable())
 		parent.add_child.call_deferred(key)
 		key.position = at + Vector2(16, 0)
-	if room.type == FloorPlan.RoomType.ELITE or randf() < heart_chance:
+	if room.type == FloorPlan.RoomType.ELITE or randf() < heart_chance * SaveData.get_debt_heart_multiplier():
 		var heart := Pickup.create(Pickup.Kind.HEART, 1, Callable())
 		parent.add_child.call_deferred(heart)
 		heart.position = at + Vector2(-16, 0)

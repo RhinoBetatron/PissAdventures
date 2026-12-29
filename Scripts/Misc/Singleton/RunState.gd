@@ -14,6 +14,10 @@ var coupons: int = 0
 ## opens vaults
 var keys: int = 0
 var run_seed: int = 0
+## a Daily Run: same floors and character for everyone on the same day.
+## Set by the menu before the run loads; a normal run clears it.
+var is_daily: bool = false
+var daily_date: String = ""
 ## the current floor's twist, picked when the floor is generated
 var floor_event: FloorEvent.Type = FloorEvent.Type.NONE
 
@@ -84,7 +88,10 @@ func reset() -> void:
 	current_floor = 1
 	coupons = 0
 	keys = 0
-	run_seed = randi()
+	run_seed = get_daily_seed(daily_date) if is_daily else randi()
+	if is_daily:
+		# drops and rolls follow the same seed too, as far as timing allows
+		seed(run_seed)
 	floor_event = FloorEvent.Type.NONE
 	run_time = 0.0
 	rooms_cleared = 0
@@ -93,6 +100,19 @@ func reset() -> void:
 	is_won = false
 	banked_coupons_mark = 0
 	banked_floor_mark = 0
+
+static func get_today() -> String:
+	return Time.get_date_string_from_system(true)
+
+static func get_daily_seed(date: String) -> int:
+	return hash("budget daily " + date)
+
+func start_daily() -> void:
+	is_daily = true
+	daily_date = get_today()
+
+func start_normal() -> void:
+	is_daily = false
 
 func get_stats_text() -> String:
 	@warning_ignore("integer_division")

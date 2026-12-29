@@ -102,5 +102,6 @@ func scale_enemy_for_floor(enemy: Enemy) -> void:
 			child.MAX_HEALTH = roundi(child.MAX_HEALTH * RunState.get_enemy_health_multiplier() * PlayerRegistry.get_enemy_health_scale())
 
 func _bubble_spawn_signal(enemy: Enemy) -> void:
+	SaveData.mark_seen("enemy:" + enemy.scene_file_path.get_file().get_basename())
 	EnemyStore.enemies[enemy] = enemy.global_position
 	enemy_spawned.emit(enemy)

@@ -71,6 +71,8 @@ func _ready() -> void:
 		character = Catalog.get_selected_character()
 	ensure_weapon_manager()
 	backpack = character.create_backpack()
+	for item in backpack.items:
+		SaveData.mark_seen("item:" + item.data.id)
 	backpack.changed.connect(refresh_stats)
 	refresh_stats()
 	apply_color_row()
@@ -229,6 +231,7 @@ func refresh_stats() -> void:
 ## straight away, anything else waits in the stash until you pack it
 func receive_item(item: InventoryItem) -> void:
 	RunState.items_found += 1
+	SaveData.mark_seen("item:" + item.data.id)
 	if use_instant_item(item):
 		return
 	if item.is_weapon():

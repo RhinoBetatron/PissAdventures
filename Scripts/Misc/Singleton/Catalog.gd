@@ -93,10 +93,16 @@ func get_character(id: StringName) -> CharacterData:
 ## the character picked on the select screen, or the first one if that's
 ## missing or locked
 func get_selected_character() -> CharacterData:
+	if RunState.is_daily:
+		return get_daily_character(RunState.daily_date)
 	var character: CharacterData = get_character(SaveData.selected_character)
 	if character == null or !character.is_unlocked():
 		character = characters[0]
 	return character
+
+## the same for everyone on a given day, locked or not
+func get_daily_character(date: String) -> CharacterData:
+	return characters[absi(RunState.get_daily_seed(date)) % characters.size()]
 
 ## for co-op joiners: the first unlocked character nobody is playing yet
 func get_free_character(taken: Array) -> CharacterData:

@@ -125,7 +125,7 @@ func get_heart_price() -> int:
 	return apply_sale(heart_price + RunState.current_floor)
 
 func apply_sale(price: int) -> int:
-	return maxi(roundi(price * FloorEvent.shop_price_multiplier(RunState.floor_event)), 1)
+	return maxi(roundi(price * FloorEvent.shop_price_multiplier(RunState.floor_event) * SaveData.get_debt_price_multiplier()), 1)
 
 func announce_floor() -> void:
 	Audio.play_music(Audio.get_floor_track())
