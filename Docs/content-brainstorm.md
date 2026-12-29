@@ -22,13 +22,13 @@ What a run contains today:
 | Items | ~33 trinkets, 3 backpack conditions, 2 special effects |
 | Rooms | combat, elite, treasure, shop, vault, exit, boss |
 | Events | 5 floor events |
-| Biomes | 1 (every act uses the stone tileset) |
+| Biomes | 2 tilesets (stone, wood), alternating by act; the enemy mix is the same everywhere |
 | Sound | **none**: the project has no audio files |
 
 The three biggest gaps:
 
 1. **No sound at all.** This is the cheapest way to make the game feel finished.
-2. **Every act looks and plays the same.** The same tileset and the same enemy pool apply on every act.
+2. **Every act plays the same.** The floor tiles alternate between stone and wood, but the enemy mix, hazards and feel don't change.
 3. **The final boss is a repeat.** Bosses take turns by act, so floor 9 is the
    Regional Manager again. The last fight of a run should be its own thing.
 
@@ -36,8 +36,9 @@ The three biggest gaps:
 
 ## 1. Acts as biomes [M]
 
-Give each act its own tileset, enemy pool, room hazard and boss. `LevelGenerator`
-already has a `Tileset` enum (STONE, WOOD), so act 2 can use wood right away.
+Give each act its own tileset, enemy pool, room hazard and boss. Floors already
+alternate between the STONE and WOOD tilesets by act (`FloorManager.next_floor`),
+so act 3 mainly needs a third tileset.
 
 | Act | Biome | Enemy pool | Hazard | Boss |
 |---|---|---|---|---|
@@ -172,7 +173,7 @@ New `FloorPlan.RoomType`s, each placed by `assign_types` like shops and vaults.
 | **Challenge Room** | Optional. Survive 30 seconds without being hit to win a legendary. Doors stay open, so you can leave. | M |
 | **Lost & Found** | Swap one backpack item for a random item one rarity higher. | S |
 | **Break Room** | Pick one: heal fully, or upgrade one item's rarity. | S |
-| **Returns Desk** | Sell items for coupons. Fixes "my backpack is full of junk". | S |
+| **Returns Desk** | Sell items for half their shop price. The backpack can already sell items, but only for about a quarter. | S |
 | **Scratch Card Stand** | Pay 3 coupons per card. Scratch to win coupons, a key, or a curse. | M |
 
 ### Room hazards [M each]
@@ -210,8 +211,9 @@ keeps it tidy.
 
 ## 9. Meta and replayability
 
-- **Debt levels (ascension):** after a win, unlock Debt 1–5. Each adds a
-  modifier, such as elites more common, shops pricier, or bosses gaining a move.
+- **More Debt levels:** Debt 1–5 already exist and make enemies tougher and
+  elites more common. Each level could also add a rule, such as pricier shops,
+  fewer hearts, or bosses gaining a move.
 - **Daily run:** floors are already seeded by `run_seed`, so a shared daily
   seed costs almost nothing. A leaderboard can come later.
 - **Codex:** a menu page listing every item and enemy you've seen, filled in as
@@ -230,4 +232,4 @@ keeps it tidy.
 | 4 | Backpack conditions, Fanny Pack, Jumper Cables, item sets | Deepens the system that sets the game apart |
 | 5 | Claw Machine, Returns Desk, Break Room | Cheap rooms that give coupons more uses |
 | 6 | New weapons and characters | Run variety |
-| 7 | Debt levels, daily run, codex | Reasons to keep playing after the first win |
+| 7 | Debt rules, daily run, codex | Reasons to keep playing after the first win |
