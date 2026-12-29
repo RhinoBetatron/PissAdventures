@@ -45,8 +45,10 @@ the floor number), so the same run always gets the same floors.
 | Combat | most rooms | locks, 2-4 waves, coupons + 30% item + 35% heart |
 | Elite | from floor 2, depth 2+ | locks, 2 waves with an elite each, guaranteed item, heart and key |
 | Treasure | a dead end | two items, keep one |
-| Shop | from floor 2, 70% of floors, a dead end | 3 items, a heart, a key if there's a vault |
+| Shop | from floor 2, 70% of floors, a dead end | 3 items, a heart, a key if there's a vault, and a returns desk (sell at 2x) |
 | Vault | from floor 2, 50% of floors, always a dead end | sealed until you bring a key; 3 items + coupons |
+| Claw Machine | from floor 2, 60% of floors get this or a Break Room | 5 goes at 4 + floor coupons; 35% win an item (8% of wins legendary) |
+| Break Room | as above | pick one: full heal, or rank up your lowest trinket |
 | Exit | furthest from the start | locks, 3 bigger waves, the last led by an elite; opens the portal |
 | Boss | the exit on floors 3, 6, 9... | the act's boss; legendary item, key, coupons, portal |
 
@@ -95,7 +97,8 @@ Shooting enemies are still left out of floor 1 (`EnemySpawner.ranged_from_floor`
 | Enemy drops (coupons, items, keys) | `ExperienceHook`: `coupon_drop_chance`, `item_drop_chance`, `elite_key_chance` |
 | Shop prices | `FloorManager` (Shop group): `shop_prices`, `shop_price_per_floor`, `heart_price`, `key_price` |
 | Treasure choices | `FloorManager.treasure_choices` |
-| Room counts, loop / shop / vault / spike chances | constants at the top of `FloorPlan.gd` |
+| Room counts, loop / shop / vault / side room / spike chances | constants at the top of `FloorPlan.gd` |
+| Claw machine odds and price | `ClawMachine` exports |
 | Floors per act, final floor | `RunState.FLOORS_PER_ACT`, `RunState.FINAL_FLOOR` |
 | Bosses | exported on `boss.tscn`, `king_froggy.tscn` and `final_bill.tscn` |
 | Spike timing and damage | `SpikeField` exports |

@@ -14,6 +14,10 @@ enum RoomType {
 	BOSS,
 	## sealed until someone brings a key; three good items inside
 	VAULT,
+	## pay coupons for a go at winning an item
+	CLAW_MACHINE,
+	## pick one: heal up, or rank up a trinket
+	BREAK_ROOM,
 }
 
 enum Shape {
@@ -37,6 +41,9 @@ const LOOP_CHANCE: float = 0.25
 const SHOP_CHANCE: float = 0.7
 ## chance for a floor (from floor 2) to hide a vault
 const VAULT_CHANCE: float = 0.5
+## chance for a floor (from floor 2) to have a claw machine or a break room
+const SIDE_ROOM_CHANCE: float = 0.6
+const SIDE_ROOMS: Array[RoomType] = [RoomType.CLAW_MACHINE, RoomType.BREAK_ROOM]
 ## chance for a fight room (from floor 2) to get a spike pattern
 const SPIKE_CHANCE: float = 0.4
 
@@ -58,6 +65,8 @@ const ROOM_SIZE: Dictionary = {
 	RoomType.EXIT: [11, 15, 10, 13],
 	RoomType.BOSS: [19, 19, 16, 17],
 	RoomType.VAULT: [7, 7, 7, 7],
+	RoomType.CLAW_MACHINE: [9, 9, 7, 7],
+	RoomType.BREAK_ROOM: [9, 9, 7, 7],
 }
 
 class Room:
@@ -194,6 +203,9 @@ func assign_types(is_boss_floor: bool) -> void:
 	# the way to the exit off for anyone without a key
 	if floor_number >= 2 and free_rooms.size() >= 2 and free_rooms[0].links.size() == 1 and rng.randf() < VAULT_CHANCE:
 		free_rooms.pop_front().type = RoomType.VAULT
+	# keeps at least two rooms to fight in
+	if floor_number >= 2 and free_rooms.size() >= 3 and rng.randf() < SIDE_ROOM_CHANCE:
+		free_rooms.pop_front().type = SIDE_ROOMS[rng.randi_range(0, SIDE_ROOMS.size() - 1)]
 	if floor_number >= 2:
 		var deep: Array[Room] = free_rooms.filter(func(r: Room): return r.depth >= 2)
 		if !deep.is_empty() and free_rooms.size() >= 2:

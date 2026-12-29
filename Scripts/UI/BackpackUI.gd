@@ -24,6 +24,8 @@ var cursor: Vector2i = Vector2i.ZERO
 
 var grid: BackpackGridView
 var title_label: Label
+## more than 1 while opened from a shop's returns desk
+var sell_multiplier: float = 1.0
 var name_label: Label
 var info_label: Label
 var message_label: Label
@@ -107,6 +109,8 @@ func refresh() -> void:
 	if backpack == null: return
 	var index: int = PlayerRegistry.players.find(player) + 1
 	title_label.text = "P%d  %s'S BACKPACK      %d COUPONS" % [index, player.character.name, RunState.coupons]
+	if sell_multiplier > 1.0:
+		title_label.text += "      RETURNS: SELL FOR x%d" % roundi(sell_multiplier)
 	grid.cursor = cursor
 	grid.held = held
 	grid.focus = held if held != null else get_item_at_cursor()
@@ -147,7 +151,7 @@ func show_info(item: InventoryItem) -> void:
 		if item.stored_coupons > 0:
 			lines.append("Saved up: %d coupons." % item.stored_coupons)
 	lines.append("")
-	lines.append("Sells for %d coupons." % item.get_sell_value())
+	lines.append("Sells for %d coupons." % get_sell_value(item))
 	info_label.text = "\n".join(lines)
 
 func show_message(text: String, is_warning: bool = false) -> void:
@@ -231,6 +235,9 @@ func rotate_held() -> void:
 	Audio.play(&"backpack_rotate")
 	refresh()
 
+func get_sell_value(item: InventoryItem) -> int:
+	return roundi(item.get_sell_value() * sell_multiplier)
+
 func sell_held() -> void:
 	if held == null:
 		show_message("PICK SOMETHING UP TO SELL IT", true)
@@ -238,7 +245,7 @@ func sell_held() -> void:
 	if held.is_weapon() and backpack.get_weapons().is_empty():
 		show_message("YOU NEED AT LEAST ONE WEAPON", true)
 		return
-	var value: int = held.get_sell_value()
+	var value: int = get_sell_value(held)
 	RunState.add_coupons(value)
 	Audio.play(&"buy")
 	show_message("SOLD %s FOR %d COUPONS" % [held.data.name, value])

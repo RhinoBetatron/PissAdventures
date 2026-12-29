@@ -17,6 +17,8 @@ const ROOM_COLOR: Dictionary = {
 	FloorPlan.RoomType.EXIT: Color("#cc99ff"),
 	FloorPlan.RoomType.BOSS: Color("#ac3232"),
 	FloorPlan.RoomType.VAULT: Color("#fbb954"),
+	FloorPlan.RoomType.CLAW_MACHINE: Color("#d77bba"),
+	FloorPlan.RoomType.BREAK_ROOM: Color("#639bff"),
 }
 const UNCLEARED_DIM: float = 0.45
 const BACKGROUND := Color(0, 0, 0, 0.45)

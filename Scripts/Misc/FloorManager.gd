@@ -74,6 +74,10 @@ func _on_spawn_positions_is_ready() -> void:
 		stock_treasure(room)
 	for room in spawn_positions.plan.get_rooms_of_type(FloorPlan.RoomType.SHOP):
 		stock_shop(room)
+	for room in spawn_positions.plan.get_rooms_of_type(FloorPlan.RoomType.CLAW_MACHINE):
+		place_prop(ClawMachine.new(), room, Vector2(0, -8))
+	for room in spawn_positions.plan.get_rooms_of_type(FloorPlan.RoomType.BREAK_ROOM):
+		stock_break_room(room)
 
 func stock_treasure(room: FloorPlan.Room) -> void:
 	var center: Vector2 = SpawnPositions.tile_to_world(room.get_center())
@@ -101,6 +105,18 @@ func stock_shop(room: FloorPlan.Room) -> void:
 	for i in offers.size():
 		offers[i].position = center + Vector2((i - (offers.size() - 1) / 2.0) * 28.0, 0)
 		get_parent().add_child.call_deferred(offers[i])
+	place_prop(ReturnsDesk.new(), room, Vector2(0, 36))
+
+func place_prop(prop: Node2D, room: FloorPlan.Room, offset: Vector2) -> void:
+	prop.position = SpawnPositions.tile_to_world(room.get_center()) + offset
+	get_parent().add_child.call_deferred(prop)
+
+## coffee or overtime: take one and the other goes
+func stock_break_room(room: FloorPlan.Room) -> void:
+	var options: Array[BreakRoomOption] = [BreakRoomOption.create(BreakRoomOption.Kind.HEAL), BreakRoomOption.create(BreakRoomOption.Kind.UPGRADE)]
+	for i in options.size():
+		options[i].choices = options
+		place_prop(options[i], room, Vector2((i - 0.5) * 60.0, 0))
 
 func get_shop_price(item: InventoryItem) -> int:
 	return apply_sale(shop_prices[item.rarity] + shop_price_per_floor * (RunState.current_floor - 1))
@@ -152,7 +168,8 @@ func collect_leftover_pickups() -> void:
 func clear_floor() -> void:
 	for node in get_parent().get_children():
 		if node is Enemy or node is EnemyPlaceholder or node is Attack or node is WeaponPickup \
-				or node is Pickup or node is ItemPickup or node is ShopOffer or node is Portal or node is SplashDamage:
+				or node is Pickup or node is ItemPickup or node is ShopOffer or node is Portal or node is SplashDamage \
+				or node.is_in_group(ClawMachine.GROUP):
 			node.queue_free()
 	portal = null
 	EnemyStore.reset()
