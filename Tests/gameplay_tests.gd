@@ -17,6 +17,10 @@ func _ready() -> void:
 	# never touch the real save file
 	SaveData.persist = false
 	SaveData.wipe()
+	# level-up tests place the card they pick; a Fanny Pack is used up instead
+	for data in Catalog.offer_pool.duplicate():
+		if ItemData.INSTANT_SPECIALS.has(data.special):
+			Catalog.offer_pool.erase(data)
 	await run("dash moves fast, is intangible, then cools down", test_dash)
 	await run("projectile hits knock enemies back", test_knockback)
 	await run("player damage shakes the screen", test_player_damage_shake)

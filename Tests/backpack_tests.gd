@@ -11,6 +11,10 @@ func _ready() -> void:
 	# never touch the real save file
 	SaveData.persist = false
 	SaveData.wipe()
+	# level-up tests place the card they pick; a Fanny Pack is used up instead
+	for data in Catalog.offer_pool.duplicate():
+		if ItemData.INSTANT_SPECIALS.has(data.special):
+			Catalog.offer_pool.erase(data)
 	await run("items can't overlap or stick out, shapes rotate", test_placement)
 	await run("adjacent trinkets boost weapons, moving them away stops it", test_adjacency)
 	await run("row and column trinkets reach across the backpack", test_row_and_column)
