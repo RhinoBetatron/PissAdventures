@@ -6,3 +6,6 @@
 
 # Local editor settings
 .vscode/
+
+# Exported builds
+Builds/
